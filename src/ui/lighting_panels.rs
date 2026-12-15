@@ -845,18 +845,18 @@ pub(crate) fn draw_lights_panel(app: &AppState) {
             w,
             (screen_height() - panel_y - STATUS_H - 12.0).max(1.0),
         ),
-        Some("Lights"),
+        Some(tr("Lights")),
     );
     begin_ui_clip(inspector_panel_content_rect());
-    text_button(&app.ui_font, light_button_rect(app, 0), "Add", false);
-    text_button(&app.ui_font, light_button_rect(app, 1), "Delete", false);
+    text_button(&app.ui_font, light_button_rect(app, 0), tr("Add"), false);
+    text_button(&app.ui_font, light_button_rect(app, 1), tr("Delete"), false);
     text_button(
         &app.ui_font,
         light_button_rect(app, 2),
         if app.manual_save_job.is_some() {
-            "Saving..."
+            tr("Saving...")
         } else {
-            "Save Lights"
+            tr("Save Lights")
         },
         app.manual_save_job.is_some(),
     );
@@ -867,11 +867,11 @@ pub(crate) fn draw_lights_panel(app: &AppState) {
     ui_text(
         &app.ui_font,
         if app.manual_save_job.is_some() {
-            "Project save in progress"
+            tr("Project save in progress")
         } else if lights_dirty {
-            "Unsaved light changes"
+            tr("Unsaved light changes")
         } else {
-            "Lights match the saved project"
+            tr("Lights match the saved project")
         },
         x + 14.0,
         y + 92.0,
@@ -954,7 +954,7 @@ pub(crate) fn draw_lights_panel(app: &AppState) {
     }
     ui_text(
         &app.ui_font,
-        "Drop Light_List.xml on the window to import",
+        tr("Drop Light_List.xml on the window to import"),
         x + 14.0,
         y + 304.0,
         ui_muted(),
@@ -1012,7 +1012,7 @@ pub(crate) fn draw_light_kind_dropdown(app: &AppState) {
         return;
     };
     let rect = inspector_field_rect(app, InspectorField::LightKind);
-    ui_text_size(&app.ui_font, "Kind", rect.x, rect.y - 7.0, 14, ui_dim());
+    ui_text_size(&app.ui_font, tr("Kind"), rect.x, rect.y - 7.0, 14, ui_dim());
     let hovered = rect.contains(mouse_position().into());
     let border = if app.light_kind_dropdown_open || hovered {
         ui_accent()
@@ -1131,7 +1131,14 @@ pub(crate) fn draw_light_profile_dropdown(app: &AppState) {
         return;
     };
     let rect = inspector_field_rect(app, InspectorField::LightProfile);
-    ui_text_size(&app.ui_font, "Profile", rect.x, rect.y - 7.0, 14, ui_dim());
+    ui_text_size(
+        &app.ui_font,
+        tr("Profile"),
+        rect.x,
+        rect.y - 7.0,
+        14,
+        ui_dim(),
+    );
     let hovered = rect.contains(mouse_position().into());
     let border = if app.light_profile_dropdown_open || hovered {
         ui_accent()
@@ -1176,7 +1183,11 @@ pub(crate) fn draw_light_temperature_slider(app: &AppState) {
     let alpha = if light.use_temperature { 1.0 } else { 0.45 };
     ui_text_size(
         &app.ui_font,
-        &format!("Temperature  {:.0} K", light.temperature),
+        &ui_format!(
+            "Temperature  {:.0} K",
+            "Температура  {:.0} K",
+            light.temperature
+        ),
         rect.x,
         rect.y - 7.0,
         14,
@@ -1208,7 +1219,7 @@ pub(crate) fn draw_light_color_picker(app: &AppState) {
     ];
     ui_text(
         &app.ui_font,
-        "Color",
+        tr("Color"),
         screen_width() - right_panel_width() + 18.0,
         TOP_H + 736.0 - app.properties_scroll,
         ui_dim(),
@@ -1253,11 +1264,11 @@ fn draw_bake_section_header(app: &AppState, layout: &BakePanelLayout, label: &st
 
 pub(crate) fn draw_bake_panel(app: &AppState) {
     let layout = bake_panel_layout(app);
-    draw_panel_rect(&app.ui_font, layout.panel, Some("Vertex Lighting"));
+    draw_panel_rect(&app.ui_font, layout.panel, Some(tr("Vertex Lighting")));
     begin_ui_clip(inspector_panel_content_rect());
     ui_text(
         &app.ui_font,
-        "Bake",
+        tr("Bake"),
         layout.panel.x + 14.0,
         layout.bake_header_y,
         WHITE,
@@ -1266,13 +1277,13 @@ pub(crate) fn draw_bake_panel(app: &AppState) {
         &app.ui_font,
         layout.bake_button,
         if app.bake_job.is_some() {
-            "Baking..."
+            tr("Baking...")
         } else {
-            "Bake Pass"
+            tr("Bake Pass")
         },
         app.bake_job.is_some(),
     );
-    text_button(&app.ui_font, layout.clear_button, "Clear", false);
+    text_button(&app.ui_font, layout.clear_button, tr("Clear"), false);
     let active_lights = app
         .lights
         .iter()
@@ -1280,8 +1291,9 @@ pub(crate) fn draw_bake_panel(app: &AppState) {
         .count();
     ui_text(
         &app.ui_font,
-        &format!(
+        &ui_format!(
             "Lights: {}/{} {}   GPU: {}   GLSL {}",
+            "Свет: {}/{} {}   GPU: {}   GLSL {}",
             active_lights,
             app.lights.len(),
             bake_light_mode_label(app.bake_settings.light_mode),
@@ -1351,9 +1363,9 @@ pub(crate) fn draw_bake_panel(app: &AppState) {
         &app.ui_font,
         layout.regenerate_coronas,
         if app.corona_generation_job.is_some() {
-            "Generating 2DFX Corona Lights..."
+            tr("Generating 2DFX Corona Lights...")
         } else {
-            "Regenerate All 2DFX Corona Lights"
+            tr("Regenerate All 2DFX Corona Lights")
         },
         app.corona_generation_job.is_some(),
     );
@@ -1369,9 +1381,9 @@ pub(crate) fn draw_bake_panel(app: &AppState) {
         &app.ui_font,
         layout.ambient_bump_button,
         if app.bake_job.is_some() {
-            "Working..."
+            tr("Working...")
         } else {
-            "Apply Ambient Bump to Existing"
+            tr("Apply Ambient Bump to Existing")
         },
         app.bake_job.is_some(),
     );
@@ -1381,15 +1393,15 @@ pub(crate) fn draw_bake_panel(app: &AppState) {
         &app.ui_font,
         layout.ao_button,
         if app.bake_job.is_some() {
-            "Working..."
+            tr("Working...")
         } else {
-            "AO Pass"
+            tr("AO Pass")
         },
         app.bake_job.is_some(),
     );
     ui_text(
         &app.ui_font,
-        "Darkens the existing bake",
+        tr("Darkens the existing bake"),
         layout.ao_hint.0,
         layout.ao_hint.1,
         ui_muted(),
@@ -1403,9 +1415,9 @@ pub(crate) fn draw_bake_panel(app: &AppState) {
         &app.ui_font,
         layout.brush_toggle,
         if app.vertex_paint.enabled {
-            "Brush On"
+            tr("Brush On")
         } else {
-            "Brush Off"
+            tr("Brush Off")
         },
         app.vertex_paint.enabled,
     );
@@ -1420,25 +1432,25 @@ pub(crate) fn draw_bake_panel(app: &AppState) {
             app.vertex_paint.tool == tool,
         );
     }
-    text_button(&app.ui_font, layout.blend, "Blend", false);
-    text_button(&app.ui_font, layout.copy, "Copy", false);
-    text_button(&app.ui_font, layout.paste, "Paste", false);
-    text_button(&app.ui_font, layout.import, "Import DFF", false);
+    text_button(&app.ui_font, layout.blend, tr("Blend"), false);
+    text_button(&app.ui_font, layout.copy, tr("Copy"), false);
+    text_button(&app.ui_font, layout.paste, tr("Paste"), false);
+    text_button(&app.ui_font, layout.import, tr("Import DFF"), false);
     text_button(
         &app.ui_font,
         layout.variant_merge,
         if app.day_night_merge_job.is_some() {
-            "Comparing Day/Night..."
+            tr("Comparing Day/Night...")
         } else if selected_day_night_merge_override_ready(app) {
-            "Override Day/Night Warning"
+            tr("Override Day/Night Warning")
         } else {
-            "Merge Day + Night"
+            tr("Merge Day + Night")
         },
         app.day_night_merge_job.is_some(),
     );
     ui_text(
         &app.ui_font,
-        "Tol",
+        tr("Tol"),
         layout.variant_tolerance.x - 28.0,
         layout.variant_tolerance.y + 20.0,
         ui_dim(),
@@ -1536,7 +1548,7 @@ pub(crate) fn draw_bake_panel(app: &AppState) {
     );
     ui_text(
         &app.ui_font,
-        "Paint edits shared DFF/TXD mesh vertex colors. Save the resource to keep them.",
+        tr("Paint edits shared DFF/TXD mesh vertex colors. Save the resource to keep them."),
         layout.panel.x + 14.0,
         layout.footer_y,
         ui_muted(),
@@ -1554,26 +1566,34 @@ pub(crate) fn draw_simulate_panel(app: &AppState) {
     let x = screen_width() - right_panel_width() + 16.0;
     let y = TOP_H + 22.0;
     let w = right_panel_width() - 32.0;
-    draw_panel_rect(&app.ui_font, Rect::new(x, y, w, 330.0), Some("Simulate"));
+    draw_panel_rect(
+        &app.ui_font,
+        Rect::new(x, y, w, 330.0),
+        Some(tr("Simulate")),
+    );
     text_button(
         &app.ui_font,
         sim_button_rect(0),
-        "Place Player",
+        tr("Place Player"),
         app.sim.place_tool == SimPlaceTool::Player,
     );
     text_button(
         &app.ui_font,
         sim_button_rect(1),
-        "Place Vehicle",
+        tr("Place Vehicle"),
         app.sim.place_tool == SimPlaceTool::Vehicle,
     );
     text_button(
         &app.ui_font,
         sim_action_rect(0),
-        if app.sim.playing { "Pause" } else { "Play" },
+        if app.sim.playing {
+            tr("Pause")
+        } else {
+            tr("Play")
+        },
         app.sim.playing,
     );
-    text_button(&app.ui_font, sim_action_rect(1), "Clear", false);
+    text_button(&app.ui_font, sim_action_rect(1), tr("Clear"), false);
     let placement_hint = match app.sim.place_tool {
         SimPlaceTool::Player => "Placement tool active: click the viewport to place the player.",
         SimPlaceTool::Vehicle => "Placement tool active: click the viewport to place a vehicle.",

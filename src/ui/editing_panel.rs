@@ -5417,7 +5417,7 @@ fn draw_editing_archive_picker(app: &AppState) {
         );
         ui_text(
             &app.ui_font,
-            "Browse all project archives…",
+            tr("Browse all project archives…"),
             option.x + 10.0,
             option.y + 19.0,
             ui_dim(),
@@ -34536,29 +34536,38 @@ pub(crate) fn draw_editing_panel(app: &AppState) {
         ui_border(),
     );
     let dirty = editing_dirty(app);
-    ui_text_bold("Editing", panel.x + 14.0, panel.y + 24.0, 18, WHITE);
-    text_button(&app.ui_font, editing_img_choose_rect(), "Open Asset", false);
+    ui_text_bold(tr("Editing"), panel.x + 14.0, panel.y + 24.0, 18, WHITE);
+    text_button(
+        &app.ui_font,
+        editing_img_choose_rect(),
+        tr("Open Asset"),
+        false,
+    );
     text_button(
         &app.ui_font,
         editing_img_open_archive_rect(),
-        "Open IMG Archive",
+        tr("Open IMG Archive"),
         false,
     );
     text_button(
         &app.ui_font,
         editing_create_dff_rect(),
-        "Create new DFF",
+        tr("Create new DFF"),
         false,
     );
     text_button(
         &app.ui_font,
         editing_img_save_rect(),
         if app.editing.img_path.is_some() {
-            if dirty { "Write IMG *" } else { "Write IMG" }
+            if dirty {
+                tr("Write IMG *")
+            } else {
+                tr("Write IMG")
+            }
         } else if dirty {
-            "Write Asset *"
+            tr("Write Asset *")
         } else {
-            "Write Asset"
+            tr("Write Asset")
         },
         dirty,
     );
@@ -34610,8 +34619,9 @@ fn draw_editing_center_overlay(app: &AppState) {
                 end_ui_clip();
                 ui_text(
                     &app.ui_font,
-                    &format!(
+                    &ui_format!(
                         "Scroll to zoom · drag to pan · {}%",
+                        "Колесо — масштаб, перетаскивание — сдвиг · {}%",
                         (txd.preview_zoom * 100.0).round()
                     ),
                     preview.x,
@@ -34621,7 +34631,7 @@ fn draw_editing_center_overlay(app: &AppState) {
             } else {
                 ui_text(
                     &app.ui_font,
-                    "Select a texture to preview it here.",
+                    tr("Select a texture to preview it here."),
                     center.x + 22.0,
                     center.y + 70.0,
                     ui_muted(),
@@ -34660,7 +34670,11 @@ fn draw_editing_center_overlay(app: &AppState) {
                 draw_dff_uv_editor(app, dff);
             } else {
                 ui_text_bold(
-                    &format!("DFF Preview: {}", ellipsize(&dff.name, 42)),
+                    &ui_format!(
+                        "DFF Preview: {}",
+                        "Предпросмотр DFF: {}",
+                        ellipsize(&dff.name, 42)
+                    ),
                     center.x + 14.0,
                     center.y + 24.0,
                     18,
@@ -34668,7 +34682,7 @@ fn draw_editing_center_overlay(app: &AppState) {
                 );
                 ui_text(
                     &app.ui_font,
-                    "Selected material is highlighted in yellow.",
+                    tr("Selected material is highlighted in yellow."),
                     center.x + 14.0,
                     center.y + 48.0,
                     ui_dim(),
@@ -34687,7 +34701,11 @@ fn draw_editing_center_overlay(app: &AppState) {
                     ui_border(),
                 );
                 ui_text_bold(
-                    &format!("OPEN MODELS  ·  {}", dff.open_models.len()),
+                    &ui_format!(
+                        "OPEN MODELS  ·  {}",
+                        "ОТКРЫТЫЕ МОДЕЛИ  ·  {}",
+                        dff.open_models.len()
+                    ),
                     list.x + 12.0,
                     list.y + 19.0,
                     14,
@@ -34695,7 +34713,7 @@ fn draw_editing_center_overlay(app: &AppState) {
                 );
                 ui_text_size(
                     &app.ui_font,
-                    "Hover to identify · click to edit",
+                    tr("Hover to identify · click to edit"),
                     list.x + 12.0,
                     list.y + 36.0,
                     12,
@@ -34705,9 +34723,9 @@ fn draw_editing_center_overlay(app: &AppState) {
                     &app.ui_font,
                     editing_dff_multi_select_rect(dff),
                     if dff.multi_select {
-                        "Multi Select ✓"
+                        tr("Multi Select ✓")
                     } else {
-                        "Multi Select"
+                        tr("Multi Select")
                     },
                     dff.multi_select,
                 );
@@ -34755,7 +34773,7 @@ fn draw_editing_center_overlay(app: &AppState) {
                         text_button(
                             &app.ui_font,
                             editing_dff_model_move_rect(dff, index),
-                            "Move Here",
+                            tr("Move Here"),
                             false,
                         );
                     }
@@ -34764,7 +34782,11 @@ fn draw_editing_center_overlay(app: &AppState) {
         }
         Some(EditingAsset::Col(col)) => {
             ui_text_bold(
-                &format!("COL Preview: {}", ellipsize(&col.name, 42)),
+                &ui_format!(
+                    "COL Preview: {}",
+                    "Предпросмотр COL: {}",
+                    ellipsize(&col.name, 42)
+                ),
                 center.x + 14.0,
                 center.y + 24.0,
                 18,
@@ -34772,7 +34794,7 @@ fn draw_editing_center_overlay(app: &AppState) {
             );
             ui_text(
                 &app.ui_font,
-                "Selected face is highlighted in yellow.",
+                tr("Selected face is highlighted in yellow."),
                 center.x + 14.0,
                 center.y + 48.0,
                 ui_dim(),
@@ -34789,10 +34811,16 @@ fn draw_editing_center_overlay(app: &AppState) {
                 Color::new(0.035, 0.040, 0.050, 0.46),
                 ui_border(),
             );
-            ui_text_bold("No Asset Open", center.x + 20.0, center.y + 34.0, 20, WHITE);
+            ui_text_bold(
+                tr("No Asset Open"),
+                center.x + 20.0,
+                center.y + 34.0,
+                20,
+                WHITE,
+            );
             ui_text(
                 &app.ui_font,
-                "Open a DFF, COL, or TXD from the archive list.",
+                tr("Open a DFF, COL, or TXD from the archive list."),
                 center.x + 20.0,
                 center.y + 64.0,
                 ui_dim(),
@@ -34862,7 +34890,7 @@ fn draw_dff_uv_editor(app: &AppState, dff: &EditingDffState) {
             "Display ▾",
         ),
     ];
-    text_button(&app.ui_font, close, "Close", false);
+    text_button(&app.ui_font, close, tr("Close"), false);
     for (menu, rect, label) in menu_buttons {
         text_button(&app.ui_font, rect, label, dff.uv_editor.menu == Some(menu));
     }
@@ -35186,7 +35214,9 @@ fn draw_dff_uv_editor(app: &AppState, dff: &EditingDffState) {
     ui_text_size(
         &app.ui_font,
         &ellipsize_width(
-            "G move · S scale · R rotate · M merge · Y split · L island · arrows nudge · Home fit",
+            tr(
+                "G move · S scale · R rotate · M merge · Y split · L island · arrows nudge · Home fit",
+            ),
             13,
             view.w - 8.0,
         ),
@@ -35339,7 +35369,11 @@ fn draw_collision_material_picker(
         ui_accent(),
     );
     ui_text_bold(
-        &format!("Collision Material: {}", ellipsize(texture, 34)),
+        &ui_format!(
+            "Collision Material: {}",
+            "Материал коллизии: {}",
+            ellipsize(texture, 34)
+        ),
         popup.x + 18.0,
         popup.y + 28.0,
         17,
@@ -35384,7 +35418,7 @@ fn draw_collision_material_picker(
     ui_text(
         &app.ui_font,
         if search_text.is_empty() {
-            "Search material name or ID..."
+            tr("Search material name or ID...")
         } else {
             search_text
         },
@@ -35503,7 +35537,7 @@ fn draw_collision_material_picker(
     }
     ui_text_size(
         &app.ui_font,
-        "Click the selected material again to clear it. Esc closes.",
+        tr("Click the selected material again to clear it. Esc closes."),
         popup.x + 18.0,
         popup.y + popup.h - 16.0,
         13,
@@ -35513,11 +35547,11 @@ fn draw_collision_material_picker(
 
 fn draw_archive_browser(app: &AppState) {
     let left = editing_archive_rect();
-    draw_panel_rect(&app.ui_font, left, Some("IMG Browser"));
+    draw_panel_rect(&app.ui_font, left, Some(tr("IMG Browser")));
     text_button(
         &app.ui_font,
         editing_merge_img_rect(),
-        "Merge IMG",
+        tr("Merge IMG"),
         app.editing.merge_rx.is_some() || app.editing.merge_apply_job.is_some(),
     );
     let search = editing_search_rect();
@@ -35538,7 +35572,7 @@ fn draw_archive_browser(app: &AppState) {
     ui_text(
         &app.ui_font,
         if app.editing.search.is_empty() {
-            "Filter entries..."
+            tr("Filter entries...")
         } else {
             &app.editing.search
         },
@@ -35553,21 +35587,21 @@ fn draw_archive_browser(app: &AppState) {
 
     ui_text(
         &app.ui_font,
-        "Name",
+        tr("Name"),
         left.x + 14.0,
         left.y + 94.0,
         ui_muted(),
     );
     ui_text(
         &app.ui_font,
-        "Type",
+        tr("Type"),
         left.x + left.w - 164.0,
         left.y + 94.0,
         ui_muted(),
     );
     ui_text(
         &app.ui_font,
-        "Size",
+        tr("Size"),
         left.x + left.w - 88.0,
         left.y + 94.0,
         ui_muted(),
@@ -35700,7 +35734,7 @@ fn draw_active_asset_editor(app: &AppState) {
         None => {
             ui_text(
                 &app.ui_font,
-                "Open a .txd, .dff, or .col entry from the archive list.",
+                tr("Open a .txd, .dff, or .col entry from the archive list."),
                 right.x + 16.0,
                 right.y + 62.0,
                 ui_dim(),
@@ -35748,7 +35782,11 @@ fn draw_texture_category_menu(app: &AppState) {
         ui_accent(),
     );
     ui_text_bold(
-        &format!("Categorize {}", ellipsize(&menu.texture_name, 18)),
+        &ui_format!(
+            "Categorize {}",
+            "Назначить категорию {}",
+            ellipsize(&menu.texture_name, 18)
+        ),
         rect.x + 12.0,
         rect.y + 27.0,
         16,
@@ -35844,9 +35882,14 @@ fn draw_txd_asset(app: &AppState, right: Rect, txd: &EditingTxdState) {
     ui_text(
         &app.ui_font,
         &if txd.search.trim().is_empty() && txd.category_filter.is_empty() {
-            format!("{} texture(s)", txd.textures.len())
+            ui_format!("{} texture(s)", "Текстур: {}", txd.textures.len())
         } else {
-            format!("{} of {} texture(s)", filtered.len(), txd.textures.len())
+            ui_format!(
+                "{} of {} texture(s)",
+                "Текстур: {} из {}",
+                filtered.len(),
+                txd.textures.len()
+            )
         },
         right.x + 16.0,
         right.y + 60.0,
@@ -35997,7 +36040,7 @@ fn draw_txd_asset(app: &AppState, right: Rect, txd: &EditingTxdState) {
     if filtered.is_empty() {
         ui_text(
             &app.ui_font,
-            "No matching textures",
+            tr("No matching textures"),
             list.x + 8.0,
             list.y + 22.0,
             ui_muted(),
@@ -36026,19 +36069,29 @@ fn draw_txd_asset(app: &AppState, right: Rect, txd: &EditingTxdState) {
             draw_scrollbar(metrics, state);
         }
     }
-    text_button(&app.ui_font, editing_txd_add_rect(), "Add Textures", false);
+    text_button(
+        &app.ui_font,
+        editing_txd_add_rect(),
+        tr("Add Textures"),
+        false,
+    );
     text_button(
         &app.ui_font,
         editing_txd_import_folder_rect(),
-        "Import Folder",
+        tr("Import Folder"),
         false,
     );
-    text_button(&app.ui_font, editing_txd_replace_rect(), "Replace", false);
-    text_button(&app.ui_font, editing_txd_rename_rect(), "Rename", false);
+    text_button(
+        &app.ui_font,
+        editing_txd_replace_rect(),
+        tr("Replace"),
+        false,
+    );
+    text_button(&app.ui_font, editing_txd_rename_rect(), tr("Rename"), false);
     text_button(
         &app.ui_font,
         editing_txd_export_all_rect(),
-        "Export All",
+        tr("Export All"),
         false,
     );
 }
@@ -36692,10 +36745,10 @@ fn draw_editing_box_select_controls(app: &AppState) {
     let mode = editing_box_select_mode_rect();
     let minus = editing_box_select_minus_rect();
     let plus = editing_box_select_plus_rect();
-    let label_w = ui_text_width("Box", 14);
+    let label_w = ui_text_width(tr("Box"), 14);
     ui_text(
         &app.ui_font,
-        "Box",
+        tr("Box"),
         mode.x - label_w - 8.0,
         mode.y + 19.0,
         ui_dim(),
@@ -36832,7 +36885,7 @@ fn draw_dff_asset(app: &AppState, right: Rect, dff: &EditingDffState) {
     if dff.read_only {
         ui_text_size(
             &app.ui_font,
-            "READ-ONLY GTA:SA PREVIEW",
+            tr("READ-ONLY GTA:SA PREVIEW"),
             header_x,
             right.y + 49.0,
             12,
@@ -36949,7 +37002,7 @@ fn draw_dff_asset(app: &AppState, right: Rect, dff: &EditingDffState) {
         );
         ui_text_size(
             &app.ui_font,
-            "Use Confirm & Stage below to continue.",
+            tr("Use Confirm & Stage below to continue."),
             warning.x + 32.0,
             warning.y + 51.0,
             13,
@@ -37228,8 +37281,9 @@ fn draw_dff_asset(app: &AppState, right: Rect, dff: &EditingDffState) {
             ui_text(
                 &app.ui_font,
                 &ellipsize_width(
-                    &format!(
+                    &ui_format!(
                         "Zone {} · {} face(s) · {}",
+                        "Зона {} · граней: {} · {}",
                         idx + 1,
                         face_count,
                         group.texture
@@ -37251,7 +37305,7 @@ fn draw_dff_asset(app: &AppState, right: Rect, dff: &EditingDffState) {
     {
         ui_text_size(
             &app.ui_font,
-            "No fragment mesh. Generate zones or select faces for a manual zone.",
+            tr("No fragment mesh. Generate zones or select faces for a manual zone."),
             header.x + 10.0,
             header.y + DFF_SEC_HEADER_H + 20.0,
             14,
@@ -37371,7 +37425,7 @@ fn draw_dff_asset(app: &AppState, right: Rect, dff: &EditingDffState) {
     {
         ui_text_size(
             &app.ui_font,
-            "No face lighting assigned",
+            tr("No face lighting assigned"),
             header.x + 10.0,
             header.y + DFF_SEC_HEADER_H + 20.0,
             14,
@@ -37418,8 +37472,8 @@ fn draw_dff_asset(app: &AppState, right: Rect, dff: &EditingDffState) {
             ui_text_size(
                 &app.ui_font,
                 match issue.severity {
-                    VehicleValidationSeverity::Error => "ERROR",
-                    VehicleValidationSeverity::Warning => "WARN",
+                    VehicleValidationSeverity::Error => tr("ERROR"),
+                    VehicleValidationSeverity::Warning => tr("WARN"),
                 },
                 row.x + 8.0,
                 row.y + 20.0,
@@ -37444,7 +37498,7 @@ fn draw_dff_asset(app: &AppState, right: Rect, dff: &EditingDffState) {
         if dff.raw.frames.is_empty() {
             ui_text_size(
                 &app.ui_font,
-                "No frames yet — add a preset dummy to create the hierarchy.",
+                tr("No frames yet — add a preset dummy to create the hierarchy."),
                 list.x + 8.0,
                 list.y + 21.0,
                 14,
@@ -37491,7 +37545,11 @@ fn draw_dff_asset(app: &AppState, right: Rect, dff: &EditingDffState) {
             );
             ui_text_size(
                 &app.ui_font,
-                &ellipsize_width(&format!("parent: {parent}"), 13, 150.0),
+                &ellipsize_width(
+                    &ui_format!("parent: {parent}", "родитель: {parent}"),
+                    13,
+                    150.0,
+                ),
                 rect.x + rect.w - 156.0,
                 rect.y + 20.0,
                 13,
@@ -37575,9 +37633,9 @@ fn draw_dff_asset(app: &AppState, right: Rect, dff: &EditingDffState) {
             ui_text_size(
                 &app.ui_font,
                 if slot == 0 {
-                    "Vehicle Body A"
+                    tr("Vehicle Body A")
                 } else {
-                    "Vehicle Body B"
+                    tr("Vehicle Body B")
                 },
                 bars[0].x,
                 bars[0].y - 8.0,
@@ -37618,9 +37676,9 @@ fn draw_dff_asset(app: &AppState, right: Rect, dff: &EditingDffState) {
             &app.ui_font,
             rect,
             if dff.vehicle_preview.lights_on {
-                "Vehicle Lights: On"
+                tr("Vehicle Lights: On")
             } else {
-                "Vehicle Lights: Off"
+                tr("Vehicle Lights: Off")
             },
             dff.vehicle_preview.lights_on,
         );
@@ -37760,7 +37818,7 @@ fn draw_dff_asset(app: &AppState, right: Rect, dff: &EditingDffState) {
                 &app.ui_font,
                 &ellipsize_width(
                     if texture.is_empty() {
-                        "<empty material>"
+                        tr("<empty material>")
                     } else {
                         texture
                     },
@@ -37927,7 +37985,7 @@ fn draw_dff_asset(app: &AppState, right: Rect, dff: &EditingDffState) {
         // the two colour controls behave identically.
         ui_text_size(
             &app.ui_font,
-            "Color · drag to adjust",
+            tr("Color · drag to adjust"),
             bars[0].x - DFF_COLOR_LABEL_W,
             bars[0].y - 10.0,
             14,
@@ -38078,23 +38136,23 @@ fn draw_dff_asset(app: &AppState, right: Rect, dff: &EditingDffState) {
             &app.ui_font,
             rect,
             if shadow_faces_mixed {
-                "Collision Shadow: Mixed Face Inclusion"
+                tr("Collision Shadow: Mixed Face Inclusion")
             } else if face_shadow_target && shadow_face_count > 1 {
                 if casts_shadow {
-                    "Collision Shadow: Include Selected Faces"
+                    tr("Collision Shadow: Include Selected Faces")
                 } else {
-                    "Collision Shadow: Exclude Selected Faces"
+                    tr("Collision Shadow: Exclude Selected Faces")
                 }
             } else if face_shadow_target {
                 if casts_shadow {
-                    "Collision Shadow: Include Selected Face"
+                    tr("Collision Shadow: Include Selected Face")
                 } else {
-                    "Collision Shadow: Exclude Selected Face"
+                    tr("Collision Shadow: Exclude Selected Face")
                 }
             } else if casts_shadow {
-                "Shadow Casting: Enabled"
+                tr("Shadow Casting: Enabled")
             } else {
-                "Shadow Casting: Disabled"
+                tr("Shadow Casting: Disabled")
             },
             !casts_shadow,
         );
@@ -38104,9 +38162,9 @@ fn draw_dff_asset(app: &AppState, right: Rect, dff: &EditingDffState) {
             &app.ui_font,
             rect,
             if shadow_scope_global {
-                "Shadow Scope: Global Texture"
+                tr("Shadow Scope: Global Texture")
             } else {
-                "Shadow Scope: This DFF Material"
+                tr("Shadow Scope: This DFF Material")
             },
             shadow_scope_global,
         );
@@ -38125,9 +38183,9 @@ fn draw_dff_asset(app: &AppState, right: Rect, dff: &EditingDffState) {
             &app.ui_font,
             rect,
             if face_emitter {
-                "Emitter Target: Selected Faces"
+                tr("Emitter Target: Selected Faces")
             } else {
-                "Emitter Target: Material / Texture"
+                tr("Emitter Target: Material / Texture")
             },
             face_emitter,
         );
@@ -38137,15 +38195,15 @@ fn draw_dff_asset(app: &AppState, right: Rect, dff: &EditingDffState) {
             &app.ui_font,
             rect,
             if emitter.enabled && face_emitter {
-                "Selected Face Emitter: Enabled"
+                tr("Selected Face Emitter: Enabled")
             } else if emitter.enabled {
-                "Light Emitter: Enabled"
+                tr("Light Emitter: Enabled")
             } else if face_emitter && face_count > 1 {
-                "Mark Selected Faces as Light Emitters"
+                tr("Mark Selected Faces as Light Emitters")
             } else if face_emitter {
-                "Mark Selected Face as Light Emitter"
+                tr("Mark Selected Face as Light Emitter")
             } else {
-                "Mark as Light Emitter"
+                tr("Mark as Light Emitter")
             },
             emitter.enabled,
         );
@@ -38155,11 +38213,11 @@ fn draw_dff_asset(app: &AppState, right: Rect, dff: &EditingDffState) {
             &app.ui_font,
             rect,
             if emitter.use_temperature {
-                "Color Source: Temperature"
+                tr("Color Source: Temperature")
             } else if emitter.use_material_color {
-                "Color Source: Base Material"
+                tr("Color Source: Base Material")
             } else {
-                "Color Source: Custom"
+                tr("Color Source: Custom")
             },
             !emitter.use_material_color || emitter.use_temperature,
         );
@@ -38199,9 +38257,9 @@ fn draw_dff_asset(app: &AppState, right: Rect, dff: &EditingDffState) {
             &app.ui_font,
             rect,
             if emitter_is_global {
-                "Scope: Global Texture"
+                tr("Scope: Global Texture")
             } else {
-                "Scope: This DFF Material"
+                tr("Scope: This DFF Material")
             },
             emitter_is_global,
         );
@@ -38211,8 +38269,8 @@ fn draw_dff_asset(app: &AppState, right: Rect, dff: &EditingDffState) {
             &app.ui_font,
             rect,
             match emitter.cast_mode {
-                MaterialEmitterCastMode::Face => "Casting Mode: Face",
-                MaterialEmitterCastMode::Point => "Casting Mode: Point",
+                MaterialEmitterCastMode::Face => tr("Casting Mode: Face"),
+                MaterialEmitterCastMode::Point => tr("Casting Mode: Point"),
             },
             emitter.cast_mode == MaterialEmitterCastMode::Point,
         );
@@ -38222,9 +38280,9 @@ fn draw_dff_asset(app: &AppState, right: Rect, dff: &EditingDffState) {
             &app.ui_font,
             rect,
             if emitter.casts_shadow {
-                "Area Shadows: On"
+                tr("Area Shadows: On")
             } else {
-                "Area Shadows: Off"
+                tr("Area Shadows: Off")
             },
             emitter.casts_shadow,
         );
@@ -38258,13 +38316,18 @@ fn draw_dff_asset(app: &AppState, right: Rect, dff: &EditingDffState) {
         );
     }
     if let Some(rect) = layout.emitter_day {
-        text_button(&app.ui_font, rect, "Day", emitter.day);
+        text_button(&app.ui_font, rect, tr("Day"), emitter.day);
     }
     if let Some(rect) = layout.emitter_night {
-        text_button(&app.ui_font, rect, "Night", emitter.night);
+        text_button(&app.ui_font, rect, tr("Night"), emitter.night);
     }
     if let Some(rect) = layout.emitter_inversed {
-        text_button(&app.ui_font, rect, "Emit inversed", emitter.emit_inversed);
+        text_button(
+            &app.ui_font,
+            rect,
+            tr("Emit inversed"),
+            emitter.emit_inversed,
+        );
     }
     if let Some(strength) = layout.emitter_strength {
         let _ = strength;
@@ -38277,7 +38340,11 @@ fn draw_dff_asset(app: &AppState, right: Rect, dff: &EditingDffState) {
     if let Some(temperature) = layout.emitter_temperature {
         ui_text_size(
             &app.ui_font,
-            &format!("Temperature  {:.0} K", emitter.temperature),
+            &ui_format!(
+                "Temperature  {:.0} K",
+                "Температура  {:.0} K",
+                emitter.temperature
+            ),
             temperature.x,
             temperature.y - 7.0,
             14,
@@ -38357,13 +38424,16 @@ fn draw_dff_asset(app: &AppState, right: Rect, dff: &EditingDffState) {
         text_button(
             &app.ui_font,
             rect,
-            &format!("Continuous Loop  •  {duration:.2}s"),
+            &ui_format!(
+                "Continuous Loop  •  {duration:.2}s",
+                "Цикл  •  {duration:.2} с"
+            ),
             continuous,
         );
     }
     if let Some(speed) = layout.anim_speed {
-        text_button(&app.ui_font, speed[0], "Slower", false);
-        text_button(&app.ui_font, speed[1], "Faster", false);
+        text_button(&app.ui_font, speed[0], tr("Slower"), false);
+        text_button(&app.ui_font, speed[1], tr("Faster"), false);
     }
     if let Some(motion) = layout.anim_motion {
         for (idx, rect) in motion.iter().enumerate() {
@@ -38392,12 +38462,12 @@ fn draw_dff_asset(app: &AppState, right: Rect, dff: &EditingDffState) {
         }
     }
     if let Some(scale) = layout.uv_scale {
-        text_button(&app.ui_font, scale[0], "Scale -", false);
-        text_button(&app.ui_font, scale[1], "Scale +", false);
+        text_button(&app.ui_font, scale[0], tr("Scale -"), false);
+        text_button(&app.ui_font, scale[1], tr("Scale +"), false);
     }
     if let Some(rotate) = layout.uv_rotate {
-        text_button(&app.ui_font, rotate[0], "Rotate -15", false);
-        text_button(&app.ui_font, rotate[1], "Rotate +15", false);
+        text_button(&app.ui_font, rotate[0], tr("Rotate -15"), false);
+        text_button(&app.ui_font, rotate[1], tr("Rotate +15"), false);
     }
     if let Some(rect) = layout.uv_blend_neighbors {
         editing_action_button(
@@ -38721,7 +38791,7 @@ fn draw_dff_asset(app: &AppState, right: Rect, dff: &EditingDffState) {
         if dff.raw.components.is_empty() {
             ui_text_size(
                 &app.ui_font,
-                "No internal elements yet",
+                tr("No internal elements yet"),
                 list.x + 8.0,
                 list.y + 21.0,
                 14,
@@ -38767,8 +38837,9 @@ fn draw_dff_asset(app: &AppState, right: Rect, dff: &EditingDffState) {
             ui_text_size(
                 &app.ui_font,
                 &ellipsize_width(
-                    &format!(
+                    &ui_format!(
                         "{} faces · {frame}",
+                        "Граней: {} · {frame}",
                         component.tri_end.saturating_sub(component.tri_start)
                     ),
                     12,
@@ -39124,7 +39195,7 @@ fn draw_dff_vehicle_preset_popup(app: &AppState, dff: &EditingDffState) {
     text_button(
         &app.ui_font,
         editing_vehicle_preset_close_rect(),
-        "Close",
+        tr("Close"),
         false,
     );
 }
@@ -39145,7 +39216,7 @@ fn draw_dff_2dfx_corona_preset_popup(app: &AppState, dff: &EditingDffState) {
         ui_accent(),
     );
     ui_text_bold(
-        "Add corona preset",
+        tr("Add corona preset"),
         popup.x + 12.0,
         popup.y + 26.0,
         18,
@@ -39154,12 +39225,12 @@ fn draw_dff_2dfx_corona_preset_popup(app: &AppState, dff: &EditingDffState) {
     text_button(
         &app.ui_font,
         editing_dff_2dfx_corona_preset_close_rect(),
-        "Close",
+        tr("Close"),
         false,
     );
     ui_text_size(
         &app.ui_font,
-        "GTA:SA-compatible textures, behavior, flags, and compact glow sizes",
+        tr("GTA:SA-compatible textures, behavior, flags, and compact glow sizes"),
         popup.x + 12.0,
         popup.y + 48.0,
         13,
@@ -39236,7 +39307,7 @@ fn draw_dff_2dfx_type_picker_popup(app: &AppState, dff: &EditingDffState) {
         ui_accent(),
     );
     ui_text_bold(
-        "Choose 2DFX type",
+        tr("Choose 2DFX type"),
         popup.x + 12.0,
         popup.y + 26.0,
         18,
@@ -39245,7 +39316,7 @@ fn draw_dff_2dfx_type_picker_popup(app: &AppState, dff: &EditingDffState) {
     text_button(
         &app.ui_font,
         editing_dff_2dfx_type_picker_close_rect(),
-        "Close",
+        tr("Close"),
         false,
     );
     let search = editing_dff_2dfx_type_picker_search_rect();
@@ -39262,7 +39333,7 @@ fn draw_dff_2dfx_type_picker_popup(app: &AppState, dff: &EditingDffState) {
     ui_text(
         &app.ui_font,
         if dff.dff_2dfx_type_picker_search.is_empty() {
-            "Search type or id"
+            tr("Search type or id")
         } else {
             &dff.dff_2dfx_type_picker_search
         },
@@ -39345,7 +39416,7 @@ fn draw_dff_2dfx_payload_editor_popup(app: &AppState, dff: &EditingDffState) {
     text_button(
         &app.ui_font,
         editing_dff_2dfx_payload_close_rect(),
-        "Close",
+        tr("Close"),
         false,
     );
     if let Some(effect) = dff
@@ -39510,7 +39581,7 @@ fn draw_dff_2dfx_payload_editor_popup(app: &AppState, dff: &EditingDffState) {
     } else {
         ui_text(
             &app.ui_font,
-            "Select a property for an explanation; fields marked v have common choices.",
+            tr("Select a property for an explanation; fields marked v have common choices."),
             popup.x + 12.0,
             popup.y + popup.h - 57.0,
             ui_muted(),
@@ -39565,7 +39636,7 @@ fn draw_dff_2dfx_payload_editor_popup(app: &AppState, dff: &EditingDffState) {
         if names.is_empty() {
             ui_text(
                 &app.ui_font,
-                "No parsed effects.fxp particle names match",
+                tr("No parsed effects.fxp particle names match"),
                 picker.x + 10.0,
                 picker.y + 22.0,
                 ui_muted(),
@@ -39624,7 +39695,7 @@ fn draw_dff_2dfx_payload_editor_popup(app: &AppState, dff: &EditingDffState) {
     text_button(
         &app.ui_font,
         editing_dff_2dfx_payload_apply_rect(),
-        "Apply",
+        tr("Apply"),
         dff.dff_2dfx_payload_fields.is_empty(),
     );
 }
@@ -39645,7 +39716,7 @@ fn draw_dff_uv_anim_picker_popup(app: &AppState, dff: &EditingDffState) {
         ui_accent(),
     );
     ui_text_bold(
-        "Assign material animation",
+        tr("Assign material animation"),
         popup.x + 12.0,
         popup.y + 26.0,
         18,
@@ -39654,7 +39725,7 @@ fn draw_dff_uv_anim_picker_popup(app: &AppState, dff: &EditingDffState) {
     text_button(
         &app.ui_font,
         editing_dff_uv_anim_picker_close_rect(),
-        "Close",
+        tr("Close"),
         false,
     );
 
@@ -39672,7 +39743,7 @@ fn draw_dff_uv_anim_picker_popup(app: &AppState, dff: &EditingDffState) {
     if dff.uv_anim_picker_search.is_empty() {
         ui_text(
             &app.ui_font,
-            "Search or type animation name",
+            tr("Search or type animation name"),
             search.x + 10.0,
             search.y + 20.0,
             ui_muted(),
@@ -39715,7 +39786,7 @@ fn draw_dff_uv_anim_picker_popup(app: &AppState, dff: &EditingDffState) {
     if names.is_empty() {
         ui_text(
             &app.ui_font,
-            "No matching UV animation refs; type a name and apply it.",
+            tr("No matching UV animation refs; type a name and apply it."),
             list.x + 4.0,
             list.y + 22.0,
             ui_muted(),
@@ -39772,13 +39843,13 @@ fn draw_dff_uv_anim_picker_popup(app: &AppState, dff: &EditingDffState) {
     text_button(
         &app.ui_font,
         editing_dff_uv_anim_picker_apply_rect(),
-        "Apply Typed",
+        tr("Apply Typed"),
         dff.uv_anim_picker_search.trim().is_empty(),
     );
     text_button(
         &app.ui_font,
         editing_dff_uv_anim_picker_gif_rect(),
-        "From GIF...",
+        tr("From GIF..."),
         false,
     );
 }
@@ -39808,9 +39879,9 @@ fn draw_dff_texture_picker_popup(app: &AppState, dff: &EditingDffState) {
     );
     ui_text_bold(
         if dff.texture_picker_edits_material {
-            "Set selected material texture"
+            tr("Set selected material texture")
         } else {
-            "Create material from TXD texture"
+            tr("Create material from TXD texture")
         },
         popup.x + 12.0,
         popup.y + 26.0,
@@ -39818,7 +39889,7 @@ fn draw_dff_texture_picker_popup(app: &AppState, dff: &EditingDffState) {
         WHITE,
     );
     let close = editing_dff_texture_picker_close_rect();
-    text_button(&app.ui_font, close, "Close", false);
+    text_button(&app.ui_font, close, tr("Close"), false);
 
     let search = editing_dff_texture_picker_search_rect();
     draw_rrect_bordered(
@@ -39834,7 +39905,7 @@ fn draw_dff_texture_picker_popup(app: &AppState, dff: &EditingDffState) {
     ui_text(
         &app.ui_font,
         if dff.texture_picker_search.is_empty() {
-            "Search textures..."
+            tr("Search textures...")
         } else {
             &dff.texture_picker_search
         },
@@ -39864,7 +39935,7 @@ fn draw_dff_texture_picker_popup(app: &AppState, dff: &EditingDffState) {
     if names.is_empty() {
         ui_text(
             &app.ui_font,
-            "No textures found in this model's TXD",
+            tr("No textures found in this model's TXD"),
             list.x + 4.0,
             list.y + 22.0,
             ui_muted(),
@@ -40014,8 +40085,9 @@ fn draw_col_asset(app: &AppState, right: Rect, col: &EditingColState) {
     ui_text_size(
         &app.ui_font,
         &ellipsize_width(
-            &format!(
+            &ui_format!(
                 "Collision v{} f{}   Shadow v{} f{}   Spheres {}   Boxes {}   Rotated {}   Capsules {}",
+                "Коллизия v{} f{}   Тень v{} f{}   Сферы {}   Боксы {}   Поворотные {}   Капсулы {}",
                 collision_vertices,
                 collision_faces,
                 shadow_vertices,
@@ -40110,8 +40182,9 @@ fn draw_col_asset(app: &AppState, right: Rect, col: &EditingColState) {
     );
     ui_text(
         &app.ui_font,
-        &format!(
+        &ui_format!(
             "{} selected face(s), {} selected vertices",
+            "Выбрано граней: {}, вершин: {}",
             col_selected_face_set(col).len(),
             col_selected_vertex_set(col).len()
         ),
@@ -40132,9 +40205,12 @@ fn draw_col_asset(app: &AppState, right: Rect, col: &EditingColState) {
         if let Some(vertex) = col.mesh.vertices.get(vertex_idx) {
             ui_text_size(
                 &app.ui_font,
-                &format!(
+                &ui_format!(
                     "Hover face {face:04}   vertex {vertex_idx}   {:.3}, {:.3}, {:.3}",
-                    vertex.x, vertex.y, vertex.z
+                    "Грань {face:04}   вершина {vertex_idx}   {:.3}, {:.3}, {:.3}",
+                    vertex.x,
+                    vertex.y,
+                    vertex.z
                 ),
                 right.x + 16.0,
                 right.y + 122.0,
@@ -40164,23 +40240,24 @@ fn draw_col_asset(app: &AppState, right: Rect, col: &EditingColState) {
         &app.ui_font,
         editing_col_overlay_toggle_rect(),
         if col.dff_overlay_visible {
-            "Hide"
+            tr("Hide")
         } else {
-            "Show"
+            tr("Show")
         },
         col.dff_overlay_visible,
     );
     text_button(
         &app.ui_font,
         editing_col_overlay_pick_rect(),
-        "Pick DFF",
+        tr("Pick DFF"),
         false,
     );
     text_button(
         &app.ui_font,
         editing_col_overlay_match_rect(),
-        &format!(
+        &ui_format!(
             "Regen {}",
+            "Пересоздать {}",
             collision_generation_preset_label(app.collision_generation_preset)
         ),
         app.collision_generation_job.is_some() || app.shadow_mesh_generation_job.is_some(),
@@ -40188,24 +40265,25 @@ fn draw_col_asset(app: &AppState, right: Rect, col: &EditingColState) {
     text_button(
         &app.ui_font,
         editing_col_overlay_clear_rect(),
-        "Clear",
+        tr("Clear"),
         false,
     );
     text_button(
         &app.ui_font,
         editing_col_safe_rect(),
         if app.safe_collisions.is_safe(&col.name) {
-            "Safe"
+            tr("Safe")
         } else {
-            "Unsafe"
+            tr("Unsafe")
         },
         app.safe_collisions.is_safe(&col.name),
     );
     text_button(
         &app.ui_font,
         editing_col_generation_preset_rect(),
-        &format!(
+        &ui_format!(
             "Mode: {}",
+            "Режим: {}",
             collision_generation_preset_label(app.collision_generation_preset)
         ),
         matches!(
@@ -40217,9 +40295,9 @@ fn draw_col_asset(app: &AppState, right: Rect, col: &EditingColState) {
         &app.ui_font,
         editing_col_shadow_layer_rect(),
         if col.editing_shadow {
-            "Editing: Shadow"
+            tr("Editing: Shadow")
         } else {
-            "Editing: Collision"
+            tr("Editing: Collision")
         },
         col.editing_shadow,
     );
@@ -40227,9 +40305,9 @@ fn draw_col_asset(app: &AppState, right: Rect, col: &EditingColState) {
         &app.ui_font,
         editing_col_generate_shadow_rect(),
         if app.shadow_mesh_generation_job.is_some() {
-            "Generating Shadow..."
+            tr("Generating Shadow...")
         } else {
-            "Generate Closed Shadow Skin"
+            tr("Generate Closed Shadow Skin")
         },
         app.shadow_mesh_generation_job.is_some(),
     );
@@ -40449,9 +40527,9 @@ fn draw_col_asset(app: &AppState, right: Rect, col: &EditingColState) {
             &app.ui_font,
             rect,
             if col.box_pick_enabled {
-                "Pick Boxes"
+                tr("Pick Boxes")
             } else {
-                "Ignore Boxes"
+                tr("Ignore Boxes")
             },
             col.box_pick_enabled,
         );
@@ -40465,7 +40543,11 @@ fn draw_col_asset(app: &AppState, right: Rect, col: &EditingColState) {
         text_button(
             &app.ui_font,
             rect,
-            if round { "Round Edges" } else { "Flat Edges" },
+            if round {
+                tr("Round Edges")
+            } else {
+                tr("Flat Edges")
+            },
             round,
         );
     }
@@ -40518,7 +40600,13 @@ fn draw_col_asset(app: &AppState, right: Rect, col: &EditingColState) {
             ui_text(
                 &app.ui_font,
                 &ellipsize_width(
-                    &format!("Face {idx:04}  v{} v{} v{}", face.a, face.b, face.c),
+                    &ui_format!(
+                        "Face {idx:04}  v{} v{} v{}",
+                        "Грань {idx:04}  v{} v{} v{}",
+                        face.a,
+                        face.b,
+                        face.c
+                    ),
                     16,
                     rect.w - 220.0,
                 ),
@@ -40657,13 +40745,13 @@ fn draw_col_asset(app: &AppState, right: Rect, col: &EditingColState) {
         );
     }
     if let Some(rect) = layout.optimize {
-        text_button(&app.ui_font, rect, "Optimize", false);
+        text_button(&app.ui_font, rect, tr("Optimize"), false);
     }
     if let Some(rect) = layout.cleanup {
-        text_button(&app.ui_font, rect, "Cleanup", false);
+        text_button(&app.ui_font, rect, tr("Cleanup"), false);
     }
     if let Some(rect) = layout.validate {
-        text_button(&app.ui_font, rect, "Validate", false);
+        text_button(&app.ui_font, rect, tr("Validate"), false);
     }
     end_ui_clip();
 

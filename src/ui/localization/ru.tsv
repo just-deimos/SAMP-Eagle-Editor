@@ -1,0 +1,689 @@
+A GTA:SA installation folder is optional.	Папку с GTA:SA можно указать сейчас или позже.
+Activity Console	Консоль действий
+Add	Добавить
+Add Root	Добавить папку
+Add Texture	Добавить текстуру
+All	Все
+Anti-aliasing	Сглаживание
+AO Pass	Расчёт AO
+Apply Ambient Bump to Existing	Добавить рельеф к текущему освещению
+Asset ID	ID ресурса
+Bake	Запекание
+Bake Pass	Проход запекания
+Baking...	Запекание…
+Blend	Смешивание
+Blender Import Setup	Настройка импорта из Blender
+Blender Install Directory (optional)	Папка Blender (необязательно)
+Browse	Обзор
+Browse Project	Открыть проект
+Brush Off	Кисть выключена
+Brush On	Кисть включена
+Build TXD	Создать TXD
+Cancel	Отмена
+Cell size (X/Y/Z)	Размер ячейки (X/Y/Z)
+Center	Центр
+Change Element ID	Изменить ID элемента
+Choose folder	Выбрать папку
+Choose GTA:SA Folder	Выбрать папку GTA:SA
+Choose GTA:SA Root Folder	Выберите папку GTA: San Andreas
+Choose how DFF/COL references should behave after the ID changes.	Выберите, как обновить ссылки на DFF и COL после смены ID.
+Choose it for stock game assets, or continue using resource assets only.	Укажите её для загрузки ресурсов игры или продолжите с файлами проекта.
+Choose New Project Root	Выберите папку для нового проекта
+Choose TXD...	Выбрать TXD…
+Choose which TXD should supply this texture.	Выберите TXD, из которого нужно взять текстуру.
+Chunk Oversized Elements	Разбивать крупные элементы
+Chunk size	Размер фрагмента
+Classify Elements	Классифицировать элементы
+Classify Selected	Классифицировать выбранные
+Clean Up Autosaves	Удалить автокопии
+Clear	Очистить
+Click the replacement element in the scene  |  Esc to return	Выберите замену на сцене. Esc — назад.
+Close	Закрыть
+Collision generation is handled after import by Eagle Editor.	Eagle Editor создаст коллизию после импорта.
+Color	Цвет
+Comparing Day/Night...	Сравнение дня и ночи…
+Console	Консоль
+Continue	Продолжить
+Continue Without GTA:SA	Продолжить без GTA:SA
+Copy	Копировать
+Create	Создать
+Create a map project, reopen recent work, or edit external objects and IMG files.	Создайте или откройте проект, либо отредактируйте модели и архивы IMG.
+Create a separate resource copy. Your currently loaded resource is not changed.	Создать отдельную копию открытого ресурса.
+Cut Selected	Разрезать выбранные
+Darkens the existing bake	Затемняет текущий результат
+Default SA Map	Карта SA по умолчанию
+Delete	Удалить
+Disable only when the Blender scene is already partitioned for streaming	Отключайте, только если сцена Blender уже разбита для стриминга.
+Drop Light_List.xml on the window to import	Перетащите Light_List.xml в окно для импорта.
+Duplicate	Дублировать
+Duplicate Texture	Дублировать текстуру
+Eagle Editor could not start its legacy-compatible 3D renderer.	Eagle Editor не смог запустить 3D-рендерер OpenGL.
+Elements	Элементы
+Enter creates the copy   Esc cancels   Existing IMG files are copied	Enter — создать копию. Esc — отмена. Архивы IMG копируются.
+Enter loads   Esc cancels   Relative paths start at the current directory	Enter — загрузить. Esc — отмена. Пути считаются от текущей папки.
+Enter saves   Esc cancels   Reload the resource after changing the GTA:SA path	Enter — сохранить. Esc — отмена. После смены папки игры откройте ресурс заново.
+Every element already matches this classification.	Все элементы уже соответствуют этой классификации.
+Export	Экспорт
+External Asset Editor	Редактор ресурсов
+File actions	Действия с файлами
+File actions •	Действия с файлами •
+Fill and Save	Заполнить и сохранить
+Fill missing COL fields from DFF names before output?	Заполнить отсутствующие поля COL по именам DFF перед сохранением?
+Find Missing Textures	Найти недостающие текстуры
+First	Первый
+Folder picker open...	Выбор папки…
+Folders are searched recursively for Eagle map projects.	Поиск проектов Eagle включает вложенные папки.
+Follow Blender definition settings; default is texture.txd	Стандартный TXD — texture.txd. Настройки Blender имеют приоритет.
+Full-size Texture	Текстура в полном размере
+Generate	Создать
+Generate LODs	Создать LOD
+Generating 2DFX Corona Lights...	Создание ореолов 2DFX…
+GROUP	ГРУППА
+Group / ID	Группа / ID
+GTA: San Andreas Setup	Настройка GTA: San Andreas
+GTA:SA Install Directory	Папка GTA:SA
+H hide   Alt+H isolate   Shift+H unhide   Ctrl+H unhide all	H — скрыть   Alt+H — изолировать   Shift+H — показать   Ctrl+H — показать всё
+HIDDEN	СКРЫТО
+History	История
+Import	Импорт
+Import Blender	Импорт из Blender
+Import Blender Map	Импорт карты из Blender
+Import DFF	Импорт DFF
+Import is running. Keep Eagle Editor open.	Идёт импорт. Оставьте Eagle Editor открытым.
+Import Lighting From DFF	Импорт освещения из DFF
+Import new asset	Импорт ресурса
+Import Prelight	Импорт вершинного освещения
+Installed plugins	Установленные плагины
+Instance	Экземпляр
+Instance updates the shared definition. Unique creates a new definition for this element.	«Экземпляр» обновит общее определение. «Уникальный» создаст отдельное.
+Internal element/frame name (letters, numbers, underscores, and hyphens):	Имя элемента или фрейма. Допустимы буквы, цифры, подчёркивания и дефисы.
+Keep old assets	Оставить файлы
+Keeps model pivots compact while preserving placement in the generated map	Переносит точки вращения ближе к моделям и сохраняет расстановку на карте.
+Kind	Вид
+Language	Язык интерфейса
+Last	Последний
+Lights	Свет
+Lights match the saved project	Освещение соответствует сохранённому проекту
+Live Blender / RRW:MTA output   Mouse wheel scrolls   Home/End jumps	Журнал Blender / RRW:MTA. Колесо — прокрутка, Home/End — начало/конец.
+Live session messages   Mouse wheel scrolls   Home/End jumps   Esc closes	Журнал сеанса. Колесо — прокрутка, Home/End — начало/конец, Esc — закрыть.
+Load	Загрузить
+Load another Eagle resource folder into the editor.	Открыть другой ресурс Eagle.
+Load Resource	Открыть ресурс
+Load, Save As, Save WIP, Build TXD, Import Blender, Preferences, and Import	Открытие, сохранение, сборка TXD, импорт и настройки.
+Loading Resource	Загрузка ресурса
+Local	Локальные
+Make Unique	Сделать уникальным
+Max object size (units)	Макс. размер объекта
+Maximum world-space size for generated visual mesh chunks	Максимальный размер фрагмента визуальной сетки в координатах мира.
+Merge Day + Night	Объединить день и ночь
+Merge Vertices	Объединить вершины
+Minimum size	Минимальный размер
+Missing COL Assignments	Нет привязки COL
+Missing only	Только отсутствующие
+Mode	Режим
+More	Ещё
+More tools, including LOD audits, texture review, and vertex lighting.	Дополнительные инструменты для проверки LOD, текстур и вершинного света.
+New object/DFF name (letters, numbers, underscores, and hyphens):	Имя нового объекта или DFF. Допустимы буквы, цифры, подчёркивания и дефисы.
+New Project	Новый проект
+New texture name (materials and faces will not be changed):	Имя копии текстуры. Материалы и грани сохранят текущую текстуру.
+New texture name (the TXD and all affected DFFs are staged together):	Новое имя текстуры. TXD и связанные DFF будут подготовлены вместе.
+No activity recorded yet.	Журнал пока пуст.
+No loaded elements exceed this cell size.	Среди загруженных элементов нет объектов больше ячейки.
+No plugins installed	Плагины не установлены
+No preview	Нет предпросмотра
+No Project Roots added.	Папки проектов не добавлены.
+No projects found. Add a Project Root or browse to open one.	Проекты не найдены. Добавьте папку проектов или откройте проект вручную.
+No projects match this search. Try a different name or path.	Проекты не найдены. Попробуйте другое имя или путь.
+No textures were indexed in this TXD.	В этом TXD нет доступных текстур.
+None	Нет
+Off	Выкл.
+On	Вкл.
+OpenGL Compatibility Error	Ошибка совместимости OpenGL
+Optimize / Repair DFF	Оптимизация и исправление DFF
+Override Day/Night Warning	Продолжить с различиями дня и ночи
+Paint edits shared DFF/TXD mesh vertex colors. Save the resource to keep them.	Кисть меняет цвета вершин общей модели. Сохраните ресурс, чтобы применить изменения.
+Pair a TXD to texture this model, or skip and edit it untextured.	Выберите TXD для модели или продолжите без текстур.
+Paste	Вставить
+Pause	Пауза
+Physics elements always stay objects; everything else larger than the size becomes a building. Scenery and LOD elements keep their type.	Физические элементы сохраняют тип «Объект». Прочие элементы крупнее порога становятся зданиями. Декорации и LOD сохраняют тип.
+Pick in scene	Выбрать на сцене
+Place Player	Разместить игрока
+Place Vehicle	Разместить транспорт
+Play	Запустить
+Plugin changes take effect when you save.	Изменения вступят в силу после сохранения.
+Preferences	Настройки
+Preview the installed GTA:SA or SA-MP world. Changes are temporary.	Открыть карту установленной GTA:SA или SA-MP для временного просмотра.
+Profile	Профиль
+Project Name	Имя проекта
+Project Root (parent folder)	Родительская папка проекта
+Project Roots	Папки проектов
+Project save in progress	Идёт сохранение проекта
+PROJECT WORKSPACE	ПРОЕКТЫ
+Redo	Повторить
+Regenerate all	Пересоздать всё
+Regenerate All 2DFX Corona Lights	Пересоздать все ореолы 2DFX
+Remove	Убрать
+Rename	Переименовать
+Rename assets	Переименовать файлы
+Rename assets points DFF/COL at the new ID. Keep old assets points them at the old ID. Unique changes only this element.	Переименование обновит имена DFF и COL. Можно сохранить старые имена или создать отдельное определение для этого элемента.
+Rename Texture	Переименовать текстуру
+Rename/keep updates the shared model. Unique changes only the selected elements.	Переименование или сохранение имён обновляет общую модель. Уникальный вариант затронет только выбранные элементы.
+Replace	Заменить
+Replace every instance of this model, or make the selected element unique?	Заменить все экземпляры модели или создать отдельное определение для выбранного?
+Replace Selected	Заменить выбранные
+Replace with Model	Заменить моделью
+Review	Проверить
+Reviewing...	Проверка…
+Run	Запустить
+Save	Сохранить
+Save As	Сохранить как
+Save Lights	Сохранить свет
+Save WIP	Сохранить черновик
+Saving	Сохранение
+Saving...	Сохранение…
+Scanning...	Сканирование…
+Search for Blender install	Найти Blender
+Search ID or DFF	Поиск по ID или DFF
+Select a plugin to see its details	Выберите плагин для просмотра сведений.
+Select Blender Installation	Выберите установку Blender
+Separate	Отделить
+Separate from Object	Отделить от объекта
+Separate to Internal Element	Отделить во внутренний элемент
+Simulate	Симуляция
+Size is the longest rendered bounds dimension after element scale. Blue outlines preview elements included by the selected mode.	Размер — наибольшая сторона габаритов с учётом масштаба. Синим выделены элементы для выбранного режима.
+Size is the longest rendered bounds dimension after element scale. Existing LODs are always skipped.	Размер — наибольшая сторона габаритов с учётом масштаба. Существующие LOD пропускаются.
+Skip	Пропустить
+Snap	Привязка
+Snap: constrain move and rotate operations to the configured increments.	Привязка ограничивает перемещение и поворот настроенным шагом.
+Source	Источник
+Start Import	Начать импорт
+Takes effect after restarting the editor	Вступит в силу после перезапуска редактора
+Texture Archive	Архив текстур
+Texture folder	Папка текстур
+Textures Not Found	Текстуры не найдены
+The saved log remains in the project's logs folder.	Журнал сохранён в папке logs проекта.
+This updates definitions and copies existing IMG files; it does not synthesize new COL geometry.	Операция обновит определения и скопирует архивы IMG. Геометрия COL останется прежней.
+TXDs	Архивы TXD
+Undo Stack	История отмены
+Unsaved light changes	Есть несохранённые изменения света
+Update the graphics driver or report this message with your GPU model.	Обновите драйвер или приложите это сообщение и модель видеокарты к отчёту.
+UV seam groups stay separate when their coordinates differ.	Группы на UV-швах с разными координатами останутся раздельными.
+Vertex Lighting	Вершинное освещение
+Viewport	Вид
+Visual DFFs are clipped at cell boundaries; the source keeps its original collision and siblings are render-only.	Визуальные DFF обрезаются по границам ячеек. Коллизия остаётся у исходной модели.
+Working...	Выполняется…
+World	Мировые
+World / Local: use global axes or the selected object's own axes for transforms.	Использовать мировые оси или собственные оси выбранного объекта.
+General	Общие
+Plugins	Плагины
+Enter applies   Esc cancels	Enter — применить, Esc — отменить
+Delete Recovery Copies?	Удалить копии восстановления?
+Delete all recovery copies for this project?	Удалить все копии восстановления этого проекта?
+This does not change the resource currently open in the editor. New unsaved changes can create another recovery copy later.	Открытый ресурс сохранится. Для новых несохранённых изменений может появиться другая копия.
+Clean Up	Очистить
+Folder should contain data/maps and models	В папке должны быть data/maps и models
+Folder should contain the Blender executable	В папке должен быть исполняемый файл Blender
+Leave blank to use BLENDER_PATH and automatic discovery	Оставьте поле пустым для поиска через BLENDER_PATH и системные папки
+Blender executable found	Исполняемый файл Blender найден
+No Blender installations were found in common locations	Blender не найден в стандартных папках
+Preferences saved. Reload the resource to re-index GTA:SA assets.	Настройки сохранены. Откройте ресурс заново, чтобы обновить список файлов GTA:SA.
+Preferences saved. Restart for the anti-aliasing change, and reload the resource to re-index GTA:SA assets.	Настройки сохранены. Перезапустите редактор для смены сглаживания и обновления списка файлов GTA:SA.
+Search projects... (Ctrl+F)	Поиск проектов… (Ctrl+F)
+Projects	Проекты
+Browse cancelled.	Открытие отменено.
+That Project Root has already been added.	Эта папка проектов уже добавлена.
+You can add up to eight Project Roots.	Можно добавить до восьми папок проектов.
+Project Root selection cancelled.	Выбор папки проектов отменён.
+Project root selection cancelled.	Выбор папки проекта отменён.
+Project Root browser closed unexpectedly.	Окно выбора папки проектов закрылось неожиданно.
+Project root browser closed unexpectedly.	Окно выбора папки проекта закрылось неожиданно.
+Project root selected. Enter a name and create the project.	Папка выбрана. Введите имя и создайте проект.
+Folder browser closed unexpectedly.	Окно выбора папки закрылось неожиданно.
+Folder selection was cancelled. Choose a folder to continue.	Выбор отменён. Укажите папку, чтобы продолжить.
+The folder picker closed unexpectedly. Try again.	Окно выбора папки закрылось неожиданно. Попробуйте ещё раз.
+Choose your GTA:SA installation folder...	Выберите папку установки GTA:SA…
+2D Radar Editor	Редактор радара
+Add / Register	Добавить / зарегистрировать
+Add corona preset	Добавить шаблон ореола
+Add Dictionary	Добавить словарь
+Add multi-scale world-space distortion to break up visible tiling on grass and terrain. Shared world positions remain identical, preserving texture seams.	Исказить UV в координатах мира на нескольких масштабах, чтобы скрыть повтор текстур. Общие вершины сохраняют совпадение на швах.
+Add Subtrack	Добавить ответвление
+Add Textures	Добавить текстуры
+Advanced options	Дополнительные параметры
+Advanced options: On	Доп. параметры включены
+Analysis is running on a background worker.	Анализ выполняется в фоновом режиме.
+and collision geometry together.	вместе с геометрией коллизии.
+Apply	Применить
+Apply Global Transform	Применить общее преобразование
+Apply Typed	Применить введённое
+Area Shadows: Off	Мягкие тени выключены
+Area Shadows: On	Мягкие тени включены
+Assets	Ресурсы
+Assign	Назначить
+Assign LOD	Назначить LOD
+Assign material animation	Назначить анимацию материала
+Auditing...	Аудит…
+Auto Radar	Авторадар
+Blender Position	Позиция Blender
+Body	Кузов
+Box	Бокс
+Box-project every editable world DFF material using this texture. The UV scale controls texture repeats per world unit.	Спроецировать текстуру со всех сторон на все редактируемые материалы с этой текстурой. Масштаб UV задаёт число повторов на единицу мира.
+Box-project the selected material in world units. The UV scale controls texture repeats per world unit; all instances sharing this DFF are updated.	Спроецировать текстуру со всех сторон на выбранный материал в координатах мира. Масштаб UV задаёт частоту повторов. Обновятся все экземпляры DFF.
+Browse all project archives…	Открыть список архивов проекта…
+Browse Radar	Выбрать радар
+Building	Здание
+Built in	Встроено
+Casting Mode: Face	Свет от грани
+Casting Mode: Point	Свет из точки
+Change selected elements' zone or map file	Изменить зону или файл карты выбранных элементов
+Choose 2DFX type	Выбрать тип 2DFX
+Cleanup	Очистка
+Clear All LODs	Убрать все LOD
+Clear Physics Values	Сбросить параметры физики
+Clear Points	Очистить точки
+Clear preview	Очистить предпросмотр
+Click a file for new objects; Assign moves the selected objects.	Выберите файл для новых объектов. «Назначить» переносит выбранные объекты.
+Click the selected material again to clear it. Esc closes.	Щёлкните по выбранному материалу ещё раз, чтобы снять выбор. Esc — закрыть.
+COL Editor	Редактор COL
+Collision Mesh	Сетка коллизии
+Collision Shadow: Exclude Selected Face	Убрать тень у выбранной грани
+Collision Shadow: Exclude Selected Faces	Убрать тень у выбранных граней
+Collision Shadow: Include Selected Face	Включить тень у выбранной грани
+Collision Shadow: Include Selected Faces	Включить тень у выбранных граней
+Collision Shadow: Mixed Face Inclusion	Тень включена у части граней
+Collision Volumes	Объёмы коллизии
+Collisions	Коллизии
+Color · drag to adjust	Цвет · перетащите для настройки
+Color Source: Base Material	Цвет базового материала
+Color Source: Custom	Пользовательский цвет
+Color Source: Temperature	Цвет по температуре
+Components	Компоненты
+Copy Collision From Another Vehicle...	Копировать коллизию с другого транспорта…
+Copy ID	Копировать ID
+Create material from TXD texture	Создать материал из текстуры TXD
+Create new DFF	Создать DFF
+CULL — Water Hide Zones	CULL — зоны скрытия воды
+custom	пользовательский
+Day	День
+Default	По умолчанию
+Default Collision Material	Материал коллизии по умолчанию
+Default SA world element (locked)	Элемент стандартной карты SA (заблокирован)
+Definition from GTA:SA install (read-only)	Определение из GTA:SA (только чтение)
+Definitions follow the zone with the most instances. Scroll for more.	Определения принадлежат зоне с наибольшим числом экземпляров. Прокрутите список для остальных.
+Delete Point	Удалить точку
+Delete removes the world original.	Delete удаляет оригинал из мира.
+Delete Subtrack	Удалить ответвление
+Delete Track	Удалить трассу
+DETAIL	ПОДРОБНОСТИ
+DFF Editor	Редактор DFF
+Done	Готово
+Double	Удвоить
+Double-click to teleport	Двойной щелчок — переместиться
+Drag to resize panel	Перетащите для изменения ширины панели
+Duplicate / Load	Копировать / загрузить
+Duplicate / Load Vehicle	Копировать / загрузить транспорт
+Edge Snap	Привязка к рёбрам
+Editing	Редактирование
+Editing: Collision	Редактирование коллизии
+Editing: Shadow	Редактирование тени
+Element transforms keep its base model and	Преобразования элемента работают с базовой моделью
+Element Types	Типы элементов
+Emit inversed	Излучать в обратную сторону
+Emitter Target: Material / Texture	Источник света: материал или текстура
+Emitter Target: Selected Faces	Источник света: выбранные грани
+Enter a zone name (downtown) or a .map path (maps/main.map)	Укажите имя зоны (downtown) или путь к .map (maps/main.map)
+ERROR	ОШИБКА
+Exit Photo Mode	Выйти из фоторежима
+Export All	Экспортировать всё
+Export COL	Экспорт COL
+Export DFF	Экспорт DFF
+Faster	Быстрее
+Filter entries...	Фильтр…
+Find missing texture	Найти недостающую текстуру
+Find Overlapping Duplicates	Найти наложенные дубликаты
+Finding Overlapping Duplicates...	Поиск наложенных дубликатов…
+Flat Edges	Плоские рёбра
+Focus	Фокус
+Focus Cam	Камера с фокусом
+Fog -	Туман −
+Fog +	Туман +
+Folders are scanned recursively for same-named DFF and TXD pairs.	Поиск одноимённых пар DFF и TXD включает вложенные папки.
+Free Cam	Свободная камера
+From GIF...	Из GIF…
+G move · S scale · R rotate · M merge · Y split · L island · arrows nudge · Home fit	G — сдвиг · S — масштаб · R — поворот · M — объединить · Y — разделить · L — остров · стрелки — шаг · Home — вписать
+Game-distance simulation + review flags	Имитация дальности в игре и отметки проверки
+Generate Closed Shadow Skin	Создать замкнутую сетку тени
+Generate LOD	Создать LOD
+Generate Preview	Создать предпросмотр
+Generate Radar Image	Создать изображение радара
+Generating LOD	Создание LOD
+Generating LODs	Создание LOD
+Generating Shadow...	Создание тени…
+Genuinely New	Только новые
+GTA:SA fallback definitions are read-only.	Определения GTA:SA доступны только для чтения.
+GTA:SA-compatible textures, behavior, flags, and compact glow sizes	Совместимые с GTA:SA текстуры, поведение, флаги и размеры свечения.
+Half	Уменьшить вдвое
+Handling overrides  |  gray values are inherited from the selected GTA model	Параметры управления  |  серые значения унаследованы от выбранной модели GTA
+Hide	Скрыть
+Hide Damaged	Скрыть повреждённые
+Hide LOD	Скрыть LOD
+Hide VLO	Скрыть VLO
+Hover to identify · click to edit	Наведите для подсказки, щёлкните для редактирования
+ID assigned automatically; handling inherits from the base model.	ID назначается автоматически. Параметры управления берутся у базовой модели.
+Ignore Boxes	Игнорировать боксы
+IMG Browser	Обзор IMG
+Import Folder	Импорт папки
+In use	Используется
+In-use categories cannot be removed.	Используемые категории защищены от удаления.
+Inside this volume, all water elements move to dimension 65535.	Внутри объёма все элементы воды переходят в измерение 65535.
+Its complete material texture list and repair actions will appear here.	Здесь появится список текстур материала и действий для их восстановления.
+Largest first	Крупные сначала
+Light Emitter: Enabled	Излучение света включено
+Light LOD	LOD источника света
+Lighting LOD	LOD освещения
+Loaded Assets	Загруженные ресурсы
+Loading...	Загрузка…
+Local LOD	Локальный LOD
+LOD Audit	Аудит LOD
+LOD Parent	Родитель LOD
+Lower Z	Уменьшить Z
+Manage	Управление
+Manage Custom Vehicle Dictionaries	Пользовательские словари транспорта
+Manage Vehicle Categories	Категории транспорта
+Mark as Light Emitter	Сделать источником света
+Mark Selected Face as Light Emitter	Сделать выбранную грань источником света
+Mark Selected Faces as Light Emitters	Сделать выбранные грани источниками света
+Material	Материал
+Merge IMG	Объединить IMG
+Merge Vertex Lighting	Объединить вершинный свет
+Merging Vertex Lighting	Объединение вершинного света
+missing from TXD	отсутствует в TXD
+Missing Texture Review	Недостающие текстуры
+Missing textures can be repaired individually below.	Восстановите нужные текстуры по отдельности в списке ниже.
+Model Textures	Текстуры модели
+Move Down	Опустить
+Move Here	Переместить сюда
+Move Up	Поднять
+Multi Select	Множественный выбор
+Multi Select ✓	Множественный выбор ✓
+N/A	Нет данных
+Name	Имя
+Name Sort	Сортировка по имени
+Native Behavior Model	Базовая модель поведения
+New category name	Имя новой категории
+New Track	Новая трасса
+Next	Далее
+Night	Ночь
+No Asset Open	Ресурс не открыт
+No cull zone selected	Зона CULL не выбрана
+No custom vehicle dictionaries have been added.	Пользовательские словари транспорта ещё не добавлены.
+No DFF preview loaded	Модель для предпросмотра не загружена
+No element selected	Элемент не выбран
+No face lighting assigned	Освещение граней не задано
+No fragment mesh. Generate zones or select faces for a manual zone.	Сетки фрагментов нет. Создайте зоны или выберите грани для ручной разметки.
+No frames yet — add a preset dummy to create the hierarchy.	Фреймов пока нет. Добавьте dummy из шаблона, чтобы создать иерархию.
+No internal elements yet	Внутренних элементов пока нет
+No matching GTA vehicles	Подходящий транспорт GTA не найден
+No matching textures	Подходящие текстуры не найдены
+No matching UV animation refs; type a name and apply it.	Ссылки на анимацию UV не найдены. Введите имя и примените.
+No missing textures in this category.	В этой категории все текстуры на месте.
+No other vehicles match this search.	Транспорт не найден.
+No parsed effects.fxp particle names match	Эффекты частиц с таким именем не найдены в effects.fxp.
+No radar image — set one in the Race tab	Укажите изображение радара на вкладке «Гонки»
+No radar image set — use Browse Radar in the Track panel	Задайте изображение радара на панели трассы.
+No resolved texture materials	Текстурированные материалы не найдены
+No review items in this category.	В этой категории нет элементов для проверки.
+no texture	без текстуры
+No textures found in this model's TXD	В TXD этой модели текстуры не найдены
+No tracks yet — click New Track	Трасс пока нет. Нажмите «Новая трасса».
+No vehicle selected	Транспорт не выбран
+No water plane selected	Плоскость воды не выбрана
+Object	Объект
+Object only	Только объект
+Open a .txd, .dff, or .col entry from the archive list.	Откройте .txd, .dff или .col из списка файлов архива.
+Open a DFF, COL, or TXD from the archive list.	Откройте DFF, COL или TXD из списка файлов архива.
+Open Asset	Открыть ресурс
+Open IMG Archive	Открыть архив IMG
+Open the COL Editor to make changes.	Откройте редактор COL, чтобы внести изменения.
+Optimize	Оптимизировать
+Optimize Loaded Assets	Оптимизировать загруженные ресурсы
+Override Merge Warning	Всё равно объединить
+Paths	Пути
+Photo Mode	Фоторежим
+Physics Root	Базовая физика
+Pick a mode, then left-click in the viewport to place points	Выберите режим. Ставьте точки левой кнопкой мыши на сцене.
+Pick Boxes	Выбрать боксы
+Pick DFF	Выбрать DFF
+Pick LODs	Выбрать LOD
+Placement	Размещение
+Placement files	Файлы размещения
+Placement files...	Файлы размещения…
+Position (read only)	Позиция (только чтение)
+Preview	Просмотр
+Previous	Назад
+Properties	Свойства
+Races	Гонки
+Radar Overlay	Слой радара
+Radius -	Радиус −
+Radius +	Радиус +
+Raise Z	Увеличить Z
+Range	Диапазон
+READ-ONLY GTA:SA PREVIEW	ПРОСМОТР КАРТЫ GTA:SA / SA-MP
+Refreshing vehicle dictionaries...	Обновление словарей транспорта…
+Regenerate	Пересоздать
+Regenerate LODs	Пересоздать LOD
+Regenerating...	Пересоздание…
+Reload	Перезагрузить
+Remove LODs From All Instances	Удалить LOD у всех экземпляров
+Removing Instance LODs	Удаление LOD экземпляров
+Rename Subtrack	Переименовать ответвление
+Rename Track	Переименовать трассу
+Render Cache	Кэш рендеринга
+Repair DFFs	Исправить DFF
+Replace All	Заменить всё
+Replace COL	Заменить COL
+Replace Default	Заменить стандартный
+Replace DFF	Заменить DFF
+Replace Vehicle Collision	Заменить коллизию транспорта
+Replace with...	Заменить на…
+Replacing Collision...	Замена коллизии…
+Reset	Сбросить
+Reset Rotation	Сбросить поворот
+Resource audit	Аудит ресурса
+Review (stale)	Проверить (данные устарели)
+Review again	Проверить снова
+Rotate -15	Повернуть на −15°
+Rotate +15	Повернуть на +15°
+Rotation (degrees, read only)	Поворот (градусы, только чтение)
+Round Edges	Скруглить рёбра
+Run Audit	Запустить аудит
+Run Audit (stale)	Повторить аудит
+Run the audit to build visibility and review data.	Запустите аудит для расчёта видимости и подготовки данных.
+SA Assets	Ресурсы SA
+Safe	Безопасно
+Save project (Ctrl+S)	Сохранить проект (Ctrl+S)
+Save Race Data	Сохранить гонки
+Scale -	Масштаб −
+Scale +	Масштаб +
+Scene	Сцена
+Scenery	Декорации
+Scope: Global Texture	Область: текстура целиком
+Scope: This DFF Material	Область: материал этого DFF
+Search assets	Поиск ресурсов
+Search material name or ID...	Поиск материала по имени или ID…
+Search or type animation name	Поиск или ввод имени анимации
+Search textures...	Поиск текстур…
+Search type or id	Поиск по типу или ID
+Search vehicle, DFF, TXD	Поиск транспорта, DFF или TXD
+Select a detail element and its LOD element.	Выберите детальный элемент и его LOD.
+Select a flagged model from the review list.	Выберите отмеченную модель из списка проверки.
+Select a live element first.	Выберите действующий элемент.
+Select a part to preview its texture	Выберите часть для просмотра её текстуры
+Select a property for an explanation; fields marked v have common choices.	Выберите свойство для подсказки. У полей со стрелкой есть типовые значения.
+Select a texture to preview it here.	Выберите текстуру для предпросмотра.
+Select a track on the left first	Сначала выберите трассу слева
+Select at least one	Выберите хотя бы один
+Select at least two live elements.	Выберите как минимум два действующих элемента.
+Select material	Выбрать материал
+Select one or more live elements first.	Сначала выберите один или несколько действующих элементов.
+Select Same ID	Выбрать с тем же ID
+Selected Element	Выбранный элемент
+Selected Face Emitter: Enabled	Выбранная грань излучает свет
+Selected face is highlighted in yellow.	Выбранная грань выделена жёлтым.
+Selected material is highlighted in yellow.	Выбранный материал выделен жёлтым.
+Selected Zone	Выбранная зона
+Selection	Выбор
+Self LOD	LOD на себя
+Set Loader	Указать загрузчик
+Set selected material texture	Назначить текстуру выбранному материалу
+Shadow Casting: Disabled	Отбрасывание тени выключено
+Shadow Casting: Enabled	Отбрасывание тени включено
+Shadow Scope: Global Texture	Область тени: текстура целиком
+Shadow Scope: This DFF Material	Область тени: материал этого DFF
+Show	Показать
+Size	Размер
+Slower	Медленнее
+Small <=	Малые ≤
+Smallest first	Мелкие сначала
+Snap Mode	Режим привязки
+Split selected plane	Разделить выбранную плоскость
+Split X	Разделить по X
+Split Y	Разделить по Y
+Texture Preview	Предпросмотр текстуры
+Textures	Текстуры
+The base model is replaced; IDE wheel radii stay absolute and correctly scaled.	Базовая модель будет заменена. Радиусы колёс из IDE сохранят абсолютный размер.
+The selected definition has no TXD.	У выбранного определения нет TXD.
+The source completely replaces the target's mesh, volumes, shadow data, bounds, and flags.	Источник заменит сетку, объёмы, тени, границы и флаги цели.
+This model has no texture materials.	У этой модели нет текстурированных материалов.
+Timecycle	Цикл освещения
+Track	Трасса
+Turn into placement	Сделать редактируемым объектом
+TXD Editor	Редактор TXD
+Type	Тип
+Unsafe	Рискованно
+Use Confirm & Stage below to continue.	Нажмите кнопку подтверждения внизу, чтобы продолжить.
+Validate	Проверить
+Validation	Проверка
+Variation: Off	Вариация выключена
+Variation: On	Вариация включена
+Vehicle Body A	Кузов A
+Vehicle Body B	Кузов B
+Vehicle Components	Компоненты транспорта
+Vehicle Lights: Off	Фары выключены
+Vehicle Lights: On	Фары включены
+Vehicles	Транспорт
+View	Вид
+View collision geometry here (read-only).	Просмотр геометрии коллизии (только чтение).
+Wait for the current Validation operation to finish.	Дождитесь окончания текущей проверки.
+WARN	ПРЕДУПР.
+Water	Вода
+Weather >	Погода >
+< Weather	< Погода
+Write .dat	Записать .dat
+Write .map	Записать .map
+Write Asset	Записать ресурс
+Write Asset *	Записать ресурс *
+Write IMG	Записать IMG
+Write IMG *	Записать IMG *
+Zone Sort	Сортировка по зоне
++  Manage categories...	+  Управление категориями…
+<empty material>	<пустой материал>
+Game World	Мир игры
+Texture Review	Проверка текстур
+Race	Гонки
+Element	Элемент
+Settings	Параметры
+Browse and place map elements in the game world.	Просмотр и размещение элементов на карте.
+Review level-of-detail assignments and find LOD issues.	Проверка привязок и проблем LOD.
+Find and resolve missing or mismatched textures.	Поиск и исправление отсутствующих и несовпадающих текстур.
+Manage scene elements, selection, and asset placement.	Управление элементами сцены, выбором и размещением объектов.
+Browse and edit vehicle models and their assets.	Просмотр и редактирование моделей транспорта.
+Check the project for problems and apply available fixes.	Проверка проекта и применение доступных исправлений.
+Edit an asset's geometry, materials, and textures.	Редактирование геометрии, материалов и текстур.
+View collision geometry (read-only).	Просмотр коллизии (только чтение).
+Place and configure scene lighting.	Размещение и настройка освещения сцены.
+Bake vertex lighting for the current project.	Запекание вершинного освещения проекта.
+Create and adjust water planes.	Создание и настройка плоскостей воды.
+Create water hiding volumes stored as .map entries.	Создание зон скрытия воды с сохранением в .map.
+Create and edit race tracks, checkpoints, and radar settings.	Создание трасс, контрольных точек и настройка радара.
+Test the project in simulation mode.	Проверка проекта в режиме симуляции.
+Default SA Map — temporary edits	Карта SA по умолчанию — временные изменения
+Load resource	Открыть ресурс
+Select (1)	Выбор (1)
+Move (2)	Перемещение (2)
+Rotate (3/R)	Поворот (3/R)
+Scale (Alt+S)	Масштаб (Alt+S)
+Restore selected item	Восстановить выбранный элемент
+Delete selected item	Удалить выбранный элемент
+Undo	Отменить
+Gimbal Size	Размер манипулятора
+World Camera Speed	Скорость камеры мира
+Vehicle Camera Speed	Скорость камеры транспорта
+Editing Camera Speed	Скорость камеры редактирования
+Camera Rotation Speed	Скорость поворота камеры
+Draw Distance	Дальность отрисовки
+Disabled	Отключено
+Enabled	Включено
+Create a project, choose a recent one, browse, or open the editor.	Создайте проект, откройте существующий или перейдите в редактор ресурсов.
+Project discovery stopped unexpectedly.	Поиск проектов завершился неожиданно.
+Add folders to automatically discover Eagle map projects.	Добавьте папки, в которых нужно искать проекты Eagle.
+Project root browser is already open.	Окно выбора папки уже открыто.
+Choose a folder containing map projects...	Выберите папку с проектами…
+Choose a project root and enter a project name.	Выберите папку и введите имя проекта.
+Choose the parent folder for the new project...	Выберите родительскую папку для нового проекта…
+Folder browser is already open.	Окно выбора папки уже открыто.
+Opening folder browser...	Открытие окна выбора папки…
+New project cancelled.	Создание проекта отменено.
+Categorize...	Назначить категорию…
+View preview	Открыть предпросмотр
+Add a light	Добавить свет
+Add a light to instance	Прикрепить свет к экземпляру
+Add texture -> Water system	Добавить текстуру в систему воды
+Select all with matching texture (NAME)	Выбрать все с таким именем текстуры
+Select all with matching texture (Content)	Выбрать все с таким содержимым текстуры
+View full size	Открыть в полном размере
+Select all	Выбрать всё
+Mark as double sided	Сделать двусторонним
+Disable light source emitter	Выключить излучение света
+Mark as light source emitter	Сделать источником света
+Unignore	Вернуть в проверку
+Ignore	Игнорировать
+Add to instance	Добавить к экземпляру
+Copy Name	Копировать имя
+Copy Position	Копировать позицию
+Deselect	Снять выбор
+Copy DFF	Копировать DFF
+Copy Map Tag	Копировать тег карты
+Snap Camera	Переместить камеру
+Unhide	Показать
+Hide Everything But Selection	Скрыть всё, кроме выбранного
+Unhide All	Показать всё
+Join	Объединить
+Restore	Восстановить
+Reorder transparent faces	Переставить прозрачные грани
+Draw alpha faces after opaque ones so glass stops culling what is behind it	Рисовать прозрачные грани после непрозрачных, чтобы стекло не скрывало объекты за ним.
+Sort alpha faces back-to-front	Сортировать прозрачные грани от дальних к ближним
+Order those alpha faces outward from the model centre	Сортировать прозрачные грани относительно центра модели.
+Remove degenerate faces	Удалить вырожденные грани
+Triangles with a repeated corner or zero area	Треугольники с повторяющейся вершиной или нулевой площадью.
+Remove duplicate faces	Удалить повторяющиеся грани
+Triangles repeating an earlier one in the same material	Треугольники, которые повторяются в материале.
+Weld duplicate vertices	Сварить совпадающие вершины
+Merge vertices identical across every stream (splits UV seams stay separate)	Объединить вершины с одинаковыми данными. UV-швы сохраняются.
+Remove unused vertices	Удалить неиспользуемые вершины
+Drop vertices no triangle references	Удалить вершины, на которые не ссылаются треугольники.
+Merge duplicate materials	Объединить одинаковые материалы
+Fold material slots sharing a texture, colour, and surface values	Объединить материалы с одинаковой текстурой, цветом и свойствами поверхности.
+Remove unused materials	Удалить неиспользуемые материалы
+Drop material slots no triangle uses	Удалить материалы, которые не используются ни одной гранью.
+Optimize vertex cache order	Оптимизировать кэш вершин
+Reorder indices per material for GPU cache locality	Переставить индексы в материалах для более эффективного кэша GPU.
+Fix missing prelighting	Восстановить вершинный свет
+Fill an absent day or night vertex colour stream so the model is not black	Заполнить отсутствующие дневные или ночные цвета вершин.
+Shaded + Textures	Свет и текстуры
+Unshaded + Textures	Только текстуры
+Collision Classification	Классификация коллизий
+Loading recent projects in the background...	Загрузка недавних проектов в фоновом режиме…
+Laps -	Круги −
+Laps +	Круги +
+Tol	Допуск

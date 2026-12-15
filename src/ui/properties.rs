@@ -1,11 +1,11 @@
 use super::super::*;
 
 pub(crate) fn properties_tab_label(tab: PropertiesTab) -> &'static str {
-    match tab {
+    tr(match tab {
         PropertiesTab::Element => "Element",
         PropertiesTab::Settings => "Settings",
         PropertiesTab::History => "History",
-    }
+    })
 }
 
 pub(crate) fn properties_tabs() -> [PropertiesTab; 3] {
@@ -2155,7 +2155,7 @@ pub(crate) fn draw_native_model_dropdown(app: &AppState) {
     let readonly = selected_definition_is_readonly(app);
     ui_text_size(
         &app.ui_font,
-        "Native Behavior Model",
+        tr("Native Behavior Model"),
         rect.x,
         rect.y - 7.0,
         14,
@@ -2495,7 +2495,7 @@ pub(crate) fn draw_lod_parent_box(app: &AppState) {
     let rect = inspector_field_rect(app, InspectorField::ElementLodParent);
     ui_text_size(
         &app.ui_font,
-        "LOD Parent",
+        tr("LOD Parent"),
         rect.x,
         rect.y - 7.0,
         14,
@@ -2798,7 +2798,7 @@ pub(crate) fn draw_col_material_dropdown(app: &AppState) {
     let value = inspector_field_value(app, InspectorField::CollisionFaceMaterial)
         .parse::<u8>()
         .unwrap_or(0);
-    ui_text(&app.ui_font, "Material", rect.x, rect.y - 7.0, ui_dim());
+    ui_text(&app.ui_font, tr("Material"), rect.x, rect.y - 7.0, ui_dim());
     let hovered = rect.contains(mouse_position().into());
     draw_rrect_bordered(
         rect.x,
@@ -3011,7 +3011,13 @@ pub(crate) fn draw_inspector_copy_button(app: &AppState, action: InspectorCopyAc
 pub(crate) fn draw_physics_root_dropdown(app: &AppState) {
     let rect = physics_root_rect(app);
     let hovered = rect.contains(mouse_position().into());
-    ui_text(&app.ui_font, "Physics Root", rect.x, rect.y - 7.0, ui_dim());
+    ui_text(
+        &app.ui_font,
+        tr("Physics Root"),
+        rect.x,
+        rect.y - 7.0,
+        ui_dim(),
+    );
     draw_rrect_bordered(
         rect.x,
         rect.y,
@@ -3159,7 +3165,7 @@ pub(crate) fn draw_inspector(app: &AppState) {
     let y = TOP_H + 12.0;
     let w = right_panel_width() - 24.0;
     let rect = Rect::new(x, y, w, (screen_height() - STATUS_H - y - 12.0).max(480.0));
-    draw_panel_rect(&app.ui_font, rect, Some("Properties"));
+    draw_panel_rect(&app.ui_font, rect, Some(tr("Properties")));
     begin_ui_clip(properties_content_rect());
     match app.properties_tab {
         PropertiesTab::Element => draw_element_properties(app, x, y),
@@ -3202,7 +3208,7 @@ pub(crate) fn draw_inspector(app: &AppState) {
         ui_panel_bg(),
     );
     draw_rrect(rect.x + 14.0, rect.y + 11.0, 3.0, 17.0, 1.5, ui_accent());
-    ui_text_bold("Properties", rect.x + 25.0, rect.y + 26.0, 16, WHITE);
+    ui_text_bold(tr("Properties"), rect.x + 25.0, rect.y + 26.0, 16, WHITE);
     draw_line(
         rect.x + 14.0,
         rect.y + 36.0,
@@ -3239,17 +3245,17 @@ pub(crate) fn draw_element_properties(app: &AppState, x: f32, _y: f32) {
     if selection_has_default_world(app) {
         ui_text(
             &app.ui_font,
-            "Default SA world element (locked)",
+            tr("Default SA world element (locked)"),
             x0,
             info_y + 24.0,
             ui_dim(),
         );
         if let Some(p) = app.placements.get(app.selected) {
             draw_metric_row(&app.ui_font, "Model ID", &p.id, x0, info_y + 52.0);
-            text_button(&app.ui_font, world_copy_id_rect(app), "Copy ID", false);
+            text_button(&app.ui_font, world_copy_id_rect(app), tr("Copy ID"), false);
             ui_text(
                 &app.ui_font,
-                "Position (read only)",
+                tr("Position (read only)"),
                 x0,
                 info_y + 136.0,
                 ui_dim(),
@@ -3268,7 +3274,7 @@ pub(crate) fn draw_element_properties(app: &AppState, x: f32, _y: f32) {
             }
             ui_text(
                 &app.ui_font,
-                "Rotation (degrees, read only)",
+                tr("Rotation (degrees, read only)"),
                 x0,
                 info_y + 256.0,
                 ui_dim(),
@@ -3289,12 +3295,12 @@ pub(crate) fn draw_element_properties(app: &AppState, x: f32, _y: f32) {
         text_button(
             &app.ui_font,
             world_conversion_rect(app),
-            "Turn into placement",
+            tr("Turn into placement"),
             false,
         );
         ui_text(
             &app.ui_font,
-            "Delete removes the world original.",
+            tr("Delete removes the world original."),
             x0,
             info_y + 420.0,
             ui_dim(),
@@ -3304,7 +3310,7 @@ pub(crate) fn draw_element_properties(app: &AppState, x: f32, _y: f32) {
     if let Some(p) = app.placements.get(app.selected) {
         ui_text(
             &app.ui_font,
-            "Selected Element",
+            tr("Selected Element"),
             x0,
             info_y + 14.0,
             ui_dim(),
@@ -3355,12 +3361,18 @@ pub(crate) fn draw_element_properties(app: &AppState, x: f32, _y: f32) {
             draw_text_tooltip(
                 &app.ui_font,
                 element_destination_rect(app),
-                "Change selected elements' zone or map file",
+                tr("Change selected elements' zone or map file"),
             );
         }
         ui_text(
             &app.ui_font,
-            &format!("Position  {:.2}, {:.2}, {:.2}", p.pos.x, p.pos.y, p.pos.z),
+            &ui_format!(
+                "Position  {:.2}, {:.2}, {:.2}",
+                "Позиция  {:.2}, {:.2}, {:.2}",
+                p.pos.x,
+                p.pos.y,
+                p.pos.z
+            ),
             x0,
             info_y + 86.0,
             ui_muted(),
@@ -3374,7 +3386,10 @@ pub(crate) fn draw_element_properties(app: &AppState, x: f32, _y: f32) {
                 .sum::<usize>();
             ui_text(
                 &app.ui_font,
-                &format!("Geometry  {vertices} vertices   {faces} faces"),
+                &ui_format!(
+                    "Geometry  {vertices} vertices   {faces} faces",
+                    "Геометрия  {vertices} вершин   {faces} граней"
+                ),
                 x0,
                 info_y + 108.0,
                 ui_accent(),
@@ -3383,7 +3398,7 @@ pub(crate) fn draw_element_properties(app: &AppState, x: f32, _y: f32) {
     } else {
         ui_text(
             &app.ui_font,
-            "No element selected",
+            tr("No element selected"),
             x0,
             info_y + 14.0,
             ui_dim(),
@@ -3477,9 +3492,9 @@ pub(crate) fn draw_element_properties(app: &AppState, x: f32, _y: f32) {
             &app.ui_font,
             advanced,
             if app.preview_texture_advanced {
-                "Advanced options: On"
+                tr("Advanced options: On")
             } else {
-                "Advanced options"
+                tr("Advanced options")
             },
             app.preview_texture_advanced,
         );
@@ -3489,32 +3504,41 @@ pub(crate) fn draw_element_properties(app: &AppState, x: f32, _y: f32) {
         layout.texture_uv_scale_value,
         layout.texture_uv_scale_plus,
     ) {
-        text_button(&app.ui_font, minus, "Half", false);
+        text_button(&app.ui_font, minus, tr("Half"), false);
         text_button(
             &app.ui_font,
             value,
-            &format!("UV scale  {}x", fmt_f32(app.preview_world_uv_scale, 3)),
+            &ui_format!(
+                "UV scale  {}x",
+                "Масштаб UV  {}×",
+                fmt_f32(app.preview_world_uv_scale, 3)
+            ),
             false,
         );
-        text_button(&app.ui_font, plus, "Double", false);
+        text_button(&app.ui_font, plus, tr("Double"), false);
     }
     if let (Some(object), Some(world)) = (layout.texture_scope_object, layout.texture_scope_world) {
         text_button(
             &app.ui_font,
             object,
-            "Object only",
+            tr("Object only"),
             !app.preview_world_uv_all_dffs,
         );
-        text_button(&app.ui_font, world, "World", app.preview_world_uv_all_dffs);
+        text_button(
+            &app.ui_font,
+            world,
+            tr("World"),
+            app.preview_world_uv_all_dffs,
+        );
     }
     if let Some(variation) = layout.texture_variation {
         text_button(
             &app.ui_font,
             variation,
             if app.preview_world_uv_variation {
-                "Variation: On"
+                tr("Variation: On")
             } else {
-                "Variation: Off"
+                tr("Variation: Off")
             },
             app.preview_world_uv_variation,
         );
@@ -3522,7 +3546,9 @@ pub(crate) fn draw_element_properties(app: &AppState, x: f32, _y: f32) {
             draw_text_tooltip(
                 &app.ui_font,
                 variation,
-                "Add multi-scale world-space distortion to break up visible tiling on grass and terrain. Shared world positions remain identical, preserving texture seams.",
+                tr(
+                    "Add multi-scale world-space distortion to break up visible tiling on grass and terrain. Shared world positions remain identical, preserving texture seams.",
+                ),
             );
         }
     }
@@ -3531,9 +3557,9 @@ pub(crate) fn draw_element_properties(app: &AppState, x: f32, _y: f32) {
             &app.ui_font,
             preview,
             if app.preview_world_uv_visual.is_some() {
-                "Clear preview"
+                tr("Clear preview")
             } else {
-                "Preview"
+                tr("Preview")
             },
             app.preview_world_uv_visual.is_some(),
         );
@@ -3546,9 +3572,9 @@ pub(crate) fn draw_element_properties(app: &AppState, x: f32, _y: f32) {
             &app.ui_font,
             unwrap,
             if has_selected_material {
-                "Apply"
+                tr("Apply")
             } else {
-                "Select material"
+                tr("Select material")
             },
             false,
         );
@@ -3557,9 +3583,13 @@ pub(crate) fn draw_element_properties(app: &AppState, x: f32, _y: f32) {
                 &app.ui_font,
                 unwrap,
                 if app.preview_world_uv_all_dffs {
-                    "Box-project every editable world DFF material using this texture. The UV scale controls texture repeats per world unit."
+                    tr(
+                        "Box-project every editable world DFF material using this texture. The UV scale controls texture repeats per world unit.",
+                    )
                 } else {
-                    "Box-project the selected material in world units. The UV scale controls texture repeats per world unit; all instances sharing this DFF are updated."
+                    tr(
+                        "Box-project the selected material in world units. The UV scale controls texture repeats per world unit; all instances sharing this DFF are updated.",
+                    )
                 },
             );
         }
@@ -3617,7 +3647,7 @@ pub(crate) fn draw_element_properties(app: &AppState, x: f32, _y: f32) {
             } else {
                 ui_text_size(
                     &app.ui_font,
-                    "N/A",
+                    tr("N/A"),
                     thumbnail_rect.x + 10.0,
                     thumbnail_rect.y + 27.0,
                     12,
@@ -3660,7 +3690,7 @@ pub(crate) fn draw_element_properties(app: &AppState, x: f32, _y: f32) {
         let header = layout.headers[8];
         ui_text_size(
             &app.ui_font,
-            "No resolved texture materials",
+            tr("No resolved texture materials"),
             header.x + 10.0,
             header.y + DFF_SEC_HEADER_H + 20.0,
             14,
@@ -3674,9 +3704,9 @@ pub(crate) fn draw_element_properties(app: &AppState, x: f32, _y: f32) {
                 &app.ui_font,
                 buttons[slot],
                 match *element_type {
-                    "building" => "Building",
-                    "object" => "Object",
-                    "scenery" => "Scenery",
+                    "building" => tr("Building"),
+                    "object" => tr("Object"),
+                    "scenery" => tr("Scenery"),
                     _ => element_type,
                 },
                 !selected.is_empty()
@@ -3738,7 +3768,7 @@ pub(crate) fn draw_element_properties(app: &AppState, x: f32, _y: f32) {
     text_button(
         &app.ui_font,
         physics_clear_rect(app),
-        "Clear Physics Values",
+        tr("Clear Physics Values"),
         false,
     );
     draw_lod_parent_box(app);
@@ -3747,7 +3777,7 @@ pub(crate) fn draw_element_properties(app: &AppState, x: f32, _y: f32) {
     text_button(
         &app.ui_font,
         element_self_lod_rect(app),
-        "Self LOD",
+        tr("Self LOD"),
         selected_live_elements_are_self_lod(app),
     );
     let has_live_element = selected_placement(app).is_some()
@@ -3759,73 +3789,73 @@ pub(crate) fn draw_element_properties(app: &AppState, x: f32, _y: f32) {
         text_button_busy(
             &app.ui_font,
             element_remove_instance_lods_rect(app),
-            "Removing Instance LODs",
+            tr("Removing Instance LODs"),
         );
     } else if has_live_element {
         text_button(
             &app.ui_font,
             element_remove_instance_lods_rect(app),
-            "Remove LODs From All Instances",
+            tr("Remove LODs From All Instances"),
             false,
         );
     } else {
         text_button_disabled(
             &app.ui_font,
             element_remove_instance_lods_rect(app),
-            "Remove LODs From All Instances",
-            "Select a live element first.",
+            tr("Remove LODs From All Instances"),
+            tr("Select a live element first."),
         );
     }
     text_button(
         &app.ui_font,
         element_select_same_id_rect(app),
-        "Select Same ID",
+        tr("Select Same ID"),
         false,
     );
     if has_live_element {
         text_button(
             &app.ui_font,
             element_replace_with_rect(app),
-            "Replace with...",
+            tr("Replace with..."),
             false,
         );
     } else {
         text_button_disabled(
             &app.ui_font,
             element_replace_with_rect(app),
-            "Replace with...",
-            "Select one or more live elements first.",
+            tr("Replace with..."),
+            tr("Select one or more live elements first."),
         );
     }
     if selected_live_indices_in_selection_order(app).len() >= 2 {
         text_button(
             &app.ui_font,
             element_assign_lod_rect(app),
-            "Assign LOD",
+            tr("Assign LOD"),
             false,
         );
     } else {
         text_button_disabled(
             &app.ui_font,
             element_assign_lod_rect(app),
-            "Assign LOD",
-            "Select a detail element and its LOD element.",
+            tr("Assign LOD"),
+            tr("Select a detail element and its LOD element."),
         );
     }
     if app.lod_generation_job.is_some() {
         text_button_busy(
             &app.ui_font,
             element_generate_lod_rect(app),
-            "Generating LOD",
+            tr("Generating LOD"),
         );
     } else if has_live_element {
         text_button(
             &app.ui_font,
             element_generate_lod_rect(app),
             if selected_models_all_have_lods(app) {
-                "Regenerate LODs"
+                tr("Regenerate LODs")
             } else {
-                "Generate LOD"
+                tr("Generate LOD")
             },
             false,
         );
@@ -3833,25 +3863,29 @@ pub(crate) fn draw_element_properties(app: &AppState, x: f32, _y: f32) {
         text_button_disabled(
             &app.ui_font,
             element_generate_lod_rect(app),
-            "Generate LOD",
-            "Select a live element first.",
+            tr("Generate LOD"),
+            tr("Select a live element first."),
         );
     }
     if app.light_lod_job.is_some() {
-        text_button_busy(&app.ui_font, element_light_lod_rect(app), "Lighting LOD");
+        text_button_busy(
+            &app.ui_font,
+            element_light_lod_rect(app),
+            tr("Lighting LOD"),
+        );
     } else if has_live_element {
         text_button(
             &app.ui_font,
             element_light_lod_rect(app),
-            "Light LOD",
+            tr("Light LOD"),
             false,
         );
     } else {
         text_button_disabled(
             &app.ui_font,
             element_light_lod_rect(app),
-            "Light LOD",
-            "Select a live element first.",
+            tr("Light LOD"),
+            tr("Select a live element first."),
         );
     }
     draw_input_box(app, InspectorField::DefinitionDff, "DFF override");
@@ -3863,44 +3897,44 @@ pub(crate) fn draw_element_properties(app: &AppState, x: f32, _y: f32) {
         text_button(
             &app.ui_font,
             element_open_dff_editor_rect(app),
-            "DFF Editor",
+            tr("DFF Editor"),
             false,
         );
     } else {
         text_button_disabled(
             &app.ui_font,
             element_open_dff_editor_rect(app),
-            "DFF Editor",
-            "Select a live element first.",
+            tr("DFF Editor"),
+            tr("Select a live element first."),
         );
     }
     if open_txd_enabled {
         text_button(
             &app.ui_font,
             element_open_txd_rect(app),
-            "TXD Editor",
+            tr("TXD Editor"),
             false,
         );
     } else {
         text_button_disabled(
             &app.ui_font,
             element_open_txd_rect(app),
-            "TXD Editor",
-            "The selected definition has no TXD.",
+            tr("TXD Editor"),
+            tr("The selected definition has no TXD."),
         );
     }
     if find_missing_textures_enabled {
         text_button(
             &app.ui_font,
             element_find_missing_textures_rect(app),
-            "Find Missing Textures",
+            tr("Find Missing Textures"),
             false,
         );
     }
     if let Some(note_y) = layout.readonly_note_y {
         ui_text(
             &app.ui_font,
-            "Definition from GTA:SA install (read-only)",
+            tr("Definition from GTA:SA install (read-only)"),
             x0,
             note_y,
             ui_muted(),
@@ -3914,33 +3948,33 @@ pub(crate) fn draw_element_properties(app: &AppState, x: f32, _y: f32) {
         text_button(
             &app.ui_font,
             element_export_dff_rect(app),
-            "Export DFF",
+            tr("Export DFF"),
             false,
         );
     } else {
         text_button_disabled(
             &app.ui_font,
             element_export_dff_rect(app),
-            "Export DFF",
-            "Select a live element first.",
+            tr("Export DFF"),
+            tr("Select a live element first."),
         );
     }
     if replace_dff_enabled {
         text_button(
             &app.ui_font,
             element_replace_dff_rect(app),
-            "Replace DFF",
+            tr("Replace DFF"),
             false,
         );
     } else {
         text_button_disabled(
             &app.ui_font,
             element_replace_dff_rect(app),
-            "Replace DFF",
+            tr("Replace DFF"),
             if dff_actions_enabled {
-                "GTA:SA fallback definitions are read-only."
+                tr("GTA:SA fallback definitions are read-only.")
             } else {
-                "Select a live element first."
+                tr("Select a live element first.")
             },
         );
     }
@@ -3948,15 +3982,15 @@ pub(crate) fn draw_element_properties(app: &AppState, x: f32, _y: f32) {
         text_button(
             &app.ui_font,
             element_blender_position_rect(app),
-            "Blender Position",
+            tr("Blender Position"),
             false,
         );
     } else {
         text_button_disabled(
             &app.ui_font,
             element_blender_position_rect(app),
-            "Blender Position",
-            "Select at least two live elements.",
+            tr("Blender Position"),
+            tr("Select at least two live elements."),
         );
     }
     draw_input_box(app, InspectorField::DefinitionCol, "COL");
@@ -3964,45 +3998,45 @@ pub(crate) fn draw_element_properties(app: &AppState, x: f32, _y: f32) {
         text_button(
             &app.ui_font,
             element_export_col_rect(app),
-            "Export COL",
+            tr("Export COL"),
             false,
         );
         text_button(
             &app.ui_font,
             element_open_col_editor_rect(app),
-            "COL Editor",
+            tr("COL Editor"),
             false,
         );
     } else {
         text_button_disabled(
             &app.ui_font,
             element_export_col_rect(app),
-            "Export COL",
-            "Select a live element first.",
+            tr("Export COL"),
+            tr("Select a live element first."),
         );
         text_button_disabled(
             &app.ui_font,
             element_open_col_editor_rect(app),
-            "COL Editor",
-            "Select a live element first.",
+            tr("COL Editor"),
+            tr("Select a live element first."),
         );
     }
     if replace_col_enabled {
         text_button(
             &app.ui_font,
             element_replace_col_rect(app),
-            "Replace COL",
+            tr("Replace COL"),
             false,
         );
     } else {
         text_button_disabled(
             &app.ui_font,
             element_replace_col_rect(app),
-            "Replace COL",
+            tr("Replace COL"),
             if dff_actions_enabled {
-                "GTA:SA fallback definitions are read-only."
+                tr("GTA:SA fallback definitions are read-only.")
             } else {
-                "Select a live element first."
+                tr("Select a live element first.")
             },
         );
     }
@@ -4011,16 +4045,16 @@ pub(crate) fn draw_element_properties(app: &AppState, x: f32, _y: f32) {
             text_button_busy(
                 &app.ui_font,
                 element_merge_vertex_lighting_rect(app),
-                "Merging Vertex Lighting",
+                tr("Merging Vertex Lighting"),
             );
         } else {
             text_button(
                 &app.ui_font,
                 element_merge_vertex_lighting_rect(app),
                 if selected_day_night_merge_override_ready(app) {
-                    "Override Merge Warning"
+                    tr("Override Merge Warning")
                 } else {
-                    "Merge Vertex Lighting"
+                    tr("Merge Vertex Lighting")
                 },
                 false,
             );
@@ -4145,13 +4179,13 @@ pub(crate) fn draw_properties_settings(app: &AppState, _x: f32, _y: f32) {
         text_button(
             &app.ui_font,
             properties_snap_toggle_rect(app),
-            "Snap Mode",
+            tr("Snap Mode"),
             app.snap_enabled,
         );
         text_button(
             &app.ui_font,
             properties_local_lod_toggle_rect(app),
-            "Local LOD",
+            tr("Local LOD"),
             app.show_selected_lod_local,
         );
         draw_input_box(app, InspectorField::SnapMove, "Move Snap");
@@ -4161,23 +4195,23 @@ pub(crate) fn draw_properties_settings(app: &AppState, _x: f32, _y: f32) {
         text_button(
             &app.ui_font,
             properties_lod_selectable_toggle_rect(app),
-            "Pick LODs",
+            tr("Pick LODs"),
             app.lod_selectable,
         );
         text_button(
             &app.ui_font,
             properties_camera_mode_toggle_rect(app),
             if app.camera_mode == CameraMode::Focus {
-                "Focus Cam"
+                tr("Focus Cam")
             } else {
-                "Free Cam"
+                tr("Free Cam")
             },
             app.camera_mode == CameraMode::Focus,
         );
     }
     if !app.settings_panel_collapsed[2] {
         if let Some(rect) = layout.box_mode {
-            ui_text(&app.ui_font, "Mode", rect.x, rect.y - 7.0, ui_dim());
+            ui_text(&app.ui_font, tr("Mode"), rect.x, rect.y - 7.0, ui_dim());
             text_button(
                 &app.ui_font,
                 rect,
@@ -4186,7 +4220,7 @@ pub(crate) fn draw_properties_settings(app: &AppState, _x: f32, _y: f32) {
             );
         }
         if let Some(rect) = layout.box_distance_label {
-            ui_text(&app.ui_font, "Range", rect.x, rect.y - 7.0, ui_dim());
+            ui_text(&app.ui_font, tr("Range"), rect.x, rect.y - 7.0, ui_dim());
             draw_rectangle(
                 rect.x,
                 rect.y,
@@ -4232,37 +4266,37 @@ pub(crate) fn draw_properties_settings(app: &AppState, _x: f32, _y: f32) {
         text_button(
             &app.ui_font,
             properties_global_elements_rect(app),
-            "Elements",
+            tr("Elements"),
             app.global_transform.transform_elements,
         );
         text_button(
             &app.ui_font,
             properties_global_water_rect(app),
-            "Water",
+            tr("Water"),
             app.global_transform.transform_water,
         );
         text_button(
             &app.ui_font,
             properties_global_preview_rect(app),
-            "Preview",
+            tr("Preview"),
             app.global_transform.preview,
         );
         text_button(
             &app.ui_font,
             properties_global_reset_rect(app),
-            "Reset",
+            tr("Reset"),
             false,
         );
         text_button(
             &app.ui_font,
             properties_global_apply_rect(app),
-            "Apply Global Transform",
+            tr("Apply Global Transform"),
             false,
         );
     }
     ui_text(
         &app.ui_font,
-        "Enter applies   Esc cancels",
+        tr("Enter applies   Esc cancels"),
         layout.headers[0].x,
         layout.hint_y,
         ui_muted(),
@@ -4284,7 +4318,13 @@ pub(crate) fn draw_properties_settings(app: &AppState, _x: f32, _y: f32) {
 }
 
 pub(crate) fn draw_properties_history(app: &AppState, x: f32, y: f32) {
-    ui_text(&app.ui_font, "Undo Stack", x + 14.0, y + 116.0, ui_dim());
+    ui_text(
+        &app.ui_font,
+        tr("Undo Stack"),
+        x + 14.0,
+        y + 116.0,
+        ui_dim(),
+    );
     for (row, entry) in app.undo_stack.iter().rev().take(12).enumerate() {
         let label = ellipsize(&entry.label, 28);
         ui_text(
@@ -4295,7 +4335,7 @@ pub(crate) fn draw_properties_history(app: &AppState, x: f32, y: f32) {
             if row == 0 { ui_accent() } else { LIGHTGRAY },
         );
     }
-    ui_text(&app.ui_font, "Redo", x + 14.0, y + 444.0, ui_dim());
+    ui_text(&app.ui_font, tr("Redo"), x + 14.0, y + 444.0, ui_dim());
     for (row, entry) in app.redo_stack.iter().rev().take(6).enumerate() {
         let label = ellipsize(&entry.label, 28);
         ui_text(
@@ -4321,13 +4361,13 @@ pub(crate) fn draw_collision_panel(app: &AppState) {
             w,
             (screen_height() - STATUS_H - panel_y - 12.0).max(1.0),
         ),
-        Some("Collisions"),
+        Some(tr("Collisions")),
     );
     begin_ui_clip(inspector_panel_content_rect());
     if let Some(p) = app.placements.get(app.selected) {
         ui_text(
             &app.ui_font,
-            "Selected Element",
+            tr("Selected Element"),
             x + 14.0,
             y + 56.0,
             ui_dim(),
@@ -4351,8 +4391,9 @@ pub(crate) fn draw_collision_panel(app: &AppState) {
             );
             ui_text(
                 &app.ui_font,
-                &format!(
+                &ui_format!(
                     "{} vertices   {} faces   {} primitives",
+                    "Вершин: {}   Граней: {}   Примитивов: {}",
                     mesh.vertices.len(),
                     mesh.faces.len(),
                     mesh.spheres.len() + mesh.boxes.len()
@@ -4364,7 +4405,11 @@ pub(crate) fn draw_collision_panel(app: &AppState) {
         } else {
             ui_text(
                 &app.ui_font,
-                &format!("COL {} not parsed", ellipsize(&col_key, 24)),
+                &ui_format!(
+                    "COL {} not parsed",
+                    "Не удалось прочитать COL {}",
+                    ellipsize(&col_key, 24)
+                ),
                 x + 14.0,
                 y + 106.0,
                 LIGHTGRAY,
@@ -4373,7 +4418,7 @@ pub(crate) fn draw_collision_panel(app: &AppState) {
     } else {
         ui_text(
             &app.ui_font,
-            "No element selected",
+            tr("No element selected"),
             x + 14.0,
             y + 58.0,
             ui_dim(),
@@ -4382,7 +4427,7 @@ pub(crate) fn draw_collision_panel(app: &AppState) {
     text_button(
         &app.ui_font,
         collision_open_col_editor_rect(app),
-        "COL Editor",
+        tr("COL Editor"),
         false,
     );
     if selected_placement(app).is_none() {
@@ -4397,33 +4442,33 @@ pub(crate) fn draw_collision_panel(app: &AppState) {
     }
     ui_text(
         &app.ui_font,
-        "View collision geometry here (read-only).",
+        tr("View collision geometry here (read-only)."),
         x + 14.0,
         y + 190.0,
         ui_muted(),
     );
     ui_text(
         &app.ui_font,
-        "Open the COL Editor to make changes.",
+        tr("Open the COL Editor to make changes."),
         x + 14.0,
         y + 212.0,
         ui_muted(),
     );
     ui_text(
         &app.ui_font,
-        "Element transforms keep its base model and",
+        tr("Element transforms keep its base model and"),
         x + 14.0,
         y + 538.0,
         ui_muted(),
     );
     ui_text(
         &app.ui_font,
-        "and collision geometry together.",
+        tr("and collision geometry together."),
         x + 14.0,
         y + 560.0,
         ui_muted(),
     );
-    ui_text_size(&app.ui_font, "History", x + 14.0, y + 590.0, 18, WHITE);
+    ui_text_size(&app.ui_font, tr("History"), x + 14.0, y + 590.0, 18, WHITE);
     draw_properties_history(app, x, y + 600.0);
     end_ui_clip();
     draw_inspector_scrollbar(app, collision_panel_scroll_max());
@@ -4640,7 +4685,7 @@ pub(crate) fn draw_scene_panel(app: &AppState) {
             w,
             (screen_height() - STATUS_H - panel_y - 12.0).max(1.0),
         ),
-        Some("Scene"),
+        Some(tr("Scene")),
     );
     begin_ui_clip(inspector_panel_content_rect());
     let active = app
@@ -4670,7 +4715,7 @@ pub(crate) fn draw_scene_panel(app: &AppState) {
     text_button(
         &app.ui_font,
         map_files_button_rect(app),
-        "Placement files...",
+        tr("Placement files..."),
         false,
     );
     draw_metric_row(
@@ -4707,7 +4752,7 @@ pub(crate) fn draw_scene_panel(app: &AppState) {
 
     ui_text_size(
         &app.ui_font,
-        "Element Types",
+        tr("Element Types"),
         x + 14.0,
         y + 306.0,
         18,
@@ -4720,14 +4765,21 @@ pub(crate) fn draw_scene_panel(app: &AppState) {
         &app.ui_font,
         find_duplicate_placements_button_rect(app),
         if app.duplicate_placement_scan_rx.is_some() {
-            "Finding Overlapping Duplicates..."
+            tr("Finding Overlapping Duplicates...")
         } else {
-            "Find Overlapping Duplicates"
+            tr("Find Overlapping Duplicates")
         },
         app.duplicate_placement_scan_rx.is_some(),
     );
 
-    ui_text_size(&app.ui_font, "Selection", x + 14.0, y + 472.0, 18, WHITE);
+    ui_text_size(
+        &app.ui_font,
+        tr("Selection"),
+        x + 14.0,
+        y + 472.0,
+        18,
+        WHITE,
+    );
     if let Some(p) = app.placements.get(app.selected) {
         draw_metric_row(
             &app.ui_font,
@@ -4754,7 +4806,7 @@ pub(crate) fn draw_scene_panel(app: &AppState) {
     } else {
         ui_text(
             &app.ui_font,
-            "No element selected",
+            tr("No element selected"),
             x + 14.0,
             y + 508.0,
             ui_dim(),
@@ -4762,7 +4814,14 @@ pub(crate) fn draw_scene_panel(app: &AppState) {
     }
 
     let sample = active_timecyc_sample(&app.timecyc);
-    ui_text_size(&app.ui_font, "Timecycle", x + 14.0, y + 640.0, 18, WHITE);
+    ui_text_size(
+        &app.ui_font,
+        tr("Timecycle"),
+        x + 14.0,
+        y + 640.0,
+        18,
+        WHITE,
+    );
     draw_metric_row(
         &app.ui_font,
         "Weather",
@@ -4780,13 +4839,13 @@ pub(crate) fn draw_scene_panel(app: &AppState) {
     text_button(
         &app.ui_font,
         timecyc_weather_button_rect(app, 0),
-        "< Weather",
+        tr("< Weather"),
         false,
     );
     text_button(
         &app.ui_font,
         timecyc_weather_button_rect(app, 1),
-        "Weather >",
+        tr("Weather >"),
         false,
     );
     for (slot, (phase, hour_label)) in TIMECYC_PHASES.iter().enumerate() {
@@ -4801,13 +4860,13 @@ pub(crate) fn draw_scene_panel(app: &AppState) {
     text_button(
         &app.ui_font,
         fog_strength_button_rect(app, 0),
-        "Fog -",
+        tr("Fog -"),
         false,
     );
     text_button(
         &app.ui_font,
         fog_strength_button_rect(app, 1),
-        "Fog +",
+        tr("Fog +"),
         false,
     );
     ui_text(
@@ -4825,7 +4884,14 @@ pub(crate) fn draw_scene_panel(app: &AppState) {
         y + 968.0,
         ui_muted(),
     );
-    ui_text_size(&app.ui_font, "History", x + 14.0, y + 1_024.0, 18, WHITE);
+    ui_text_size(
+        &app.ui_font,
+        tr("History"),
+        x + 14.0,
+        y + 1_024.0,
+        18,
+        WHITE,
+    );
     draw_properties_history(app, x, y + 1_034.0);
     end_ui_clip();
     draw_inspector_scrollbar(app, scene_panel_scroll_max());
@@ -4843,7 +4909,7 @@ pub(crate) fn draw_assets_panel(app: &AppState) {
     draw_panel_rect(
         &app.ui_font,
         Rect::new(x, y, w, (screen_height() - STATUS_H - y - 12.0).max(480.0)),
-        Some("Assets"),
+        Some(tr("Assets")),
     );
     let textured_batches = app
         .world_cells
@@ -4853,7 +4919,14 @@ pub(crate) fn draw_assets_panel(app: &AppState) {
         .count();
     let col_faces: usize = app.collisions.values().map(|mesh| mesh.faces.len()).sum();
     let pending_col = app.pending_col_writes.len();
-    ui_text_size(&app.ui_font, "Loaded Assets", x + 14.0, y + 64.0, 18, WHITE);
+    ui_text_size(
+        &app.ui_font,
+        tr("Loaded Assets"),
+        x + 14.0,
+        y + 64.0,
+        18,
+        WHITE,
+    );
     draw_metric_row(
         &app.ui_font,
         "DFF Meshes",
@@ -4898,7 +4971,14 @@ pub(crate) fn draw_assets_panel(app: &AppState) {
         y + 256.0,
     );
 
-    ui_text_size(&app.ui_font, "Render Cache", x + 14.0, y + 310.0, 18, WHITE);
+    ui_text_size(
+        &app.ui_font,
+        tr("Render Cache"),
+        x + 14.0,
+        y + 310.0,
+        18,
+        WHITE,
+    );
     draw_metric_row(
         &app.ui_font,
         "World Cells",
@@ -4935,7 +5015,7 @@ pub(crate) fn draw_assets_panel(app: &AppState) {
         y + 450.0,
     );
 
-    ui_text_size(&app.ui_font, "Paths", x + 14.0, y + 504.0, 18, WHITE);
+    ui_text_size(&app.ui_font, tr("Paths"), x + 14.0, y + 504.0, 18, WHITE);
     ui_text(
         &app.ui_font,
         &ellipsize(app.root.join("imgs").to_string_lossy().as_ref(), 38),

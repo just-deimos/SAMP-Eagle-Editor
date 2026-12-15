@@ -329,7 +329,7 @@ pub(crate) fn draw_panel_resize_handles(app: &AppState) {
         draw_text_tooltip(
             &app.ui_font,
             Rect::new(mouse.x + 10.0, mouse.y, 1.0, 12.0),
-            "Drag to resize panel",
+            tr("Drag to resize panel"),
         );
     }
 }

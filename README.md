@@ -1,5 +1,7 @@
 # SAMP Eagle Editor
 
+[Документация на русском](README.ru.md)
+
 **A native 3D world and asset editor with SA-MP 0.3.7 map preview.**
 
 [![Release](https://img.shields.io/github/v/release/just-deimos/SAMP-Eagle-Editor)](https://github.com/just-deimos/SAMP-Eagle-Editor/releases)
@@ -13,10 +15,10 @@ the complete map, inspect and edit RenderWare assets, build LODs, repair common
 asset problems, configure lighting and physics, and save the result back to the
 resource without moving between several separate tools.
 
-## What’s new in 0.1.9
+## What’s new in 0.1.10
 
-- Load the standard SA-MP 0.3.7 client map from your GTA: San Andreas installation.
-- Preview SA-MP placements, model overrides, and all seven Area 69 searchlight fixtures.
+- Switch between English and Russian in the Project Manager or in **Preferences → General → Language**.
+- Read the [Russian documentation](README.ru.md) online or in the portable distribution.
 
 > [!IMPORTANT]
 > Eagle Editor is an early public release. Keep a backup or use version control for
@@ -69,8 +71,8 @@ code-signed. Verify the archive checksum below before choosing **Run anyway**.
 The Linux build requires an x86-64 desktop with X11 and OpenGL drivers.
 
 ```bash
-tar -xzf EagleEditor-v0.1.9-linux-x86_64.tar.gz
-cd EagleEditor-v0.1.9-linux-x86_64
+tar -xzf EagleEditor-v0.1.10-linux-x86_64.tar.gz
+cd EagleEditor-v0.1.10-linux-x86_64
 chmod +x EagleEditor
 ./EagleEditor
 ```
@@ -92,6 +94,10 @@ On first start, Eagle asks for the GTA: San Andreas installation folder and
 verifies it by checking for `models/gta3.img`. The selected path is stored in
 the user-local Eagle Editor preferences and can be changed later in the editor's
 Preferences dialog.
+
+English is the default interface language. Select **Русский** in the Project
+Manager or open **Preferences → General**, select the language, and click
+**Save**. The language changes immediately and is remembered for future sessions.
 
 Drag the divider beside a panel to adjust its width and the space available to
 the viewport. Each tab remembers its widths during the editor session.

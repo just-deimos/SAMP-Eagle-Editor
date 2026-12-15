@@ -1626,7 +1626,7 @@ pub(crate) fn draw_asset_browser(app: &mut AppState) {
     if app.asset_browser.search.is_empty() && !app.asset_browser.search_active {
         ui_text(
             &app.ui_font,
-            "Search assets",
+            tr("Search assets"),
             text_x,
             search.y + 20.0,
             ui_muted(),
@@ -1651,30 +1651,34 @@ pub(crate) fn draw_asset_browser(app: &mut AppState) {
     text_button(
         &app.ui_font,
         asset_browser_show_sa_rect(app),
-        "SA Assets",
+        tr("SA Assets"),
         app.asset_browser.show_sa_assets,
     );
     text_button(
         &app.ui_font,
         asset_browser_sort_rect(app),
         if app.asset_browser.sort_by_zone {
-            "Zone Sort"
+            tr("Zone Sort")
         } else {
-            "Name Sort"
+            tr("Name Sort")
         },
         app.asset_browser.sort_by_zone,
     );
     text_button(
         &app.ui_font,
         asset_browser_lod_filter_rect(app),
-        "Hide LOD",
+        tr("Hide LOD"),
         app.asset_browser.hide_lods,
     );
     let visible_categories = ASSET_CATEGORIES.len() - app.asset_browser.hidden_categories.len();
     text_button(
         &app.ui_font,
         asset_browser_category_rect(app),
-        &format!("Categories {visible_categories}/{}", ASSET_CATEGORIES.len()),
+        &ui_format!(
+            "Categories {visible_categories}/{}",
+            "Категории {visible_categories}/{}",
+            ASSET_CATEGORIES.len()
+        ),
         app.asset_browser.category_dropdown_open || !app.asset_browser.hidden_categories.is_empty(),
     );
     text_button(

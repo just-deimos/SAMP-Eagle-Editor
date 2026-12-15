@@ -70,6 +70,7 @@ def stage(platform: str, binary: Path, output: Path, version: str) -> Path:
     copy_runtime_assets(folder)
     package_blender_addon(folder)
     shutil.copy2(ROOT / "RELEASE_README.md", folder / "README.md")
+    shutil.copy2(ROOT / "README.ru.md", folder / "README.ru.md")
     shutil.copy2(ROOT / "LICENSE", folder / "LICENSE")
     shutil.copy2(ROOT / "THIRD_PARTY_NOTICES.md", folder / "THIRD_PARTY_NOTICES.md")
     licenses = folder / "LICENSES"

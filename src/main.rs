@@ -3244,6 +3244,7 @@ enum PreferencesTab {
 
 struct PreferencesDialog {
     tab: PreferencesTab,
+    language: UiLanguage,
     plugins: Vec<MaterialPluginInfo>,
     selected_plugin: Option<usize>,
     plugin_scroll: f32,
@@ -5526,6 +5527,7 @@ fn monitor_origin(monitor: u32) -> Option<(u32, u32)> {
 
 #[macroquad::main(conf)]
 async fn main() {
+    load_ui_language();
     gl_set_drawcall_buffer_capacity(220_000, 360_000);
     init_raw_gl();
     prevent_quit();

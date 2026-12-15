@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.1.10
+
+### What's Changed
+
+- Choose English or Russian in the Project Manager or in **Preferences → General**. The language changes immediately and is remembered when you reopen the editor.
+- Read the Russian documentation in the repository and in the Windows and Linux packages.
+
+[Full changelog](https://github.com/just-deimos/SAMP-Eagle-Editor/compare/v0.1.9...v0.1.10)
+
 ## v0.1.9
 
 ### What's Changed

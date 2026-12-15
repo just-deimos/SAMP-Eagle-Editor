@@ -5174,6 +5174,11 @@ pub(crate) fn preferences_cleanup_autosaves_rect() -> Rect {
     Rect::new(rect.x + 24.0, rect.y + rect.h - 50.0, 172.0, 32.0)
 }
 
+pub(crate) fn preferences_language_origin() -> Vec2 {
+    let rect = preferences_dialog_rect();
+    vec2(rect.x + rect.w - 200.0, rect.y + 11.0)
+}
+
 pub(crate) fn dff_replace_choice_dialog_rect() -> Rect {
     let w = 620.0_f32.min(screen_width() - 80.0);
     Rect::new(
@@ -5495,18 +5500,23 @@ pub(crate) fn save_preferences_dialog(app: &mut AppState, mut dialog: Preference
         }
         Some(path)
     };
-    let saved_plugins = load_preferences();
+    let mut saved_preferences = load_preferences();
     let plugins_changed = dialog.plugins.iter().any(|plugin| {
-        saved_plugins
+        saved_preferences
             .get(&format!("plugin_{}_enabled", plugin.id))
             .is_none_or(|value| value != "false")
             != plugin.enabled
     });
-    if let Err(error) = save_material_plugin_preferences(&dialog.plugins) {
-        dialog.error = Some(format!("Could not save plugin preferences: {error}"));
+    dialog.language.write_preference(&mut saved_preferences);
+    if let Err(error) = save_material_plugin_preferences(saved_preferences, &dialog.plugins) {
+        dialog.error = Some(ui_format!(
+            "Could not save preferences: {error}",
+            "Не удалось сохранить настройки: {error}"
+        ));
         app.preferences_dialog = Some(dialog);
         return;
     }
+    set_ui_language(dialog.language);
     if plugins_changed {
         clear_material_plugins();
         let textures: Vec<_> = app
@@ -5866,6 +5876,13 @@ pub(crate) fn update_preferences_dialog_input(app: &mut AppState, mouse: Vec2) -
             }
         }
 
+        if tab == PreferencesTab::General
+            && let Some(language) = clicked_language(preferences_language_origin(), mouse)
+            && let Some(dialog) = app.preferences_dialog.as_mut()
+        {
+            dialog.language = language;
+            return true;
+        }
         if tab == PreferencesTab::General && preferences_input_rect().contains(mouse) {
             if let Some(dialog) = app.preferences_dialog.as_mut() {
                 dialog.active_path_field = PreferencesPathField::GtaSa;

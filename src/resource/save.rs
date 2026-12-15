@@ -12407,6 +12407,7 @@ pub(crate) fn open_preferences_dialog(app: &mut AppState) {
     let selected_plugin = (!plugins.is_empty()).then_some(0);
     app.preferences_dialog = Some(PreferencesDialog {
         tab: PreferencesTab::General,
+        language: ui_language(),
         plugins,
         selected_plugin,
         plugin_scroll: 0.0,

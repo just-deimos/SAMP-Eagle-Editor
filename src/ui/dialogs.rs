@@ -34,7 +34,12 @@ pub(crate) fn draw_context_menu(app: &AppState) {
             );
         }
         let color = if *enabled { WHITE } else { ui_muted() };
-        ui_text(&app.ui_font, label, row_rect.x + 8.0, y + 18.0, color);
+        let label = tr(label);
+        let visible = ellipsize_width(label, 16, row_rect.w - 16.0);
+        ui_text(&app.ui_font, &visible, row_rect.x + 8.0, y + 18.0, color);
+        if row_rect.contains(mouse) && visible != label {
+            draw_text_tooltip(&app.ui_font, row_rect, label);
+        }
     }
 }
 
@@ -72,12 +77,14 @@ pub(crate) fn draw_dialog_button(font: &Font, rect: Rect, label: &str, primary: 
         bg,
         if primary { ui_accent() } else { ui_border() },
     );
-    let tw = ui_text_width(label, 16);
-    ui_text(
+    let size = ui_text_size_to_fit(label, 16, rect.w - 14.0);
+    let tw = ui_text_width(label, size);
+    ui_text_size(
         font,
         label,
         rect.x + (rect.w - tw) * 0.5,
-        rect.y + 22.0,
+        rect.y + 22.0 - (16 - size) as f32 * 0.5,
+        size,
         WHITE,
     );
 }
@@ -88,10 +95,10 @@ pub(crate) fn draw_save_as_dialog(app: &AppState) {
     };
     draw_modal_backdrop();
     let rect = save_as_dialog_rect();
-    draw_panel_rect(&app.ui_font, rect, Some("Save As"));
+    draw_panel_rect(&app.ui_font, rect, Some(tr("Save As")));
     ui_text(
         &app.ui_font,
-        "Create a separate resource copy. Your currently loaded resource is not changed.",
+        tr("Create a separate resource copy. Your currently loaded resource is not changed."),
         rect.x + 24.0,
         rect.y + 58.0,
         LIGHTGRAY,
@@ -147,7 +154,7 @@ pub(crate) fn draw_save_as_dialog(app: &AppState) {
     }
     ui_text(
         &app.ui_font,
-        "Enter creates the copy   Esc cancels   Existing IMG files are copied",
+        tr("Enter creates the copy   Esc cancels   Existing IMG files are copied"),
         rect.x + 24.0,
         rect.y + 128.0,
         ui_muted(),
@@ -155,13 +162,13 @@ pub(crate) fn draw_save_as_dialog(app: &AppState) {
     draw_dialog_button(
         &app.ui_font,
         Rect::new(rect.x + rect.w - 216.0, rect.y + rect.h - 50.0, 88.0, 32.0),
-        "Save As",
+        tr("Save As"),
         true,
     );
     draw_dialog_button(
         &app.ui_font,
         Rect::new(rect.x + rect.w - 116.0, rect.y + rect.h - 50.0, 88.0, 32.0),
-        "Cancel",
+        tr("Cancel"),
         false,
     );
 }
@@ -172,10 +179,10 @@ pub(crate) fn draw_save_log_dialog(app: &AppState) {
     }
     draw_modal_backdrop();
     let rect = save_log_dialog_rect();
-    draw_panel_rect(&app.ui_font, rect, Some("Activity Console"));
+    draw_panel_rect(&app.ui_font, rect, Some(tr("Activity Console")));
     ui_text(
         &app.ui_font,
-        "Live session messages   Mouse wheel scrolls   Home/End jumps   Esc closes",
+        tr("Live session messages   Mouse wheel scrolls   Home/End jumps   Esc closes"),
         rect.x + 24.0,
         rect.y + 58.0,
         ui_muted(),
@@ -200,7 +207,7 @@ pub(crate) fn draw_save_log_dialog(app: &AppState) {
     if rows.is_empty() {
         ui_text(
             &app.ui_font,
-            "No activity recorded yet.",
+            tr("No activity recorded yet."),
             list.x + 14.0,
             list.y + 26.0,
             LIGHTGRAY,
@@ -223,8 +230,13 @@ pub(crate) fn draw_save_log_dialog(app: &AppState) {
             draw_scrollbar(metrics, scrollbar_visual_state(track, false));
         }
     }
-    draw_dialog_button(&app.ui_font, activity_console_clear_rect(), "Clear", false);
-    draw_dialog_button(&app.ui_font, save_log_close_rect(), "Close", false);
+    draw_dialog_button(
+        &app.ui_font,
+        activity_console_clear_rect(),
+        tr("Clear"),
+        false,
+    );
+    draw_dialog_button(&app.ui_font, save_log_close_rect(), tr("Close"), false);
 }
 
 pub(crate) fn draw_blender_import_dialog(app: &AppState) {
@@ -233,7 +245,7 @@ pub(crate) fn draw_blender_import_dialog(app: &AppState) {
     }
     draw_modal_backdrop();
     let rect = blender_import_dialog_rect();
-    draw_panel_rect(&app.ui_font, rect, Some("Import Blender Map"));
+    draw_panel_rect(&app.ui_font, rect, Some(tr("Import Blender Map")));
     ui_text(
         &app.ui_font,
         &ellipsize_width(&app.blender_import_phase, 16, rect.w - 170.0),
@@ -276,7 +288,7 @@ pub(crate) fn draw_blender_import_dialog(app: &AppState) {
     }
     ui_text(
         &app.ui_font,
-        "Live Blender / RRW:MTA output   Mouse wheel scrolls   Home/End jumps",
+        tr("Live Blender / RRW:MTA output   Mouse wheel scrolls   Home/End jumps"),
         rect.x + 24.0,
         rect.y + 126.0,
         ui_muted(),
@@ -333,16 +345,21 @@ pub(crate) fn draw_blender_import_dialog(app: &AppState) {
     if app.blender_import_finished {
         ui_text(
             &app.ui_font,
-            "The saved log remains in the project's logs folder.",
+            tr("The saved log remains in the project's logs folder."),
             rect.x + 24.0,
             rect.y + rect.h - 27.0,
             ui_muted(),
         );
-        draw_dialog_button(&app.ui_font, blender_import_close_rect(), "Close", false);
+        draw_dialog_button(
+            &app.ui_font,
+            blender_import_close_rect(),
+            tr("Close"),
+            false,
+        );
     } else {
         ui_text(
             &app.ui_font,
-            "Import is running. Keep Eagle Editor open.",
+            tr("Import is running. Keep Eagle Editor open."),
             rect.x + 24.0,
             rect.y + rect.h - 27.0,
             ui_muted(),
@@ -356,10 +373,10 @@ pub(crate) fn draw_blender_import_setup_dialog(app: &AppState) {
     };
     draw_modal_backdrop();
     let rect = blender_import_setup_dialog_rect();
-    draw_panel_rect(&app.ui_font, rect, Some("Blender Import Setup"));
+    draw_panel_rect(&app.ui_font, rect, Some(tr("Blender Import Setup")));
     ui_text(
         &app.ui_font,
-        "Source",
+        tr("Source"),
         rect.x + 24.0,
         rect.y + 62.0,
         ui_dim(),
@@ -371,24 +388,30 @@ pub(crate) fn draw_blender_import_setup_dialog(app: &AppState) {
         rect.y + 62.0,
         LIGHTGRAY,
     );
-    ui_text(&app.ui_font, "TXDs", rect.x + 24.0, rect.y + 96.0, ui_dim());
     ui_text(
         &app.ui_font,
-        "Follow Blender definition settings; default is texture.txd",
+        tr("TXDs"),
+        rect.x + 24.0,
+        rect.y + 96.0,
+        ui_dim(),
+    );
+    ui_text(
+        &app.ui_font,
+        tr("Follow Blender definition settings; default is texture.txd"),
         rect.x + 104.0,
         rect.y + 96.0,
         LIGHTGRAY,
     );
     ui_text(
         &app.ui_font,
-        "Chunk size",
+        tr("Chunk size"),
         rect.x + 24.0,
         rect.y + 146.0,
         WHITE,
     );
     ui_text_size(
         &app.ui_font,
-        "Maximum world-space size for generated visual mesh chunks",
+        tr("Maximum world-space size for generated visual mesh chunks"),
         rect.x + 24.0,
         rect.y + 166.0,
         13,
@@ -432,7 +455,7 @@ pub(crate) fn draw_blender_import_setup_dialog(app: &AppState) {
     );
     ui_text_size(
         &app.ui_font,
-        "Disable only when the Blender scene is already partitioned for streaming",
+        tr("Disable only when the Blender scene is already partitioned for streaming"),
         chunk_row.x + 28.0,
         chunk_row.y + 35.0,
         13,
@@ -447,7 +470,7 @@ pub(crate) fn draw_blender_import_setup_dialog(app: &AppState) {
     );
     ui_text_size(
         &app.ui_font,
-        "Keeps model pivots compact while preserving placement in the generated map",
+        tr("Keeps model pivots compact while preserving placement in the generated map"),
         origins_row.x + 28.0,
         origins_row.y + 35.0,
         13,
@@ -466,7 +489,7 @@ pub(crate) fn draw_blender_import_setup_dialog(app: &AppState) {
     } else {
         ui_text_size(
             &app.ui_font,
-            "Collision generation is handled after import by Eagle Editor.",
+            tr("Collision generation is handled after import by Eagle Editor."),
             rect.x + 24.0,
             rect.y + rect.h - 26.0,
             13,
@@ -476,13 +499,13 @@ pub(crate) fn draw_blender_import_setup_dialog(app: &AppState) {
     draw_dialog_button(
         &app.ui_font,
         blender_import_setup_start_rect(),
-        "Start Import",
+        tr("Start Import"),
         true,
     );
     draw_dialog_button(
         &app.ui_font,
         blender_import_setup_cancel_rect(),
-        "Cancel",
+        tr("Cancel"),
         false,
     );
 }
@@ -543,10 +566,10 @@ pub(crate) fn draw_oversized_chunk_dialog(app: &AppState) {
     };
     draw_modal_backdrop();
     let rect = oversized_chunk_dialog_rect();
-    draw_panel_rect(&app.ui_font, rect, Some("Chunk Oversized Elements"));
+    draw_panel_rect(&app.ui_font, rect, Some(tr("Chunk Oversized Elements")));
     ui_text(
         &app.ui_font,
-        "Cell size (X/Y/Z)",
+        tr("Cell size (X/Y/Z)"),
         rect.x + 24.0,
         rect.y + 94.0,
         WHITE,
@@ -579,7 +602,12 @@ pub(crate) fn draw_oversized_chunk_dialog(app: &AppState) {
         let caret_x = input.x + 10.0 + ui_text_width(prefix, 16);
         draw_line(caret_x, input.y + 7.0, caret_x, input.y + 25.0, 1.0, WHITE);
     }
-    draw_dialog_button(&app.ui_font, oversized_chunk_rescan_rect(), "Review", false);
+    draw_dialog_button(
+        &app.ui_font,
+        oversized_chunk_rescan_rect(),
+        tr("Review"),
+        false,
+    );
     let supported = dialog
         .candidates
         .iter()
@@ -592,8 +620,9 @@ pub(crate) fn draw_oversized_chunk_dialog(app: &AppState) {
         .count();
     ui_text_size(
         &app.ui_font,
-        &format!(
+        &ui_format!(
             "{} oversized DFF(s), {} safe to cut, {} selected",
+            "Крупных DFF: {}, можно разрезать: {}, выбрано: {}",
             dialog.candidates.len(),
             supported,
             selected
@@ -676,7 +705,7 @@ pub(crate) fn draw_oversized_chunk_dialog(app: &AppState) {
     if dialog.candidates.is_empty() {
         ui_text(
             &app.ui_font,
-            "No loaded elements exceed this cell size.",
+            tr("No loaded elements exceed this cell size."),
             list.x + 18.0,
             list.y + 34.0,
             ui_muted(),
@@ -695,7 +724,9 @@ pub(crate) fn draw_oversized_chunk_dialog(app: &AppState) {
     } else {
         ui_text_size(
             &app.ui_font,
-            "Visual DFFs are clipped at cell boundaries; the source keeps its original collision and siblings are render-only.",
+            tr(
+                "Visual DFFs are clipped at cell boundaries; the source keeps its original collision and siblings are render-only.",
+            ),
             rect.x + 24.0,
             rect.y + rect.h - 28.0,
             13,
@@ -705,10 +736,15 @@ pub(crate) fn draw_oversized_chunk_dialog(app: &AppState) {
     draw_dialog_button(
         &app.ui_font,
         oversized_chunk_apply_rect(),
-        "Cut Selected",
+        tr("Cut Selected"),
         true,
     );
-    draw_dialog_button(&app.ui_font, oversized_chunk_cancel_rect(), "Cancel", false);
+    draw_dialog_button(
+        &app.ui_font,
+        oversized_chunk_cancel_rect(),
+        tr("Cancel"),
+        false,
+    );
 }
 
 pub(crate) fn classify_dialog_rect() -> Rect {
@@ -767,10 +803,10 @@ pub(crate) fn draw_classify_dialog(app: &AppState) {
     };
     draw_modal_backdrop();
     let rect = classify_dialog_rect();
-    draw_panel_rect(&app.ui_font, rect, Some("Classify Elements"));
+    draw_panel_rect(&app.ui_font, rect, Some(tr("Classify Elements")));
     ui_text(
         &app.ui_font,
-        "Max object size (units)",
+        tr("Max object size (units)"),
         rect.x + 24.0,
         rect.y + 94.0,
         WHITE,
@@ -807,9 +843,9 @@ pub(crate) fn draw_classify_dialog(app: &AppState) {
         &app.ui_font,
         classify_review_rect(),
         if dialog.scanning {
-            "Reviewing..."
+            tr("Reviewing...")
         } else {
-            "Review"
+            tr("Review")
         },
         false,
     );
@@ -825,8 +861,9 @@ pub(crate) fn draw_classify_dialog(app: &AppState) {
         .count();
     ui_text_size(
         &app.ui_font,
-        &format!(
+        &ui_format!(
             "{}{} element(s) scanned, {} to retag, {} skipped, {} selected",
+            "{}{} элементов проверено, {} сменят тип, {} пропущено, {} выбрано",
             if dialog.scanning { "Scanning: " } else { "" },
             dialog.scanned,
             dialog.candidates.len(),
@@ -906,7 +943,7 @@ pub(crate) fn draw_classify_dialog(app: &AppState) {
     if dialog.candidates.is_empty() && !dialog.scanning {
         ui_text(
             &app.ui_font,
-            "Every element already matches this classification.",
+            tr("Every element already matches this classification."),
             list.x + 18.0,
             list.y + 34.0,
             ui_muted(),
@@ -925,7 +962,9 @@ pub(crate) fn draw_classify_dialog(app: &AppState) {
     } else {
         ui_text_size(
             &app.ui_font,
-            "Physics elements always stay objects; everything else larger than the size becomes a building. Scenery and LOD elements keep their type.",
+            tr(
+                "Physics elements always stay objects; everything else larger than the size becomes a building. Scenery and LOD elements keep their type.",
+            ),
             rect.x + 24.0,
             rect.y + rect.h - 28.0,
             13,
@@ -936,13 +975,13 @@ pub(crate) fn draw_classify_dialog(app: &AppState) {
         &app.ui_font,
         classify_apply_rect(),
         if dialog.scanning {
-            "Scanning..."
+            tr("Scanning...")
         } else {
-            "Classify Selected"
+            tr("Classify Selected")
         },
         true,
     );
-    draw_dialog_button(&app.ui_font, classify_cancel_rect(), "Cancel", false);
+    draw_dialog_button(&app.ui_font, classify_cancel_rect(), tr("Cancel"), false);
 }
 
 fn wrap_save_log_line(line: &str, max_chars: usize) -> Vec<String> {
@@ -996,10 +1035,10 @@ pub(crate) fn draw_load_dialog(app: &AppState) {
     };
     draw_modal_backdrop();
     let rect = load_dialog_rect();
-    draw_panel_rect(&app.ui_font, rect, Some("Load Resource"));
+    draw_panel_rect(&app.ui_font, rect, Some(tr("Load Resource")));
     ui_text(
         &app.ui_font,
-        "Load another Eagle resource folder into the editor.",
+        tr("Load another Eagle resource folder into the editor."),
         rect.x + 24.0,
         rect.y + 58.0,
         LIGHTGRAY,
@@ -1055,7 +1094,7 @@ pub(crate) fn draw_load_dialog(app: &AppState) {
     }
     ui_text(
         &app.ui_font,
-        "Enter loads   Esc cancels   Relative paths start at the current directory",
+        tr("Enter loads   Esc cancels   Relative paths start at the current directory"),
         rect.x + 24.0,
         rect.y + 128.0,
         ui_muted(),
@@ -1063,13 +1102,13 @@ pub(crate) fn draw_load_dialog(app: &AppState) {
     draw_dialog_button(
         &app.ui_font,
         Rect::new(rect.x + rect.w - 216.0, rect.y + rect.h - 50.0, 88.0, 32.0),
-        "Load",
+        tr("Load"),
         true,
     );
     draw_dialog_button(
         &app.ui_font,
         Rect::new(rect.x + rect.w - 116.0, rect.y + rect.h - 50.0, 88.0, 32.0),
-        "Cancel",
+        tr("Cancel"),
         false,
     );
 }
@@ -1105,7 +1144,7 @@ pub(crate) fn draw_import_asset_dialog(app: &AppState) {
     };
     draw_modal_backdrop();
     let layout = import_asset_dialog_layout();
-    draw_panel_rect(&app.ui_font, layout.rect, Some("Import new asset"));
+    draw_panel_rect(&app.ui_font, layout.rect, Some(tr("Import new asset")));
     ui_text(
         &app.ui_font,
         "DFF",
@@ -1122,7 +1161,7 @@ pub(crate) fn draw_import_asset_dialog(app: &AppState) {
     );
     ui_text(
         &app.ui_font,
-        "Asset ID",
+        tr("Asset ID"),
         layout.id.x,
         layout.id.y - 10.0,
         ui_dim(),
@@ -1146,7 +1185,7 @@ pub(crate) fn draw_import_asset_dialog(app: &AppState) {
     );
     ui_text(
         &app.ui_font,
-        "Texture folder",
+        tr("Texture folder"),
         layout.rect.x + 24.0,
         layout.rect.y + 166.0,
         ui_dim(),
@@ -1158,9 +1197,9 @@ pub(crate) fn draw_import_asset_dialog(app: &AppState) {
         layout.rect.y + 205.0,
         LIGHTGRAY,
     );
-    draw_dialog_button(&app.ui_font, layout.browse, "Choose folder", false);
-    draw_dialog_button(&app.ui_font, layout.import, "Import", true);
-    draw_dialog_button(&app.ui_font, layout.cancel, "Cancel", false);
+    draw_dialog_button(&app.ui_font, layout.browse, tr("Choose folder"), false);
+    draw_dialog_button(&app.ui_font, layout.import, tr("Import"), true);
+    draw_dialog_button(&app.ui_font, layout.cancel, tr("Cancel"), false);
 }
 
 fn draw_preferences_path_input(
@@ -1234,7 +1273,7 @@ pub(crate) fn draw_preferences_dialog(app: &AppState) {
     };
     draw_modal_backdrop();
     let rect = preferences_dialog_rect();
-    draw_panel_rect(&app.ui_font, rect, Some("Preferences"));
+    draw_panel_rect(&app.ui_font, rect, Some(tr("Preferences")));
     for (tab, label) in [
         (PreferencesTab::General, "General"),
         (PreferencesTab::Viewport, "Viewport"),
@@ -1243,7 +1282,7 @@ pub(crate) fn draw_preferences_dialog(app: &AppState) {
         draw_dialog_button(
             &app.ui_font,
             preferences_tab_rect(tab),
-            label,
+            tr(label),
             dialog.tab == tab,
         );
     }
@@ -1251,7 +1290,7 @@ pub(crate) fn draw_preferences_dialog(app: &AppState) {
         PreferencesTab::General => {
             ui_text(
                 &app.ui_font,
-                "GTA:SA Install Directory",
+                tr("GTA:SA Install Directory"),
                 rect.x + 24.0,
                 rect.y + 122.0,
                 ui_dim(),
@@ -1268,20 +1307,23 @@ pub(crate) fn draw_preferences_dialog(app: &AppState) {
             let has_models = gta_path.join("models").is_dir();
             let has_ide = gta_path.join("data").join("maps").is_dir();
             let status = if has_models && has_ide {
-                format!("{ide_count} fallback IDE definition(s) loaded")
+                ui_format!(
+                    "{ide_count} fallback IDE definition(s) loaded",
+                    "Загружено определений из IDE игры: {ide_count}"
+                )
             } else {
                 "Folder should contain data/maps and models".to_string()
             };
             ui_text(
                 &app.ui_font,
-                &status,
+                tr(&status),
                 rect.x + 24.0,
                 rect.y + 191.0,
                 ui_muted(),
             );
             ui_text(
                 &app.ui_font,
-                "Blender Install Directory (optional)",
+                tr("Blender Install Directory (optional)"),
                 rect.x + 24.0,
                 rect.y + 220.0,
                 ui_dim(),
@@ -1296,7 +1338,7 @@ pub(crate) fn draw_preferences_dialog(app: &AppState) {
             draw_dialog_button(
                 &app.ui_font,
                 preferences_blender_search_rect(),
-                "Search for Blender install",
+                tr("Search for Blender install"),
                 true,
             );
             let blender_status = if let Some(message) = dialog.blender_search_message.as_ref() {
@@ -1314,22 +1356,34 @@ pub(crate) fn draw_preferences_dialog(app: &AppState) {
             };
             ui_text(
                 &app.ui_font,
-                &blender_status,
+                tr(&blender_status),
                 rect.x + 24.0,
                 rect.y + 295.0,
                 ui_muted(),
             );
             ui_text(
                 &app.ui_font,
-                "Enter saves   Esc cancels   Reload the resource after changing the GTA:SA path",
+                tr(
+                    "Enter saves   Esc cancels   Reload the resource after changing the GTA:SA path",
+                ),
                 rect.x + 24.0,
                 rect.y + 324.0,
                 ui_muted(),
             );
+            let language = preferences_language_origin();
+            let label = tr("Language");
+            ui_text(
+                &app.ui_font,
+                label,
+                language.x - ui_text_width(label, 16) - 12.0,
+                language.y + 22.0,
+                ui_dim(),
+            );
+            draw_language_choices(&app.ui_font, language, dialog.language);
             draw_dialog_button(
                 &app.ui_font,
                 preferences_cleanup_autosaves_rect(),
-                "Clean Up Autosaves",
+                tr("Clean Up Autosaves"),
                 app.autosave_cleanup_rx.is_none() && app.autosave_rx.is_none(),
             );
         }
@@ -1339,7 +1393,7 @@ pub(crate) fn draw_preferences_dialog(app: &AppState) {
     if let Some(error) = &dialog.error {
         ui_text(
             &app.ui_font,
-            &ellipsize_width(error, 16, rect.w - 48.0),
+            &ellipsize_width(tr(error), 16, rect.w - 48.0),
             rect.x + 24.0,
             rect.y + rect.h - 72.0,
             Color::new(1.0, 0.45, 0.35, 1.0),
@@ -1348,13 +1402,13 @@ pub(crate) fn draw_preferences_dialog(app: &AppState) {
     draw_dialog_button(
         &app.ui_font,
         Rect::new(rect.x + rect.w - 216.0, rect.y + rect.h - 50.0, 88.0, 32.0),
-        "Save",
+        tr("Save"),
         true,
     );
     draw_dialog_button(
         &app.ui_font,
         Rect::new(rect.x + rect.w - 116.0, rect.y + rect.h - 50.0, 88.0, 32.0),
-        "Cancel",
+        tr("Cancel"),
         false,
     );
     if !dialog.blender_install_candidates.is_empty() {
@@ -1368,7 +1422,11 @@ pub(crate) fn draw_preferences_dialog(app: &AppState) {
             10.0,
             Color::new(0.0, 0.0, 0.0, 0.38),
         );
-        draw_panel_rect(&app.ui_font, chooser, Some("Select Blender Installation"));
+        draw_panel_rect(
+            &app.ui_font,
+            chooser,
+            Some(tr("Select Blender Installation")),
+        );
         let start = dialog.blender_candidate_scroll;
         let visible = count.min(BLENDER_CANDIDATE_VISIBLE_ROWS);
         for slot in 0..visible {
@@ -1402,8 +1460,9 @@ pub(crate) fn draw_preferences_dialog(app: &AppState) {
         if count > BLENDER_CANDIDATE_VISIBLE_ROWS {
             ui_text(
                 &app.ui_font,
-                &format!(
+                &ui_format!(
                     "Showing {}–{} of {} • scroll for more",
+                    "Показано {}–{} из {} • прокрутите для остальных",
                     start + 1,
                     (start + visible).min(count),
                     count
@@ -1416,7 +1475,7 @@ pub(crate) fn draw_preferences_dialog(app: &AppState) {
         draw_dialog_button(
             &app.ui_font,
             preferences_blender_candidate_cancel_rect(count),
-            "Cancel",
+            tr("Cancel"),
             false,
         );
     }
@@ -1475,7 +1534,7 @@ fn draw_preferences_plugins_section(app: &AppState, dialog: &PreferencesDialog) 
     let rect = preferences_dialog_rect();
     ui_text(
         &app.ui_font,
-        "Installed plugins",
+        tr("Installed plugins"),
         rect.x + 24.0,
         rect.y + 122.0,
         WHITE,
@@ -1498,7 +1557,7 @@ fn draw_preferences_plugins_section(app: &AppState, dialog: &PreferencesDialog) 
     if dialog.plugins.is_empty() {
         ui_text(
             &app.ui_font,
-            "No plugins installed",
+            tr("No plugins installed"),
             list.x + 12.0,
             list.y + 26.0,
             ui_muted(),
@@ -1548,7 +1607,7 @@ fn draw_preferences_plugins_section(app: &AppState, dialog: &PreferencesDialog) 
         draw_dialog_button(
             &app.ui_font,
             preferences_plugin_toggle_rect(index, dialog.plugin_scroll),
-            if plugin.enabled { "On" } else { "Off" },
+            if plugin.enabled { tr("On") } else { tr("Off") },
             plugin.enabled,
         );
     }
@@ -1558,7 +1617,7 @@ fn draw_preferences_plugins_section(app: &AppState, dialog: &PreferencesDialog) 
     if lines.is_empty() {
         ui_text(
             &app.ui_font,
-            "Select a plugin to see its details",
+            tr("Select a plugin to see its details"),
             details.x + 12.0,
             details.y + 26.0,
             ui_muted(),
@@ -1586,7 +1645,7 @@ fn draw_preferences_plugins_section(app: &AppState, dialog: &PreferencesDialog) 
     );
     ui_text(
         &app.ui_font,
-        "Plugin changes take effect when you save.",
+        tr("Plugin changes take effect when you save."),
         rect.x + 24.0,
         rect.y + rect.h - 78.0,
         ui_muted(),
@@ -1643,7 +1702,7 @@ fn draw_preferences_stepper(
     can_increase: bool,
 ) {
     let (label_x, row_y) = preferences_row_origin(row, scroll);
-    ui_text(&app.ui_font, label, label_x, row_y + 20.0, ui_dim());
+    ui_text(&app.ui_font, tr(label), label_x, row_y + 20.0, ui_dim());
     let (minus, chip, plus) = preferences_stepper_rects(row, scroll);
     draw_dialog_button(&app.ui_font, minus, "-", can_decrease);
     draw_preferences_value_chip(app, chip, value);
@@ -1658,7 +1717,7 @@ fn draw_preferences_viewport_section(app: &AppState, dialog: &PreferencesDialog,
     begin_ui_clip(clip);
     ui_text(
         &app.ui_font,
-        "Viewport",
+        tr("Viewport"),
         rect.x + 24.0,
         rect.y + 122.0 - scroll,
         WHITE,
@@ -1711,7 +1770,7 @@ fn draw_preferences_viewport_section(app: &AppState, dialog: &PreferencesDialog,
     let (label_x, msaa_y) = preferences_row_origin(PREFERENCES_MSAA_ROW, scroll);
     ui_text(
         &app.ui_font,
-        "Anti-aliasing",
+        tr("Anti-aliasing"),
         label_x,
         msaa_y + 20.0,
         ui_dim(),
@@ -1719,13 +1778,13 @@ fn draw_preferences_viewport_section(app: &AppState, dialog: &PreferencesDialog,
     draw_dialog_button(
         &app.ui_font,
         preferences_msaa_rect(scroll),
-        msaa_samples_label(dialog.msaa_samples),
+        tr(msaa_samples_label(dialog.msaa_samples)),
         clamp_msaa_samples(dialog.msaa_samples) != 1,
     );
     if clamp_msaa_samples(dialog.msaa_samples) != clamp_msaa_samples(dialog.msaa_samples_saved) {
         ui_text(
             &app.ui_font,
-            "Takes effect after restarting the editor",
+            tr("Takes effect after restarting the editor"),
             label_x,
             msaa_y + 52.0,
             ui_muted(),
@@ -1737,7 +1796,7 @@ fn draw_preferences_viewport_section(app: &AppState, dialog: &PreferencesDialog,
         PREFERENCES_DRAW_DISTANCE_ROW,
         "Draw Distance",
         &if dialog.draw_distance_percent == 0 {
-            "Disabled".to_string()
+            tr("Disabled").to_string()
         } else {
             format!("{}%", dialog.draw_distance_percent)
         },
@@ -1772,7 +1831,7 @@ pub(crate) fn draw_dff_replace_choice_dialog(app: &AppState) {
     draw_panel_rect(&app.ui_font, rect, Some(&title));
     ui_text(
         &app.ui_font,
-        "Replace every instance of this model, or make the selected element unique?",
+        tr("Replace every instance of this model, or make the selected element unique?"),
         rect.x + 24.0,
         rect.y + 58.0,
         WHITE,
@@ -1786,7 +1845,9 @@ pub(crate) fn draw_dff_replace_choice_dialog(app: &AppState) {
     );
     ui_text(
         &app.ui_font,
-        "Instance updates the shared definition. Unique creates a new definition for this element.",
+        tr(
+            "Instance updates the shared definition. Unique creates a new definition for this element.",
+        ),
         rect.x + 24.0,
         rect.y + 112.0,
         ui_muted(),
@@ -1794,19 +1855,19 @@ pub(crate) fn draw_dff_replace_choice_dialog(app: &AppState) {
     draw_dialog_button(
         &app.ui_font,
         Rect::new(rect.x + rect.w - 358.0, rect.y + rect.h - 50.0, 110.0, 32.0),
-        "Instance",
+        tr("Instance"),
         true,
     );
     draw_dialog_button(
         &app.ui_font,
         Rect::new(rect.x + rect.w - 236.0, rect.y + rect.h - 50.0, 120.0, 32.0),
-        "Make Unique",
+        tr("Make Unique"),
         false,
     );
     draw_dialog_button(
         &app.ui_font,
         Rect::new(rect.x + rect.w - 104.0, rect.y + rect.h - 50.0, 76.0, 32.0),
-        "Cancel",
+        tr("Cancel"),
         false,
     );
 }
@@ -1817,17 +1878,22 @@ pub(crate) fn draw_element_id_rename_dialog(app: &AppState) {
     };
     draw_modal_backdrop();
     let rect = element_id_rename_dialog_rect();
-    draw_panel_rect(&app.ui_font, rect, Some("Change Element ID"));
+    draw_panel_rect(&app.ui_font, rect, Some(tr("Change Element ID")));
     ui_text(
         &app.ui_font,
-        &format!("Change ID {} -> {}", dialog.old_id, dialog.new_id),
+        &ui_format!(
+            "Change ID {} -> {}",
+            "Сменить ID {} → {}",
+            dialog.old_id,
+            dialog.new_id
+        ),
         rect.x + 24.0,
         rect.y + 58.0,
         WHITE,
     );
     ui_text(
         &app.ui_font,
-        "Choose how DFF/COL references should behave after the ID changes.",
+        tr("Choose how DFF/COL references should behave after the ID changes."),
         rect.x + 24.0,
         rect.y + 86.0,
         LIGHTGRAY,
@@ -1835,9 +1901,11 @@ pub(crate) fn draw_element_id_rename_dialog(app: &AppState) {
     ui_text(
         &app.ui_font,
         if dialog.selected_indices.len() > 1 {
-            "Rename/keep updates the shared model. Unique changes only the selected elements."
+            tr("Rename/keep updates the shared model. Unique changes only the selected elements.")
         } else {
-            "Rename assets points DFF/COL at the new ID. Keep old assets points them at the old ID. Unique changes only this element."
+            tr(
+                "Rename assets points DFF/COL at the new ID. Keep old assets points them at the old ID. Unique changes only this element.",
+            )
         },
         rect.x + 24.0,
         rect.y + 114.0,
@@ -1846,13 +1914,13 @@ pub(crate) fn draw_element_id_rename_dialog(app: &AppState) {
     draw_dialog_button(
         &app.ui_font,
         Rect::new(rect.x + rect.w - 496.0, rect.y + rect.h - 50.0, 128.0, 32.0),
-        "Rename assets",
+        tr("Rename assets"),
         true,
     );
     draw_dialog_button(
         &app.ui_font,
         Rect::new(rect.x + rect.w - 356.0, rect.y + rect.h - 50.0, 128.0, 32.0),
-        "Keep old assets",
+        tr("Keep old assets"),
         false,
     );
     draw_dialog_button(
@@ -1864,7 +1932,7 @@ pub(crate) fn draw_element_id_rename_dialog(app: &AppState) {
     draw_dialog_button(
         &app.ui_font,
         Rect::new(rect.x + rect.w - 88.0, rect.y + rect.h - 50.0, 64.0, 32.0),
-        "Cancel",
+        tr("Cancel"),
         false,
     );
 }
@@ -1887,7 +1955,7 @@ pub(crate) fn draw_element_replace_with_dialog(app: &AppState) {
         );
         ui_text(
             &app.ui_font,
-            "Click the replacement element in the scene  |  Esc to return",
+            tr("Click the replacement element in the scene  |  Esc to return"),
             banner.x + 18.0,
             banner.y + 29.0,
             WHITE,
@@ -1896,11 +1964,12 @@ pub(crate) fn draw_element_replace_with_dialog(app: &AppState) {
     }
     draw_modal_backdrop();
     let rect = element_replace_with_dialog_rect();
-    draw_panel_rect(&app.ui_font, rect, Some("Replace with Model"));
+    draw_panel_rect(&app.ui_font, rect, Some(tr("Replace with Model")));
     ui_text(
         &app.ui_font,
-        &format!(
+        &ui_format!(
             "Replace {} selected element(s) with an existing model ID.",
+            "Заменить выбранные элементы ({}) моделью с существующим ID.",
             dialog.source_indices.len()
         ),
         rect.x + 24.0,
@@ -1984,19 +2053,19 @@ pub(crate) fn draw_element_replace_with_dialog(app: &AppState) {
     draw_dialog_button(
         &app.ui_font,
         element_replace_with_pick_rect(),
-        "Pick in scene",
+        tr("Pick in scene"),
         false,
     );
     draw_dialog_button(
         &app.ui_font,
         element_replace_with_apply_rect(),
-        "Replace",
+        tr("Replace"),
         true,
     );
     draw_dialog_button(
         &app.ui_font,
         element_replace_with_cancel_rect(),
-        "Cancel",
+        tr("Cancel"),
         false,
     );
 }
@@ -2007,12 +2076,14 @@ pub(crate) fn draw_missing_texture_dialog(app: &AppState) {
     };
     draw_modal_backdrop();
     let rect = missing_texture_dialog_rect();
-    draw_panel_rect(&app.ui_font, rect, Some("Find Missing Textures"));
+    draw_panel_rect(&app.ui_font, rect, Some(tr("Find Missing Textures")));
     ui_text(
         &app.ui_font,
-        &format!(
+        &ui_format!(
             "{} is missing on {}",
-            dialog.choice.texture_name, dialog.choice.definition_id
+            "{} отсутствует в {}",
+            dialog.choice.texture_name,
+            dialog.choice.definition_id
         ),
         rect.x + 24.0,
         rect.y + 58.0,
@@ -2020,7 +2091,7 @@ pub(crate) fn draw_missing_texture_dialog(app: &AppState) {
     );
     ui_text(
         &app.ui_font,
-        "Choose which TXD should supply this texture.",
+        tr("Choose which TXD should supply this texture."),
         rect.x + 24.0,
         rect.y + 84.0,
         ui_muted(),
@@ -2087,8 +2158,9 @@ pub(crate) fn draw_missing_texture_dialog(app: &AppState) {
                         }
                     )
                 } else if candidate.duplicate_count > 1 {
-                    format!(
+                    ui_format!(
                         "{}  (+{} identical matches)",
+                        "{}  (+{} совпадений)",
                         candidate.txd_name,
                         candidate.duplicate_count - 1
                     )
@@ -2118,7 +2190,11 @@ pub(crate) fn draw_missing_texture_dialog(app: &AppState) {
     if dialog.candidates.len() > 5 {
         ui_text(
             &app.ui_font,
-            &format!("{} more candidate(s) omitted", dialog.candidates.len() - 5),
+            &ui_format!(
+                "{} more candidate(s) omitted",
+                "Скрыты остальные варианты ({})",
+                dialog.candidates.len() - 5
+            ),
             rect.x + 24.0,
             rect.y + 112.0 + 5.0 * 56.0 + 24.0,
             ui_muted(),
@@ -2127,7 +2203,7 @@ pub(crate) fn draw_missing_texture_dialog(app: &AppState) {
     draw_dialog_button(
         &app.ui_font,
         Rect::new(rect.x + rect.w - 116.0, rect.y + rect.h - 50.0, 88.0, 32.0),
-        "Cancel",
+        tr("Cancel"),
         false,
     );
 }
@@ -2138,17 +2214,22 @@ pub(crate) fn draw_texture_archive_dialog(app: &AppState) {
     };
     draw_modal_backdrop();
     let rect = texture_archive_dialog_rect();
-    draw_panel_rect(&app.ui_font, rect, Some("Texture Archive"));
+    draw_panel_rect(&app.ui_font, rect, Some(tr("Texture Archive")));
     ui_text(
         &app.ui_font,
-        &format!("{} linked to {}", dialog.txd_name, dialog.definition_id),
+        &ui_format!(
+            "{} linked to {}",
+            "{} связан с {}",
+            dialog.txd_name,
+            dialog.definition_id
+        ),
         rect.x + 24.0,
         rect.y + 58.0,
         LIGHTGRAY,
     );
     ui_text(
         &app.ui_font,
-        &format!("{} texture(s)", dialog.textures.len()),
+        &ui_format!("{} texture(s)", "Текстур: {}", dialog.textures.len()),
         rect.x + 24.0,
         rect.y + 84.0,
         ui_muted(),
@@ -2159,7 +2240,7 @@ pub(crate) fn draw_texture_archive_dialog(app: &AppState) {
     if dialog.textures.is_empty() {
         ui_text(
             &app.ui_font,
-            "No textures were indexed in this TXD.",
+            tr("No textures were indexed in this TXD."),
             rect.x + 24.0,
             rect.y + 132.0,
             ui_muted(),
@@ -2260,7 +2341,7 @@ pub(crate) fn draw_texture_archive_dialog(app: &AppState) {
     } else {
         ui_text(
             &app.ui_font,
-            "No preview",
+            tr("No preview"),
             preview.x + 70.0,
             preview.y + 116.0,
             ui_muted(),
@@ -2277,14 +2358,19 @@ pub(crate) fn draw_texture_archive_dialog(app: &AppState) {
         );
         ui_text(
             &app.ui_font,
-            &format!("Size  {} x {}", entry.width, entry.height),
+            &ui_format!(
+                "Size  {} x {}",
+                "Размер  {} × {}",
+                entry.width,
+                entry.height
+            ),
             preview.x,
             details_y + 28.0,
             LIGHTGRAY,
         );
         ui_text(
             &app.ui_font,
-            &format!("Format  {}", tx_format_label(entry.format)),
+            &ui_format!("Format  {}", "Формат  {}", tx_format_label(entry.format)),
             preview.x,
             details_y + 52.0,
             LIGHTGRAY,
@@ -2301,13 +2387,13 @@ pub(crate) fn draw_texture_archive_dialog(app: &AppState) {
     draw_dialog_button(
         &app.ui_font,
         texture_archive_add_rect(),
-        "Add Texture",
+        tr("Add Texture"),
         true,
     );
     draw_dialog_button(
         &app.ui_font,
         texture_archive_replace_rect(),
-        "Replace Selected",
+        tr("Replace Selected"),
         !dialog.textures.is_empty(),
     );
     if dialog.textures.is_empty() {
@@ -2319,7 +2405,12 @@ pub(crate) fn draw_texture_archive_dialog(app: &AppState) {
             Color::new(0.0, 0.0, 0.0, 0.36),
         );
     }
-    draw_dialog_button(&app.ui_font, texture_archive_close_rect(), "Close", false);
+    draw_dialog_button(
+        &app.ui_font,
+        texture_archive_close_rect(),
+        tr("Close"),
+        false,
+    );
 }
 
 pub(crate) fn draw_dff_prelight_import_dialog(app: &AppState) {
@@ -2328,7 +2419,7 @@ pub(crate) fn draw_dff_prelight_import_dialog(app: &AppState) {
     };
     draw_modal_backdrop();
     let rect = dff_prelight_import_dialog_rect();
-    draw_panel_rect(&app.ui_font, rect, Some("Import Lighting From DFF"));
+    draw_panel_rect(&app.ui_font, rect, Some(tr("Import Lighting From DFF")));
     let archive = dialog
         .img_path
         .file_name()
@@ -2336,8 +2427,9 @@ pub(crate) fn draw_dff_prelight_import_dialog(app: &AppState) {
         .unwrap_or("IMG archive");
     ui_text(
         &app.ui_font,
-        &format!(
+        &ui_format!(
             "{} DFF source(s) in {}",
+            "Исходных DFF: {} в {}",
             dialog.entries.len(),
             ellipsize(archive, 42)
         ),
@@ -2347,8 +2439,9 @@ pub(crate) fn draw_dff_prelight_import_dialog(app: &AppState) {
     );
     ui_text(
         &app.ui_font,
-        &format!(
+        &ui_format!(
             "Target stream: {} prelight   Mouse wheel scrolls   Enter imports   Esc cancels",
+            "Вершинный свет: {}. Колесо — прокрутка, Enter — импорт, Esc — отмена.",
             bake_light_mode_label(app.bake_settings.light_mode)
         ),
         rect.x + 24.0,
@@ -2423,13 +2516,13 @@ pub(crate) fn draw_dff_prelight_import_dialog(app: &AppState) {
     draw_dialog_button(
         &app.ui_font,
         dff_prelight_import_apply_rect(),
-        "Import Prelight",
+        tr("Import Prelight"),
         true,
     );
     draw_dialog_button(
         &app.ui_font,
         dff_prelight_import_close_rect(),
-        "Close",
+        tr("Close"),
         false,
     );
 }
@@ -2440,24 +2533,30 @@ pub(crate) fn draw_missing_col_dialog(app: &AppState) {
     };
     draw_modal_backdrop();
     let rect = missing_col_dialog_rect();
-    draw_panel_rect(&app.ui_font, rect, Some("Missing COL Assignments"));
+    draw_panel_rect(&app.ui_font, rect, Some(tr("Missing COL Assignments")));
     ui_text(
         &app.ui_font,
-        &format!("{} definition(s) have no COL assigned.", dialog.missing),
+        &ui_format!(
+            "{} definition(s) have no COL assigned.",
+            "Определений без COL: {}.",
+            dialog.missing
+        ),
         rect.x + 24.0,
         rect.y + 58.0,
         WHITE,
     );
     ui_text(
         &app.ui_font,
-        "Fill missing COL fields from DFF names before output?",
+        tr("Fill missing COL fields from DFF names before output?"),
         rect.x + 24.0,
         rect.y + 84.0,
         LIGHTGRAY,
     );
     ui_text(
         &app.ui_font,
-        "This updates definitions and copies existing IMG files; it does not synthesize new COL geometry.",
+        tr(
+            "This updates definitions and copies existing IMG files; it does not synthesize new COL geometry.",
+        ),
         rect.x + 24.0,
         rect.y + 110.0,
         ui_muted(),
@@ -2465,13 +2564,13 @@ pub(crate) fn draw_missing_col_dialog(app: &AppState) {
     draw_dialog_button(
         &app.ui_font,
         Rect::new(rect.x + rect.w - 294.0, rect.y + rect.h - 50.0, 164.0, 32.0),
-        "Fill and Save",
+        tr("Fill and Save"),
         true,
     );
     draw_dialog_button(
         &app.ui_font,
         Rect::new(rect.x + rect.w - 116.0, rect.y + rect.h - 50.0, 88.0, 32.0),
-        "Cancel",
+        tr("Cancel"),
         false,
     );
 }
@@ -2493,11 +2592,12 @@ pub(crate) fn draw_lod_batch_dialog(app: &AppState) {
         );
     }
     let rect = lod_batch_dialog_rect();
-    draw_panel_rect(&app.ui_font, rect, Some("Generate LODs"));
+    draw_panel_rect(&app.ui_font, rect, Some(tr("Generate LODs")));
     ui_text(
         &app.ui_font,
-        &format!(
+        &ui_format!(
             "{} {} elements. Elements smaller than the minimum are filtered out.",
+            "{} {} элементов. Элементы меньше порога исключаются.",
             dialog.candidates.len(),
             if dialog.mode != LodBatchMode::GenerateSelection {
                 "scene"
@@ -2511,23 +2611,29 @@ pub(crate) fn draw_lod_batch_dialog(app: &AppState) {
     );
     ui_text(
         &app.ui_font,
-        "Minimum size",
+        tr("Minimum size"),
         rect.x + 24.0,
         rect.y + 99.0,
         WHITE,
     );
     if dialog.mode != LodBatchMode::GenerateSelection {
-        ui_text(&app.ui_font, "Mode", rect.x + 24.0, rect.y + 143.0, WHITE);
+        ui_text(
+            &app.ui_font,
+            tr("Mode"),
+            rect.x + 24.0,
+            rect.y + 143.0,
+            WHITE,
+        );
         text_button(
             &app.ui_font,
             lod_batch_missing_only_rect(),
-            "Missing only",
+            tr("Missing only"),
             dialog.mode == LodBatchMode::GenerateSceneMissing,
         );
         text_button(
             &app.ui_font,
             lod_batch_regenerate_all_rect(),
-            "Regenerate all",
+            tr("Regenerate all"),
             dialog.mode == LodBatchMode::RegenerateScene,
         );
     }
@@ -2570,8 +2676,9 @@ pub(crate) fn draw_lod_batch_dialog(app: &AppState) {
     let included = lod_batch_included_count(dialog);
     ui_text(
         &app.ui_font,
-        &format!(
+        &ui_format!(
             "{included} included   {} filtered/skipped",
+            "Включено: {included}   Исключено: {}",
             dialog.candidates.len().saturating_sub(included)
         ),
         input.x + input.w + 18.0,
@@ -2675,9 +2782,13 @@ pub(crate) fn draw_lod_batch_dialog(app: &AppState) {
     ui_text(
         &app.ui_font,
         if dialog.mode != LodBatchMode::GenerateSelection {
-            "Size is the longest rendered bounds dimension after element scale. Blue outlines preview elements included by the selected mode."
+            tr(
+                "Size is the longest rendered bounds dimension after element scale. Blue outlines preview elements included by the selected mode.",
+            )
         } else {
-            "Size is the longest rendered bounds dimension after element scale. Existing LODs are always skipped."
+            tr(
+                "Size is the longest rendered bounds dimension after element scale. Existing LODs are always skipped.",
+            )
         },
         rect.x + 24.0,
         rect.y + rect.h - 58.0,
@@ -2687,13 +2798,13 @@ pub(crate) fn draw_lod_batch_dialog(app: &AppState) {
         &app.ui_font,
         lod_batch_continue_rect(),
         if dialog.mode != LodBatchMode::GenerateSelection {
-            "Generate"
+            tr("Generate")
         } else {
-            "Continue"
+            tr("Continue")
         },
         true,
     );
-    draw_dialog_button(&app.ui_font, lod_batch_cancel_rect(), "Cancel", false);
+    draw_dialog_button(&app.ui_font, lod_batch_cancel_rect(), tr("Cancel"), false);
 }
 
 pub(crate) fn wrap_text_width(text: &str, size: u16, max_w: f32) -> Vec<String> {
@@ -2732,8 +2843,8 @@ pub(crate) struct ConfirmDialogLayout {
 pub(crate) fn confirm_dialog_layout(dialog: &ConfirmDialog) -> ConfirmDialogLayout {
     let w = 560.0_f32.min(screen_width() - 80.0);
     let text_w = w - 48.0;
-    let body_lines = wrap_text_width(&dialog.body, 16, text_w);
-    let detail_lines = wrap_text_width(&dialog.detail, 16, text_w);
+    let body_lines = wrap_text_width(tr(&dialog.body), 16, text_w);
+    let detail_lines = wrap_text_width(tr(&dialog.detail), 16, text_w);
     let body_h = body_lines.len() as f32 * 24.0;
     let detail_h = detail_lines.len() as f32 * 22.0;
     let btn_h = 38.0;
@@ -2779,7 +2890,7 @@ pub(crate) fn draw_confirm_dialog(app: &AppState) {
     draw_modal_backdrop();
     let layout = confirm_dialog_layout(dialog);
     let rect = layout.rect;
-    draw_panel_rect(&app.ui_font, rect, Some(&dialog.title));
+    draw_panel_rect(&app.ui_font, rect, Some(tr(&dialog.title)));
     for (row, line) in layout.body_lines.iter().enumerate() {
         ui_text(
             &app.ui_font,
@@ -2798,11 +2909,16 @@ pub(crate) fn draw_confirm_dialog(app: &AppState) {
             LIGHTGRAY,
         );
     }
-    draw_dialog_button(&app.ui_font, layout.primary, &dialog.primary_label, true);
+    draw_dialog_button(
+        &app.ui_font,
+        layout.primary,
+        tr(&dialog.primary_label),
+        true,
+    );
     if let (Some(rect), Some(label)) = (layout.secondary, dialog.secondary_label.as_deref()) {
-        draw_dialog_button(&app.ui_font, rect, label, false);
+        draw_dialog_button(&app.ui_font, rect, tr(label), false);
     }
-    draw_dialog_button(&app.ui_font, layout.cancel, "Cancel", false);
+    draw_dialog_button(&app.ui_font, layout.cancel, tr("Cancel"), false);
 }
 
 pub(crate) struct DffMergeChoiceDialogLayout {
@@ -2846,25 +2962,29 @@ pub(crate) fn draw_dff_merge_choice_dialog(app: &AppState) {
     };
     draw_modal_backdrop();
     let layout = dff_merge_choice_dialog_layout();
-    draw_panel_rect(&app.ui_font, layout.rect, Some("Merge Vertices"));
+    draw_panel_rect(&app.ui_font, layout.rect, Some(tr("Merge Vertices")));
     ui_text(
         &app.ui_font,
-        &format!("Merge {} selected vertex(es) at:", dialog.selected_count),
+        &ui_format!(
+            "Merge {} selected vertex(es) at:",
+            "Объединить выбранные вершины ({}) в точке",
+            dialog.selected_count
+        ),
         layout.rect.x + 24.0,
         layout.rect.y + 76.0,
         WHITE,
     );
     ui_text(
         &app.ui_font,
-        "UV seam groups stay separate when their coordinates differ.",
+        tr("UV seam groups stay separate when their coordinates differ."),
         layout.rect.x + 24.0,
         layout.rect.y + 104.0,
         LIGHTGRAY,
     );
-    draw_dialog_button(&app.ui_font, layout.center, "Center", true);
-    draw_dialog_button(&app.ui_font, layout.first, "First", false);
-    draw_dialog_button(&app.ui_font, layout.last, "Last", false);
-    draw_dialog_button(&app.ui_font, layout.cancel, "Cancel", false);
+    draw_dialog_button(&app.ui_font, layout.center, tr("Center"), true);
+    draw_dialog_button(&app.ui_font, layout.first, tr("First"), false);
+    draw_dialog_button(&app.ui_font, layout.last, tr("Last"), false);
+    draw_dialog_button(&app.ui_font, layout.cancel, tr("Cancel"), false);
 }
 
 // ---------------------------------------------------------------------------
@@ -3010,11 +3130,12 @@ pub(crate) fn draw_dff_optimize_dialog(app: &AppState) {
     };
     draw_modal_backdrop();
     let layout = dff_optimize_dialog_layout();
-    draw_panel_rect(&app.ui_font, layout.rect, Some("Optimize / Repair DFF"));
+    draw_panel_rect(&app.ui_font, layout.rect, Some(tr("Optimize / Repair DFF")));
     ui_text(
         &app.ui_font,
-        &format!(
+        &ui_format!(
             "Choose what to apply to {}:",
+            "Выберите действие для {}.",
             ellipsize(&dialog.dff_name, 44)
         ),
         layout.rect.x + 24.0,
@@ -3033,22 +3154,22 @@ pub(crate) fn draw_dff_optimize_dialog(app: &AppState) {
         draw_checkbox(
             &app.ui_font,
             Rect::new(rect.x + indent, rect.y, rect.w - indent, 22.0),
-            toggle.label,
+            tr(toggle.label),
             checked,
         );
         ui_text_size(
             &app.ui_font,
-            toggle.detail,
+            tr(toggle.detail),
             rect.x + indent + 28.0,
             rect.y + 34.0,
             13,
             if parent_on { ui_dim() } else { ui_muted() },
         );
     }
-    draw_dialog_button(&app.ui_font, layout.select_all, "All", false);
-    draw_dialog_button(&app.ui_font, layout.select_none, "None", false);
-    draw_dialog_button(&app.ui_font, layout.run, "Run", true);
-    draw_dialog_button(&app.ui_font, layout.cancel, "Cancel", false);
+    draw_dialog_button(&app.ui_font, layout.select_all, tr("All"), false);
+    draw_dialog_button(&app.ui_font, layout.select_none, tr("None"), false);
+    draw_dialog_button(&app.ui_font, layout.run, tr("Run"), true);
+    draw_dialog_button(&app.ui_font, layout.cancel, tr("Cancel"), false);
 }
 
 // ---------------------------------------------------------------------------
@@ -3087,11 +3208,12 @@ pub(crate) fn draw_dff_txd_pair_dialog(app: &AppState) {
     };
     draw_modal_backdrop();
     let layout = dff_txd_pair_dialog_layout();
-    draw_panel_rect(&app.ui_font, layout.rect, Some("Textures Not Found"));
+    draw_panel_rect(&app.ui_font, layout.rect, Some(tr("Textures Not Found")));
     ui_text(
         &app.ui_font,
-        &format!(
+        &ui_format!(
             "{} has {} of {} material texture(s) the editor cannot resolve.",
+            "В {} не удалось найти текстуры материалов: {} из {}.",
             ellipsize(&dialog.dff_name, 30),
             dialog.missing_textures.len(),
             dialog.material_count
@@ -3102,7 +3224,7 @@ pub(crate) fn draw_dff_txd_pair_dialog(app: &AppState) {
     );
     ui_text_size(
         &app.ui_font,
-        "Pair a TXD to texture this model, or skip and edit it untextured.",
+        tr("Pair a TXD to texture this model, or skip and edit it untextured."),
         layout.rect.x + 24.0,
         layout.rect.y + 92.0,
         14,
@@ -3141,8 +3263,9 @@ pub(crate) fn draw_dff_txd_pair_dialog(app: &AppState) {
     if dialog.missing_textures.len() > visible {
         ui_text_size(
             &app.ui_font,
-            &format!(
+            &ui_format!(
                 "{} more...",
+                "Ещё {}…",
                 dialog.missing_textures.len() - (start + visible)
             ),
             layout.list.x + layout.list.w - 96.0,
@@ -3151,8 +3274,8 @@ pub(crate) fn draw_dff_txd_pair_dialog(app: &AppState) {
             ui_dim(),
         );
     }
-    draw_dialog_button(&app.ui_font, layout.browse, "Choose TXD...", true);
-    draw_dialog_button(&app.ui_font, layout.skip, "Skip", false);
+    draw_dialog_button(&app.ui_font, layout.browse, tr("Choose TXD..."), true);
+    draw_dialog_button(&app.ui_font, layout.skip, tr("Skip"), false);
 }
 
 pub(crate) struct DffTextureDuplicateDialogLayout {
@@ -3195,35 +3318,39 @@ pub(crate) fn draw_dff_texture_duplicate_dialog(app: &AppState) {
         &app.ui_font,
         layout.rect,
         Some(if separating {
-            "Separate from Object"
+            tr("Separate from Object")
         } else if separating_internal {
-            "Separate to Internal Element"
+            tr("Separate to Internal Element")
         } else if renaming {
-            "Rename Texture"
+            tr("Rename Texture")
         } else {
-            "Duplicate Texture"
+            tr("Duplicate Texture")
         }),
     );
     ui_text(
         &app.ui_font,
         &if separating {
-            format!(
+            ui_format!(
                 "Move the selected faces out of '{}' into a separate map object.",
+                "Вынести выбранные грани из «{}» в отдельный объект карты.",
                 dialog.source_texture
             )
         } else if separating_internal {
-            format!(
+            ui_format!(
                 "Keep the selected faces inside '{}' as a separately pivoted internal element.",
+                "Оставить выбранные грани в «{}» отдельным элементом со своей точкой вращения.",
                 dialog.source_texture
             )
         } else if renaming {
-            format!(
+            ui_format!(
                 "Rename texture '{}' in its TXD and every DFF that uses that TXD.",
+                "Переименовать текстуру «{}» в TXD и во всех связанных DFF.",
                 dialog.source_texture
             )
         } else {
-            format!(
+            ui_format!(
                 "Copy texture '{}' in the selected material's TXD.",
+                "Скопировать текстуру «{}» в TXD выбранного материала.",
                 dialog.source_texture
             )
         },
@@ -3234,13 +3361,13 @@ pub(crate) fn draw_dff_texture_duplicate_dialog(app: &AppState) {
     ui_text(
         &app.ui_font,
         if separating {
-            "New object/DFF name (letters, numbers, underscores, and hyphens):"
+            tr("New object/DFF name (letters, numbers, underscores, and hyphens):")
         } else if separating_internal {
-            "Internal element/frame name (letters, numbers, underscores, and hyphens):"
+            tr("Internal element/frame name (letters, numbers, underscores, and hyphens):")
         } else if renaming {
-            "New texture name (the TXD and all affected DFFs are staged together):"
+            tr("New texture name (the TXD and all affected DFFs are staged together):")
         } else {
-            "New texture name (materials and faces will not be changed):"
+            tr("New texture name (materials and faces will not be changed):")
         },
         layout.rect.x + 24.0,
         layout.rect.y + 84.0,
@@ -3298,15 +3425,15 @@ pub(crate) fn draw_dff_texture_duplicate_dialog(app: &AppState) {
         &app.ui_font,
         layout.duplicate,
         if separating || separating_internal {
-            "Separate"
+            tr("Separate")
         } else if renaming {
-            "Rename"
+            tr("Rename")
         } else {
-            "Duplicate"
+            tr("Duplicate")
         },
         true,
     );
-    draw_dialog_button(&app.ui_font, layout.cancel, "Cancel", false);
+    draw_dialog_button(&app.ui_font, layout.cancel, tr("Cancel"), false);
 }
 
 pub(crate) struct DffTextureViewDialogLayout {
@@ -3345,7 +3472,7 @@ pub(crate) fn draw_dff_texture_view_dialog(app: &AppState) {
     };
     draw_modal_backdrop();
     let layout = dff_texture_view_dialog_layout(dialog);
-    draw_panel_rect(&app.ui_font, layout.rect, Some("Full-size Texture"));
+    draw_panel_rect(&app.ui_font, layout.rect, Some(tr("Full-size Texture")));
     ui_text(
         &app.ui_font,
         &format!(
@@ -3394,15 +3521,24 @@ pub(crate) fn draw_dff_texture_view_dialog(app: &AppState) {
     if scale < 1.0 {
         ui_text_size(
             &app.ui_font,
-            &format!("Scaled to {:.0}% to fit", scale * 100.0),
+            &ui_format!(
+                "Scaled to {:.0}% to fit",
+                "Масштаб для просмотра: {:.0}%",
+                scale * 100.0
+            ),
             layout.image.x + 8.0,
             layout.image.y + layout.image.h - 8.0,
             13,
             ui_muted(),
         );
     }
-    draw_dialog_button(&app.ui_font, layout.close, "Close", true);
-    draw_dialog_button(&app.ui_font, layout.export, "Export", dialog.rgba.is_some());
+    draw_dialog_button(&app.ui_font, layout.close, tr("Close"), true);
+    draw_dialog_button(
+        &app.ui_font,
+        layout.export,
+        tr("Export"),
+        dialog.rgba.is_some(),
+    );
 }
 
 pub(crate) fn draw_loading_resource(root: &Path, status: &str) {
@@ -3431,7 +3567,13 @@ pub(crate) fn draw_loading_resource(root: &Path, status: &str) {
         Color::new(0.070, 0.080, 0.096, 1.0),
         ui_border(),
     );
-    ui_text_bold("Loading Resource", rect.x + 24.0, rect.y + 40.0, 22, WHITE);
+    ui_text_bold(
+        tr("Loading Resource"),
+        rect.x + 24.0,
+        rect.y + 40.0,
+        22,
+        WHITE,
+    );
     ui_text(
         &Font::default(),
         &ellipsize(root.to_string_lossy().as_ref(), 68),

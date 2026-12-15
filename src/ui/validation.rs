@@ -561,7 +561,7 @@ pub(crate) fn draw_validation_list(
     if count == 0 {
         let row_y = rect.y + 78.0;
         if row_y >= clip_top && row_y <= clip_bottom {
-            ui_text(font, "None", x, row_y, ui_dim());
+            ui_text(font, tr("None"), x, row_y, ui_dim());
         }
         return y + validation_list_height(count);
     }
@@ -757,10 +757,10 @@ pub(crate) fn draw_validation_panel(app: &mut AppState) {
     );
 
     draw_rrect(x + 18.0, y + 15.0, 3.0, 40.0, 1.5, ui_accent());
-    ui_text_bold("Validation", x + 30.0, y + 31.0, 21, WHITE);
+    ui_text_bold(tr("Validation"), x + 30.0, y + 31.0, 21, WHITE);
     ui_text_size(
         &app.ui_font,
-        "Resource audit",
+        tr("Resource audit"),
         x + 30.0,
         y + 54.0,
         13,
@@ -882,7 +882,7 @@ pub(crate) fn draw_validation_panel(app: &mut AppState) {
                 &app.ui_font,
                 rect,
                 &label,
-                "Wait for the current Validation operation to finish.",
+                tr("Wait for the current Validation operation to finish."),
             );
         } else {
             text_button(&app.ui_font, rect, &label, false);
@@ -926,7 +926,7 @@ pub(crate) fn draw_validation_panel(app: &mut AppState) {
             Color::new(0.30, 0.38, 0.48, 1.0),
         );
         ui_text_bold(
-            "Optimize Loaded Assets",
+            tr("Optimize Loaded Assets"),
             menu.x + 16.0,
             menu.y + 25.0,
             16,
@@ -954,9 +954,9 @@ pub(crate) fn draw_validation_panel(app: &mut AppState) {
             &app.ui_font,
             validation_optimization_continue_rect(),
             if app.asset_optimization_scope.any() {
-                "Continue"
+                tr("Continue")
             } else {
-                "Select at least one"
+                tr("Select at least one")
             },
             false,
         );
@@ -980,7 +980,7 @@ pub(crate) fn draw_validation_panel(app: &mut AppState) {
             Color::new(0.055, 0.064, 0.078, 0.99),
             Color::new(0.30, 0.38, 0.48, 1.0),
         );
-        ui_text_bold("Repair DFFs", menu.x + 16.0, menu.y + 25.0, 16, WHITE);
+        ui_text_bold(tr("Repair DFFs"), menu.x + 16.0, menu.y + 25.0, 16, WHITE);
         draw_checkbox(
             &app.ui_font,
             validation_dff_repair_scope_rect(0),
@@ -1003,9 +1003,9 @@ pub(crate) fn draw_validation_panel(app: &mut AppState) {
             &app.ui_font,
             validation_dff_repair_continue_rect(),
             if app.dff_repair_scope.any() {
-                "Continue"
+                tr("Continue")
             } else {
-                "Select at least one"
+                tr("Select at least one")
             },
             false,
         );
@@ -1030,7 +1030,7 @@ pub(crate) fn draw_validation_panel(app: &mut AppState) {
             ui_accent(),
         );
         ui_text_bold(
-            "Default Collision Material",
+            tr("Default Collision Material"),
             dropdown.x + 14.0,
             dropdown.y + 27.0,
             16,
@@ -1050,7 +1050,7 @@ pub(crate) fn draw_validation_panel(app: &mut AppState) {
         ui_text(
             &app.ui_font,
             if app.validation_collision_material_search.is_empty() {
-                "Search material name or ID..."
+                tr("Search material name or ID...")
             } else {
                 &app.validation_collision_material_search
             },

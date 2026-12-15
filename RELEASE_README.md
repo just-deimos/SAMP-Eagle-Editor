@@ -1,5 +1,7 @@
 # Eagle Editor
 
+[Документация на русском](README.ru.md)
+
 SAMP Eagle Editor adds a **SA-MP 0.3.7** map preview to Eagle Editor.
 It also opens an Eagle/MTA resource as an
 interactive project for map preview, RenderWare asset editing, LOD generation,
@@ -34,6 +36,9 @@ chmod +x EagleEditor
 To preview the standard SA-MP client map, choose the GTA: San Andreas folder
 with SA-MP 0.3.7 installed and select **Default SA Map** in the Project Manager.
 Edits in this preview are temporary.
+
+To switch the interface language, choose **English** or **Русский** in the
+Project Manager. You can also change the language in **Preferences → General**.
 
 On either platform, a resource can also be opened directly:
 
@@ -157,9 +162,9 @@ details.
 
 Eagle Editor is distributed under the GNU General Public License v3.0.
 
-## New in v0.1.9
+## New in v0.1.10
 
-The map preview loads SA-MP placements, assets, and client map overrides from
-your installation. It includes the seven Area 69 searchlight fixtures as geometry.
+The interface supports English and Russian. Language changes apply immediately
+and are saved for future sessions.
 
-See the [release notes](https://github.com/just-deimos/SAMP-Eagle-Editor/releases/tag/v0.1.9) and the [upstream wiki](https://github.com/BlueEagle12/MTA-Eagle-Editor/wiki).
+See the [release notes](https://github.com/just-deimos/SAMP-Eagle-Editor/releases/tag/v0.1.10) and the [upstream wiki](https://github.com/BlueEagle12/MTA-Eagle-Editor/wiki).

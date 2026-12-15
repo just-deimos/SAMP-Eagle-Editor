@@ -1306,7 +1306,7 @@ pub(crate) fn draw_race_overlay_toggle(app: &AppState) {
     text_button(
         &app.ui_font,
         race_overlay_toggle_rect(),
-        "Radar Overlay",
+        tr("Radar Overlay"),
         app.race.preview_overlay,
     );
 }
@@ -1332,7 +1332,7 @@ pub(crate) fn draw_race_minimap_overlay(app: &AppState) {
     let Some(tex) = app.race.radar_tex.as_ref() else {
         ui_text(
             &app.ui_font,
-            "No radar image — set one in the Race tab",
+            tr("No radar image — set one in the Race tab"),
             x + 10.0,
             y + size * 0.5,
             ui_dim(),
@@ -1418,14 +1418,19 @@ pub(crate) fn draw_race_minimap_overlay(app: &AppState) {
     }
     ui_text(
         &app.ui_font,
-        &format!("Cam {:.0}, {:.0}", app.camera.pos.x, app.camera.pos.y),
+        &ui_format!(
+            "Cam {:.0}, {:.0}",
+            "Камера {:.0}, {:.0}",
+            app.camera.pos.x,
+            app.camera.pos.y
+        ),
         x + 8.0,
         y + size - 10.0,
         Color::new(0.8, 0.9, 1.0, 1.0),
     );
     ui_text(
         &app.ui_font,
-        "Double-click to teleport",
+        tr("Double-click to teleport"),
         x + size - 172.0,
         y + 20.0,
         Color::new(0.8, 0.9, 1.0, 1.0),
@@ -1443,15 +1448,20 @@ fn draw_race_left_panel(app: &AppState) {
     draw_panel_rect(
         &app.ui_font,
         Rect::new(x, y, w, (screen_height() - STATUS_H - y - 12.0).max(200.0)),
-        Some("Races"),
+        Some(tr("Races")),
     );
 
-    text_button(&app.ui_font, race_left_btn(0, 0, 3), "New Track", false);
-    text_button(&app.ui_font, race_left_btn(0, 1, 3), "Delete Track", false);
+    text_button(&app.ui_font, race_left_btn(0, 0, 3), tr("New Track"), false);
+    text_button(
+        &app.ui_font,
+        race_left_btn(0, 1, 3),
+        tr("Delete Track"),
+        false,
+    );
     text_button(
         &app.ui_font,
         race_left_btn(0, 2, 3),
-        "Save Race Data",
+        tr("Save Race Data"),
         false,
     );
 
@@ -1470,7 +1480,7 @@ fn draw_race_left_panel(app: &AppState) {
     if app.race.tracks.is_empty() {
         ui_text(
             &app.ui_font,
-            "No tracks yet — click New Track",
+            tr("No tracks yet — click New Track"),
             list.x + 12.0,
             list.y + 26.0,
             ui_dim(),
@@ -1530,14 +1540,14 @@ fn draw_race_right_panel(app: &AppState) {
     draw_panel_rect(
         &app.ui_font,
         Rect::new(x, y, w, (screen_height() - STATUS_H - y - 12.0).max(520.0)),
-        Some("Track"),
+        Some(tr("Track")),
     );
 
     let track = app.race.tracks.get(app.race.selected_track);
 
     ui_text_size(
         &app.ui_font,
-        "Placement",
+        tr("Placement"),
         x + 14.0,
         TOP_H + 55.0,
         13,
@@ -1585,53 +1595,83 @@ fn draw_race_right_panel(app: &AppState) {
         .is_some_and(|e| e.target == RaceNameTarget::Subtrack);
     match app.race.panel_section {
         RacePanelSection::Track => {
-            text_button(&app.ui_font, race_grid_rect(0, 0, 2), "Laps -", false);
-            text_button(&app.ui_font, race_grid_rect(0, 1, 2), "Laps +", false);
-            text_button(&app.ui_font, race_grid_rect(1, 0, 2), "Radius -", false);
-            text_button(&app.ui_font, race_grid_rect(1, 1, 2), "Radius +", false);
-            text_button(&app.ui_font, race_grid_rect(2, 0, 2), "Previous", false);
-            text_button(&app.ui_font, race_grid_rect(2, 1, 2), "Next", false);
-            text_button(&app.ui_font, race_grid_rect(3, 0, 2), "Add Subtrack", false);
+            text_button(&app.ui_font, race_grid_rect(0, 0, 2), tr("Laps -"), false);
+            text_button(&app.ui_font, race_grid_rect(0, 1, 2), tr("Laps +"), false);
+            text_button(&app.ui_font, race_grid_rect(1, 0, 2), tr("Radius -"), false);
+            text_button(&app.ui_font, race_grid_rect(1, 1, 2), tr("Radius +"), false);
+            text_button(&app.ui_font, race_grid_rect(2, 0, 2), tr("Previous"), false);
+            text_button(&app.ui_font, race_grid_rect(2, 1, 2), tr("Next"), false);
+            text_button(
+                &app.ui_font,
+                race_grid_rect(3, 0, 2),
+                tr("Add Subtrack"),
+                false,
+            );
             text_button(
                 &app.ui_font,
                 race_grid_rect(3, 1, 2),
-                "Delete Subtrack",
+                tr("Delete Subtrack"),
                 false,
             );
             text_button(
                 &app.ui_font,
                 race_grid_rect(4, 0, 2),
-                "Rename Track",
+                tr("Rename Track"),
                 renaming_track,
             );
             text_button(
                 &app.ui_font,
                 race_grid_rect(4, 1, 2),
-                "Rename Subtrack",
+                tr("Rename Subtrack"),
                 renaming_sub,
             );
         }
         RacePanelSection::Points => {
-            text_button(&app.ui_font, race_grid_rect(0, 0, 2), "Delete Point", false);
-            text_button(&app.ui_font, race_grid_rect(0, 1, 2), "Clear Points", false);
-            text_button(&app.ui_font, race_grid_rect(1, 0, 2), "Lower Z", false);
-            text_button(&app.ui_font, race_grid_rect(1, 1, 2), "Raise Z", false);
-            text_button(&app.ui_font, race_grid_rect(2, 0, 2), "Move Up", false);
-            text_button(&app.ui_font, race_grid_rect(2, 1, 2), "Move Down", false);
+            text_button(
+                &app.ui_font,
+                race_grid_rect(0, 0, 2),
+                tr("Delete Point"),
+                false,
+            );
+            text_button(
+                &app.ui_font,
+                race_grid_rect(0, 1, 2),
+                tr("Clear Points"),
+                false,
+            );
+            text_button(&app.ui_font, race_grid_rect(1, 0, 2), tr("Lower Z"), false);
+            text_button(&app.ui_font, race_grid_rect(1, 1, 2), tr("Raise Z"), false);
+            text_button(&app.ui_font, race_grid_rect(2, 0, 2), tr("Move Up"), false);
+            text_button(
+                &app.ui_font,
+                race_grid_rect(2, 1, 2),
+                tr("Move Down"),
+                false,
+            );
         }
         RacePanelSection::Output => {
-            text_button(&app.ui_font, race_grid_rect(0, 0, 2), "Browse Radar", false);
-            text_button(&app.ui_font, race_grid_rect(0, 1, 2), "Auto Radar", false);
+            text_button(
+                &app.ui_font,
+                race_grid_rect(0, 0, 2),
+                tr("Browse Radar"),
+                false,
+            );
+            text_button(
+                &app.ui_font,
+                race_grid_rect(0, 1, 2),
+                tr("Auto Radar"),
+                false,
+            );
             text_button(
                 &app.ui_font,
                 race_grid_rect(1, 0, 1),
-                "Generate Radar Image",
+                tr("Generate Radar Image"),
                 false,
             );
             text_button(
                 &app.ui_font,
                 race_grid_rect(2, 0, 1),
-                "Generate Preview",
+                tr("Generate Preview"),
                 false,
             );
         }
@@ -1804,7 +1844,7 @@ fn draw_race_right_panel(app: &AppState) {
     if count == 0 {
         ui_text(
             &app.ui_font,
-            "Pick a mode, then left-click in the viewport to place points",
+            tr("Pick a mode, then left-click in the viewport to place points"),
             x + 18.0,
             list.y + 24.0,
             ui_dim(),
@@ -1907,7 +1947,7 @@ pub(crate) fn draw_race_2d_toggle(app: &AppState) {
     text_button(
         &app.ui_font,
         race_2d_toggle_rect(),
-        "2D Radar Editor",
+        tr("2D Radar Editor"),
         app.race.radar_2d,
     );
 }
@@ -2001,7 +2041,7 @@ pub(crate) fn draw_race_2d_editor(app: &AppState) {
         None => {
             ui_text(
                 &app.ui_font,
-                "No radar image set — use Browse Radar in the Track panel",
+                tr("No radar image set — use Browse Radar in the Track panel"),
                 view.x + 16.0,
                 view.y + view.h * 0.5,
                 ui_dim(),
@@ -2011,8 +2051,9 @@ pub(crate) fn draw_race_2d_editor(app: &AppState) {
 
     ui_text(
         &app.ui_font,
-        &format!(
+        &ui_format!(
             "2D Radar Editor — outline points  |  zoom {:.1}x  (scroll to zoom, click to add/move, checkpoints are locked)",
+            "Редактор радара — точки контура   |   масштаб {:.1}×. Колесо — масштаб, щелчок — добавить или переместить.",
             app.race.radar_2d_zoom.max(1.0)
         ),
         view.x + 2.0,
@@ -2023,7 +2064,7 @@ pub(crate) fn draw_race_2d_editor(app: &AppState) {
     let Some(track) = app.race.tracks.get(app.race.selected_track) else {
         ui_text(
             &app.ui_font,
-            "Select a track on the left first",
+            tr("Select a track on the left first"),
             view.x + 16.0,
             view.y + 24.0,
             ui_dim(),

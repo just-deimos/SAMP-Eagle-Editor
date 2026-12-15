@@ -3172,7 +3172,7 @@ fn run_file_action(app: &mut AppState, row: usize) {
 }
 
 pub(crate) fn app_tab_label(tab: AppTab) -> &'static str {
-    match tab {
+    tr(match tab {
         AppTab::Preview => "Game World",
         AppTab::LodAudit => "LOD Audit",
         AppTab::TextureReview => "Texture Review",
@@ -3187,11 +3187,11 @@ pub(crate) fn app_tab_label(tab: AppTab) -> &'static str {
         AppTab::Cull => "CULL",
         AppTab::Race => "Race",
         AppTab::Simulate => "Simulate",
-    }
+    })
 }
 
 pub(crate) fn app_tab_tooltip(tab: AppTab) -> &'static str {
-    match tab {
+    tr(match tab {
         AppTab::Preview => "Browse and place map elements in the game world.",
         AppTab::LodAudit => "Review level-of-detail assignments and find LOD issues.",
         AppTab::TextureReview => "Find and resolve missing or mismatched textures.",
@@ -3206,7 +3206,7 @@ pub(crate) fn app_tab_tooltip(tab: AppTab) -> &'static str {
         AppTab::Cull => "Create water hiding volumes stored as .map entries.",
         AppTab::Race => "Create and edit race tracks, checkpoints, and radar settings.",
         AppTab::Simulate => "Test the project in simulation mode.",
-    }
+    })
 }
 
 pub(crate) fn app_tabs_for_mode(mode: LaunchMode) -> Vec<AppTab> {
@@ -3455,7 +3455,7 @@ pub(crate) fn switch_app_tab(app: &mut AppState, tab: AppTab) {
 
 pub(crate) fn draw_text_tooltip(font: &Font, anchor: Rect, label: &str) {
     let _ = font;
-    *pending_ui_tooltip() = Some((anchor, label.to_string()));
+    *pending_ui_tooltip() = Some((anchor, tr(label).to_string()));
 }
 
 pub(crate) fn clear_pending_ui_tooltip() {
@@ -3637,7 +3637,7 @@ pub(crate) fn toolbar_primary_button(font: &Font, rect: Rect, label: &str) {
         WHITE,
     );
     if hovered {
-        draw_text_tooltip(font, rect, "Save project (Ctrl+S)");
+        draw_text_tooltip(font, rect, tr("Save project (Ctrl+S)"));
     }
 }
 

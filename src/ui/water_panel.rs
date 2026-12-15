@@ -628,13 +628,23 @@ pub(crate) fn draw_water_panel(app: &AppState) {
             w,
             (screen_height() - STATUS_H - panel_y - 12.0).max(1.0),
         ),
-        Some("Water"),
+        Some(tr("Water")),
     );
     begin_ui_clip(inspector_panel_content_rect());
-    text_button(&app.ui_font, water_button_rect(app, 0), "Add", false);
-    text_button(&app.ui_font, water_button_rect(app, 1), "Duplicate", false);
-    text_button(&app.ui_font, water_button_rect(app, 2), "Delete", false);
-    text_button(&app.ui_font, water_button_rect(app, 3), "Write .dat", false);
+    text_button(&app.ui_font, water_button_rect(app, 0), tr("Add"), false);
+    text_button(
+        &app.ui_font,
+        water_button_rect(app, 1),
+        tr("Duplicate"),
+        false,
+    );
+    text_button(&app.ui_font, water_button_rect(app, 2), tr("Delete"), false);
+    text_button(
+        &app.ui_font,
+        water_button_rect(app, 3),
+        tr("Write .dat"),
+        false,
+    );
 
     let water_dirty = app
         .saved_snapshot
@@ -642,8 +652,9 @@ pub(crate) fn draw_water_panel(app: &AppState) {
         .is_none_or(|saved| saved.water_planes != app.water_planes);
     ui_text(
         &app.ui_font,
-        &format!(
+        &ui_format!(
             "{} plane(s) from water.dat{}",
+            "Плоскостей из water.dat: {}{}",
             app.water_planes.len(),
             if water_dirty {
                 "  •  unsaved changes"
@@ -692,8 +703,9 @@ pub(crate) fn draw_water_panel(app: &AppState) {
         let (min_x, min_y, max_x, max_y, z) = water_plane_bounds(plane);
         ui_text(
             &app.ui_font,
-            &format!(
+            &ui_format!(
                 "#{:03}  type {}  z {:.1}  {:.0},{:.0} -> {:.0},{:.0}",
+                "#{:03}  тип {}  z {:.1}  {:.0},{:.0} → {:.0},{:.0}",
                 idx + 1,
                 plane.kind,
                 z,
@@ -729,7 +741,11 @@ pub(crate) fn draw_water_panel(app: &AppState) {
 
     ui_text_size(
         &app.ui_font,
-        &format!("Selected Plane ({})", selected_water_indices(app).len()),
+        &ui_format!(
+            "Selected Plane ({})",
+            "Выбранная плоскость ({})",
+            selected_water_indices(app).len()
+        ),
         x + 14.0,
         y + 448.0,
         18,
@@ -738,13 +754,13 @@ pub(crate) fn draw_water_panel(app: &AppState) {
     text_button(
         &app.ui_font,
         water_edge_snap_toggle_rect(app),
-        "Edge Snap",
+        tr("Edge Snap"),
         app.water_edge_snap_enabled,
     );
     if selected_water_plane(app).is_some() {
         ui_text(
             &app.ui_font,
-            "Split selected plane",
+            tr("Split selected plane"),
             x + 14.0,
             y + 498.0,
             ui_dim(),
@@ -752,13 +768,13 @@ pub(crate) fn draw_water_panel(app: &AppState) {
         text_button(
             &app.ui_font,
             water_split_button_rect(app, WaterSplitAxis::X),
-            "Split X",
+            tr("Split X"),
             false,
         );
         text_button(
             &app.ui_font,
             water_split_button_rect(app, WaterSplitAxis::Y),
-            "Split Y",
+            tr("Split Y"),
             false,
         );
         draw_input_box(app, InspectorField::WaterMinX, "Min X");
@@ -770,7 +786,7 @@ pub(crate) fn draw_water_panel(app: &AppState) {
     } else {
         ui_text(
             &app.ui_font,
-            "No water plane selected",
+            tr("No water plane selected"),
             x + 14.0,
             y + 486.0,
             ui_dim(),

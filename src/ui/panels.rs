@@ -253,8 +253,8 @@ pub(crate) fn draw_history_panel(app: &AppState) {
     }
     let w = right_panel_width() - 24.0;
     let h = (screen_height() - STATUS_H - y - 12.0).max(154.0);
-    draw_panel_rect(&app.ui_font, Rect::new(x, y, w, h), Some("History"));
-    ui_text(&app.ui_font, "Undo Stack", x + 14.0, y + 58.0, ui_dim());
+    draw_panel_rect(&app.ui_font, Rect::new(x, y, w, h), Some(tr("History")));
+    ui_text(&app.ui_font, tr("Undo Stack"), x + 14.0, y + 58.0, ui_dim());
     for (row, entry) in app.undo_stack.iter().rev().take(6).enumerate() {
         let label = ellipsize(&entry.label, 20);
         ui_text(
@@ -266,7 +266,7 @@ pub(crate) fn draw_history_panel(app: &AppState) {
         );
     }
     let redo_y = y + h - 48.0;
-    ui_text(&app.ui_font, "Redo", x + 14.0, redo_y, ui_dim());
+    ui_text(&app.ui_font, tr("Redo"), x + 14.0, redo_y, ui_dim());
     if let Some(entry) = app.redo_stack.last() {
         let label = ellipsize(&entry.label, 20);
         ui_text(
@@ -395,9 +395,9 @@ pub(crate) fn draw_panel(app: &mut AppState, viewport: Rect) {
     }
 
     draw_rrect(12.0, 10.0, 3.0, 38.0, 1.5, ui_accent());
-    ui_text_bold("MTA:SA Eagle Edit", 24.0, 24.0, 19, WHITE);
+    ui_text_bold("SAMP Eagle Editor", 24.0, 24.0, 19, WHITE);
     let path = if app.options.launch_mode == LaunchMode::DefaultMap {
-        std::borrow::Cow::Borrowed("Default SA Map — temporary edits")
+        std::borrow::Cow::Borrowed(tr("Default SA Map — temporary edits"))
     } else {
         app.root.to_string_lossy()
     };
@@ -467,12 +467,12 @@ pub(crate) fn draw_panel(app: &mut AppState, viewport: Rect) {
     }
     ui_text(
         &app.ui_font,
-        "More",
+        tr("More"),
         more_rect.x + 10.0,
         96.0,
         if more_active { WHITE } else { ui_dim() },
     );
-    let more_label_w = ui_text_width("More", 16);
+    let more_label_w = ui_text_width(tr("More"), 16);
     ui_text(
         &app.ui_font,
         "v",
@@ -484,7 +484,7 @@ pub(crate) fn draw_panel(app: &mut AppState, viewport: Rect) {
         draw_text_tooltip(
             &app.ui_font,
             more_rect,
-            "More tools, including LOD audits, texture review, and vertex lighting.",
+            tr("More tools, including LOD audits, texture review, and vertex lighting."),
         );
     }
 
@@ -570,21 +570,21 @@ pub(crate) fn draw_panel(app: &mut AppState, viewport: Rect) {
         );
     }
     draw_line(362.0, TOP_H - 34.0, 362.0, TOP_H - 8.0, 1.0, ui_border());
-    text_button(&app.ui_font, snap_mode_rect(), "Snap", app.snap_enabled);
+    text_button(&app.ui_font, snap_mode_rect(), tr("Snap"), app.snap_enabled);
     if snap_mode_rect().contains(mouse_position().into()) {
         draw_text_tooltip(
             &app.ui_font,
             snap_mode_rect(),
-            "Snap: constrain move and rotate operations to the configured increments.",
+            tr("Snap: constrain move and rotate operations to the configured increments."),
         );
     }
     text_button(
         &app.ui_font,
         transform_space_rect(),
         if app.transform_space == TransformSpace::World {
-            "World"
+            tr("World")
         } else {
-            "Local"
+            tr("Local")
         },
         app.transform_space == TransformSpace::Local,
     );
@@ -592,19 +592,19 @@ pub(crate) fn draw_panel(app: &mut AppState, viewport: Rect) {
         draw_text_tooltip(
             &app.ui_font,
             transform_space_rect(),
-            "World / Local: use global axes or the selected object's own axes for transforms.",
+            tr("World / Local: use global axes or the selected object's own axes for transforms."),
         );
     }
-    toolbar_primary_button(&app.ui_font, file_save_rect(), "Save");
+    toolbar_primary_button(&app.ui_font, file_save_rect(), tr("Save"));
     if compact_file_actions() {
         let rect = file_actions_overflow_rect();
         text_button(
             &app.ui_font,
             rect,
             if app.manual_save_job.is_some() {
-                "File actions •"
+                tr("File actions •")
             } else {
-                "File actions"
+                tr("File actions")
             },
             app.file_actions_menu_open,
         );
@@ -612,26 +612,35 @@ pub(crate) fn draw_panel(app: &mut AppState, viewport: Rect) {
             draw_text_tooltip(
                 &app.ui_font,
                 rect,
-                "Load, Save As, Save WIP, Build TXD, Import Blender, Preferences, and Import",
+                tr("Load, Save As, Save WIP, Build TXD, Import Blender, Preferences, and Import"),
             );
         }
     } else {
-        text_button(&app.ui_font, load_resource_rect(), "Load", false);
-        text_button(&app.ui_font, save_as_rect(), "Save As", false);
+        text_button(&app.ui_font, load_resource_rect(), tr("Load"), false);
+        text_button(&app.ui_font, save_as_rect(), tr("Save As"), false);
         if app.manual_save_job.is_some() {
-            text_button_busy(&app.ui_font, save_wip_rect(), "Saving");
+            text_button_busy(&app.ui_font, save_wip_rect(), tr("Saving"));
         } else {
-            text_button(&app.ui_font, save_wip_rect(), "Save WIP", false);
+            text_button(&app.ui_font, save_wip_rect(), tr("Save WIP"), false);
         }
-        text_button(&app.ui_font, generate_txd_button_rect(), "Build TXD", false);
+        text_button(
+            &app.ui_font,
+            generate_txd_button_rect(),
+            tr("Build TXD"),
+            false,
+        );
         if SHOW_BLENDER_IMPORT {
             if app.blender_import_rx.is_some() || app.blender_import_setup.is_some() {
-                text_button_busy(&app.ui_font, import_blender_button_rect(), "Import Blender");
+                text_button_busy(
+                    &app.ui_font,
+                    import_blender_button_rect(),
+                    tr("Import Blender"),
+                );
             } else {
                 text_button(
                     &app.ui_font,
                     import_blender_button_rect(),
-                    "Import Blender",
+                    tr("Import Blender"),
                     false,
                 );
             }
@@ -639,13 +648,13 @@ pub(crate) fn draw_panel(app: &mut AppState, viewport: Rect) {
         text_button(
             &app.ui_font,
             preferences_button_rect(),
-            "Preferences",
+            tr("Preferences"),
             app.preferences_dialog.is_some(),
         );
         text_button(
             &app.ui_font,
             import_asset_button_rect(),
-            "Import new asset",
+            tr("Import new asset"),
             app.import_asset_dialog.is_some(),
         );
     }
@@ -660,7 +669,7 @@ pub(crate) fn draw_panel(app: &mut AppState, viewport: Rect) {
         ui_text(
             &app.ui_font,
             &ellipsize_width(
-                "H hide   Alt+H isolate   Shift+H unhide   Ctrl+H unhide all",
+                tr("H hide   Alt+H isolate   Shift+H unhide   Ctrl+H unhide all"),
                 14,
                 hint_w,
             ),
@@ -686,7 +695,7 @@ pub(crate) fn draw_panel(app: &mut AppState, viewport: Rect) {
                 left_panel_width() - 20.0,
                 sh - TOP_H - STATUS_H - 24.0,
             ),
-            Some("Elements"),
+            Some(tr("Elements")),
         );
         let row_h = OUTLINER_ROW_H;
         let col_shift = (left_panel_width() - 320.0) * 0.5;
@@ -750,7 +759,7 @@ pub(crate) fn draw_panel(app: &mut AppState, viewport: Rect) {
         if app.outliner_search.is_empty() && !app.outliner_search_active {
             ui_text(
                 &app.ui_font,
-                "Search ID or DFF",
+                tr("Search ID or DFF"),
                 search_text_x,
                 search_rect.y + 22.0,
                 ui_muted(),
@@ -825,7 +834,7 @@ pub(crate) fn draw_panel(app: &mut AppState, viewport: Rect) {
         );
         ui_text(
             &app.ui_font,
-            "Group / ID",
+            tr("Group / ID"),
             out_x + 18.0,
             out_y + 135.0,
             ui_dim(),
@@ -907,7 +916,7 @@ pub(crate) fn draw_panel(app: &mut AppState, viewport: Rect) {
                     y,
                     ui_accent(),
                 );
-                ui_text(&app.ui_font, "GROUP", out_x + 38.0, y, ui_accent());
+                ui_text(&app.ui_font, tr("GROUP"), out_x + 38.0, y, ui_accent());
                 if app
                     .group_rename
                     .as_ref()
@@ -952,7 +961,7 @@ pub(crate) fn draw_panel(app: &mut AppState, viewport: Rect) {
                 }
                 ui_text(
                     &app.ui_font,
-                    &format!("{count} assets"),
+                    &ui_format!("{count} assets", "Ресурсов: {count}"),
                     dff_col_x,
                     y,
                     LIGHTGRAY,
@@ -1027,7 +1036,7 @@ pub(crate) fn draw_panel(app: &mut AppState, viewport: Rect) {
             } else if hidden {
                 ui_text(
                     &app.ui_font,
-                    "HIDDEN",
+                    tr("HIDDEN"),
                     left_panel_width() - 70.0,
                     y,
                     Color::new(0.54, 0.57, 0.62, 1.0),
@@ -1073,7 +1082,7 @@ pub(crate) fn draw_panel(app: &mut AppState, viewport: Rect) {
     let console_hovered = view_rect.contains(mouse_position().into());
     let status_x = loaded_w + 16.0;
     let status_w = (view_rect.x - status_x - 12.0).max(1.0);
-    let status = ellipsize_width(&app.status_message, 16, (status_w - 12.0).max(1.0));
+    let status = ellipsize_width(tr(&app.status_message), 16, (status_w - 12.0).max(1.0));
     draw_circle(status_x + 3.0, screen_height() - 17.0, 3.0, ui_accent());
     ui_text(
         &app.ui_font,
@@ -1098,7 +1107,7 @@ pub(crate) fn draw_panel(app: &mut AppState, viewport: Rect) {
     );
     ui_text(
         &app.ui_font,
-        "Console",
+        tr("Console"),
         view_rect.x + 14.0,
         view_rect.y + 16.0,
         WHITE,
@@ -1133,7 +1142,7 @@ pub(crate) fn draw_panel(app: &mut AppState, viewport: Rect) {
     if should_show_top_telemetry(compact_actions, file_actions_right, aliases_x) {
         ui_text(
             &app.ui_font,
-            &format!("Aliases {}", app.texture_alias_count),
+            &ui_format!("Aliases {}", "Псевдонимы {}", app.texture_alias_count),
             aliases_x,
             28.0,
             LIGHTGRAY,
@@ -1280,7 +1289,7 @@ pub(crate) fn draw_panel(app: &mut AppState, viewport: Rect) {
             }
             ui_text(
                 &app.ui_font,
-                label,
+                tr(label),
                 rect.x + 11.0,
                 rect.y + 20.0,
                 Color::new(0.80, 0.86, 0.93, 1.0),
@@ -1376,7 +1385,7 @@ pub(crate) fn handle_viewport_render_mode_click(
     {
         if rect.contains(mouse) {
             app.viewport_render_mode = mode;
-            app.status_message = format!("Viewport: {}", mode.label());
+            app.status_message = ui_format!("Viewport: {}", "Вид: {}", tr(mode.label()));
             return true;
         }
     }
@@ -1392,7 +1401,7 @@ fn draw_viewport_render_mode_control(app: &AppState, viewport: Rect) {
         text_button(
             &app.ui_font,
             rect,
-            mode.label(),
+            tr(mode.label()),
             app.viewport_render_mode == mode,
         );
     }

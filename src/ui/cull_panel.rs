@@ -315,21 +315,22 @@ pub(crate) fn draw_cull_panel(app: &AppState) {
             right_panel_width() - 24.0,
             (screen_height() - STATUS_H - panel_y - 12.0).max(1.0),
         ),
-        Some("CULL — Water Hide Zones"),
+        Some(tr("CULL — Water Hide Zones")),
     );
     begin_ui_clip(inspector_panel_content_rect());
-    text_button(&app.ui_font, button_rect(app, 0), "Add", false);
-    text_button(&app.ui_font, button_rect(app, 1), "Duplicate", false);
-    text_button(&app.ui_font, button_rect(app, 2), "Delete", false);
-    text_button(&app.ui_font, button_rect(app, 3), "Write .map", false);
+    text_button(&app.ui_font, button_rect(app, 0), tr("Add"), false);
+    text_button(&app.ui_font, button_rect(app, 1), tr("Duplicate"), false);
+    text_button(&app.ui_font, button_rect(app, 2), tr("Delete"), false);
+    text_button(&app.ui_font, button_rect(app, 3), tr("Write .map"), false);
     let dirty = app
         .saved_snapshot
         .as_ref()
         .is_none_or(|saved| saved.cull_zones != app.cull_zones);
     ui_text(
         &app.ui_font,
-        &format!(
+        &ui_format!(
             "{} water hide zone(s){}",
+            "Зон скрытия воды: {}{}",
             app.cull_zones.len(),
             if dirty { "  •  unsaved changes" } else { "" }
         ),
@@ -400,7 +401,7 @@ pub(crate) fn draw_cull_panel(app: &AppState) {
     }
     ui_text_size(
         &app.ui_font,
-        "Selected Zone",
+        tr("Selected Zone"),
         x + 14.0,
         y + 448.0,
         18,
@@ -415,7 +416,7 @@ pub(crate) fn draw_cull_panel(app: &AppState) {
         draw_input_box(app, InspectorField::CullSizeZ, "Size Z");
         ui_text(
             &app.ui_font,
-            "Inside this volume, all water elements move to dimension 65535.",
+            tr("Inside this volume, all water elements move to dimension 65535."),
             x + 14.0,
             y + 720.0,
             ui_dim(),
@@ -423,7 +424,7 @@ pub(crate) fn draw_cull_panel(app: &AppState) {
     } else {
         ui_text(
             &app.ui_font,
-            "No cull zone selected",
+            tr("No cull zone selected"),
             x + 14.0,
             y + 486.0,
             ui_dim(),

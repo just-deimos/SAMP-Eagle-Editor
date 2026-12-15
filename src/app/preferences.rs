@@ -7,7 +7,7 @@ const DAY_NIGHT_MERGE_TOLERANCE_VERSION_KEY: &str = "day_night_merge_position_to
 
 pub(crate) fn conf() -> Conf {
     Conf {
-        window_title: "MTA:SA Eagle Edit".to_string(),
+        window_title: "SAMP Eagle Editor".to_string(),
         window_width: 1600,
         window_height: 900,
         high_dpi: false,
@@ -864,12 +864,17 @@ const GTA_SA_SETUP_BYPASSED_KEY: &str = "gta_sa_setup_bypassed";
 
 pub(crate) fn validate_gta_sa_dir(path: &Path) -> Result<(), String> {
     if !path.is_dir() {
-        return Err(format!("Folder does not exist: {}", path.display()));
+        return Err(ui_format!(
+            "Folder does not exist: {}",
+            "Папка не существует: {}",
+            path.display()
+        ));
     }
     let marker = path.join(GTA_SA_MARKER_FILE);
     if !marker.is_file() {
-        return Err(format!(
+        return Err(ui_format!(
             "This is not a GTA:SA root folder: {} is missing",
+            "В папке GTA:SA отсутствует файл {}",
             marker.display()
         ));
     }

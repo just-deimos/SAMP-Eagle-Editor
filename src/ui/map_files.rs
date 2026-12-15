@@ -292,10 +292,10 @@ pub(crate) fn draw_map_files_dialog(app: &AppState) {
     };
     draw_modal_backdrop();
     let r = dialog_rect();
-    draw_panel_rect(&app.ui_font, r, Some("Placement files"));
+    draw_panel_rect(&app.ui_font, r, Some(tr("Placement files")));
     ui_text(
         &app.ui_font,
-        "Enter a zone name (downtown) or a .map path (maps/main.map)",
+        tr("Enter a zone name (downtown) or a .map path (maps/main.map)"),
         r.x + 20.0,
         r.y + 64.0,
         LIGHTGRAY,
@@ -315,10 +315,10 @@ pub(crate) fn draw_map_files_dialog(app: &AppState) {
         input.y + 22.0,
         WHITE,
     );
-    text_button(&app.ui_font, register_rect(), "Add / Register", false);
+    text_button(&app.ui_font, register_rect(), tr("Add / Register"), false);
     ui_text(
         &app.ui_font,
-        "Click a file for new objects; Assign moves the selected objects.",
+        tr("Click a file for new objects; Assign moves the selected objects."),
         r.x + 20.0,
         r.y + 138.0,
         ui_dim(),
@@ -341,16 +341,16 @@ pub(crate) fn draw_map_files_dialog(app: &AppState) {
         text_button(
             &app.ui_font,
             Rect::new(row.x + row.w - 106.0, row.y, 106.0, row.h),
-            "Assign",
+            tr("Assign"),
             false,
         );
     }
     ui_text(
         &app.ui_font,
-        "Definitions follow the zone with the most instances. Scroll for more.",
+        tr("Definitions follow the zone with the most instances. Scroll for more."),
         r.x + 20.0,
         r.y + r.h - 58.0,
         ui_dim(),
     );
-    text_button(&app.ui_font, close_rect(), "Close", false);
+    text_button(&app.ui_font, close_rect(), tr("Close"), false);
 }

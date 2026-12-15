@@ -30,6 +30,28 @@ const LAUNCH_ACTION_COUNT: usize = 5;
 const LAUNCH_FILTER_FOCUS: usize = LAUNCH_ACTION_COUNT;
 const LAUNCH_PROJECT_FOCUS_START: usize = LAUNCH_FILTER_FOCUS + 1;
 
+fn launcher_language_origin() -> Vec2 {
+    let right = (screen_width() + screen_width().min(900.0)) * 0.5;
+    vec2(right - 198.0, 12.0)
+}
+
+fn select_launcher_language(status: &mut String) -> bool {
+    if !is_mouse_button_pressed(MouseButton::Left) {
+        return false;
+    }
+    let Some(language) = clicked_language(launcher_language_origin(), mouse_position().into())
+    else {
+        return false;
+    };
+    if let Err(error) = save_ui_language(language) {
+        *status = ui_format!(
+            "Could not save the interface language: {error}",
+            "Не удалось сохранить язык интерфейса: {error}"
+        );
+    }
+    true
+}
+
 #[derive(Default)]
 struct ProjectFilter {
     query: String,
@@ -300,7 +322,10 @@ fn project_picker_launch_default_map(picker: &mut ProjectPicker) -> Option<LoadJ
             .as_nanos()
     ));
     if let Err(err) = fs::create_dir_all(&options.root) {
-        picker.status = format!("Could not create SA map workspace: {err}");
+        picker.status = ui_format!(
+            "Could not create SA map workspace: {err}",
+            "Не удалось подготовить просмотр карты SA: {err}"
+        );
         return None;
     }
     options.launch_mode = LaunchMode::DefaultMap;
@@ -370,11 +395,16 @@ fn start_project_discovery(picker: &mut ProjectPicker) {
     picker.status = if project_roots.is_empty() {
         "Loading recent projects in the background...".to_string()
     } else {
-        format!(
-            "Discovering projects across {} Project Root{} in the background...",
-            project_roots.len(),
-            if project_roots.len() == 1 { "" } else { "s" }
-        )
+        let count = project_roots.len();
+        match ui_language() {
+            UiLanguage::English => {
+                let plural = if count == 1 { "" } else { "s" };
+                format!(
+                    "Discovering projects across {count} Project Root{plural} in the background..."
+                )
+            }
+            UiLanguage::Russian => format!("Поиск проектов в фоновом режиме. Папок: {count}…"),
+        }
     };
     thread::spawn(move || {
         let mut projects = load_recent_projects();
@@ -412,8 +442,9 @@ fn poll_project_discovery(picker: &mut ProjectPicker) {
     loop {
         match rx.try_recv() {
             Ok(ProjectDiscoveryUpdate::Scanning { index, total, root }) => {
-                picker.status = format!(
+                picker.status = ui_format!(
                     "Scanning Project Root {index}/{total}: {}",
+                    "Проверка папки {index}/{total}: {}",
                     ellipsize(root.to_string_lossy().as_ref(), 64)
                 );
             }
@@ -434,11 +465,16 @@ fn poll_project_discovery(picker: &mut ProjectPicker) {
             .project_scroll_row
             .min(project_max_scroll_row(picker.projects.len()));
         picker.project_discovery_rx = None;
-        picker.status = format!(
-            "Found {} project{}. Create one, browse, or open the editor.",
-            picker.projects.len(),
-            if picker.projects.len() == 1 { "" } else { "s" }
-        );
+        let count = picker.projects.len();
+        picker.status = match ui_language() {
+            UiLanguage::English => {
+                let plural = if count == 1 { "" } else { "s" };
+                format!("Found {count} project{plural}. Create one, browse, or open the editor.")
+            }
+            UiLanguage::Russian => format!(
+                "Найдено проектов: {count}. Создайте проект, откройте существующий или перейдите в редактор ресурсов."
+            ),
+        };
     } else if disconnected {
         picker.project_discovery_rx = None;
         picker.status = "Project discovery stopped unexpectedly.".to_string();
@@ -567,7 +603,7 @@ pub(crate) fn project_picker_open_new_dialog(picker: &mut ProjectPicker) {
 }
 
 pub(crate) fn choose_project_parent_folder(start: PathBuf) -> Result<Option<PathBuf>, String> {
-    choose_folder_with_title(start, "Choose New Project Root")
+    choose_folder_with_title(start, tr("Choose New Project Root"))
 }
 
 pub(crate) fn choose_folder_with_title(
@@ -608,7 +644,10 @@ pub(crate) fn choose_folder_with_title(
 fn start_gta_sa_folder_picker(start: PathBuf) -> mpsc::Receiver<Result<Option<PathBuf>, String>> {
     let (tx, rx) = mpsc::channel();
     thread::spawn(move || {
-        let _ = tx.send(choose_folder_with_title(start, "Choose GTA:SA Root Folder"));
+        let _ = tx.send(choose_folder_with_title(
+            start,
+            tr("Choose GTA:SA Root Folder"),
+        ));
     });
     rx
 }
@@ -616,6 +655,7 @@ fn start_gta_sa_folder_picker(start: PathBuf) -> mpsc::Receiver<Result<Option<Pa
 fn draw_gta_sa_setup(font: &Font, status: &str, choosing: bool) {
     reset_gl_for_ui();
     clear_background(Color::new(0.025, 0.030, 0.040, 1.0));
+    draw_language_choices(font, launcher_language_origin(), ui_language());
     let width = 640.0_f32.min(screen_width() - 48.0);
     let panel = Rect::new(
         (screen_width() - width) * 0.5,
@@ -623,31 +663,34 @@ fn draw_gta_sa_setup(font: &Font, status: &str, choosing: bool) {
         width,
         330.0,
     );
-    draw_panel_rect(font, panel, Some("GTA: San Andreas Setup"));
+    draw_panel_rect(font, panel, Some(tr("GTA: San Andreas Setup")));
     ui_text(
         font,
-        "A GTA:SA installation folder is optional.",
+        tr("A GTA:SA installation folder is optional."),
         panel.x + 32.0,
         panel.y + 82.0,
         WHITE,
     );
     ui_text(
         font,
-        "Choose it for stock game assets, or continue using resource assets only.",
+        tr("Choose it for stock game assets, or continue using resource assets only."),
         panel.x + 32.0,
         panel.y + 112.0,
         ui_dim(),
     );
     ui_text(
         font,
-        &format!("Eagle verifies the installation using {GTA_SA_MARKER_FILE}."),
+        &ui_format!(
+            "Eagle verifies the installation using {GTA_SA_MARKER_FILE}.",
+            "Редактор проверяет папку по файлу {GTA_SA_MARKER_FILE}."
+        ),
         panel.x + 32.0,
         panel.y + 142.0,
         ui_dim(),
     );
     ui_text(
         font,
-        status,
+        tr(status),
         panel.x + 32.0,
         panel.y + 194.0,
         if choosing {
@@ -661,14 +704,14 @@ fn draw_gta_sa_setup(font: &Font, status: &str, choosing: bool) {
         font,
         choose,
         if choosing {
-            "Folder picker open..."
+            tr("Folder picker open...")
         } else {
-            "Choose GTA:SA Folder"
+            tr("Choose GTA:SA Folder")
         },
         true,
     );
     let skip = Rect::new(panel.x + panel.w - 272.0, panel.y + 238.0, 240.0, 42.0);
-    draw_dialog_button(font, skip, "Continue Without GTA:SA", !choosing);
+    draw_dialog_button(font, skip, tr("Continue Without GTA:SA"), !choosing);
 }
 
 pub(crate) async fn ensure_gta_sa_dir_configured(font: &Font) -> bool {
@@ -681,8 +724,7 @@ pub(crate) async fn ensure_gta_sa_dir_configured(font: &Font) -> bool {
         start = env::current_dir().unwrap_or_else(|_| PathBuf::from("."));
     }
     let mut picker_rx: Option<mpsc::Receiver<Result<Option<PathBuf>, String>>> = None;
-    let mut status =
-        format!("Select the folder containing {GTA_SA_MARKER_FILE}, or continue without it.");
+    let mut status = String::new();
 
     loop {
         if is_quit_requested() {
@@ -712,7 +754,10 @@ pub(crate) async fn ensure_gta_sa_dir_configured(font: &Font) -> bool {
                 }
                 Ok(Err(error)) => {
                     picker_rx = None;
-                    status = format!("Could not open the folder picker: {error}");
+                    status = ui_format!(
+                        "Could not open the folder picker: {error}",
+                        "Не удалось открыть окно выбора папки: {error}"
+                    );
                 }
                 Err(mpsc::TryRecvError::Empty) => {}
                 Err(mpsc::TryRecvError::Disconnected) => {
@@ -722,7 +767,20 @@ pub(crate) async fn ensure_gta_sa_dir_configured(font: &Font) -> bool {
             }
         }
 
-        draw_gta_sa_setup(font, &status, picker_rx.is_some());
+        if status.is_empty() {
+            let prompt = ui_format!(
+                "Select the folder containing {GTA_SA_MARKER_FILE}, or continue without it.",
+                "Укажите папку с {GTA_SA_MARKER_FILE} или продолжите без игры."
+            );
+            draw_gta_sa_setup(font, &prompt, picker_rx.is_some());
+        } else {
+            draw_gta_sa_setup(font, &status, picker_rx.is_some());
+        }
+        if picker_rx.is_none() && select_launcher_language(&mut status) {
+            macroquad::miniquad::window::schedule_update();
+            next_frame().await;
+            continue;
+        }
         let choose = Rect::new(
             (screen_width() - 640.0_f32.min(screen_width() - 48.0)) * 0.5 + 32.0,
             (screen_height() - 330.0) * 0.5 + 238.0,
@@ -764,10 +822,10 @@ pub(crate) async fn show_graphics_startup_error(font: &Font, error: &str) {
             width,
             300.0,
         );
-        draw_panel_rect(font, panel, Some("OpenGL Compatibility Error"));
+        draw_panel_rect(font, panel, Some(tr("OpenGL Compatibility Error")));
         ui_text(
             font,
-            "Eagle Editor could not start its legacy-compatible 3D renderer.",
+            tr("Eagle Editor could not start its legacy-compatible 3D renderer."),
             panel.x + 32.0,
             panel.y + 82.0,
             Color::new(1.0, 0.50, 0.42, 1.0),
@@ -779,7 +837,7 @@ pub(crate) async fn show_graphics_startup_error(font: &Font, error: &str) {
         }
         ui_text(
             font,
-            "Update the graphics driver or report this message with your GPU model.",
+            tr("Update the graphics driver or report this message with your GPU model."),
             panel.x + 32.0,
             panel.y + 246.0,
             ui_muted(),
@@ -1087,6 +1145,9 @@ pub(crate) fn update_project_picker(picker: &mut ProjectPicker) -> Option<LoadJo
     }
     if picker.project_roots_dialog {
         return update_project_roots_dialog(picker);
+    }
+    if select_launcher_language(&mut picker.status) {
+        return None;
     }
     let mouse: Vec2 = mouse_position().into();
     update_project_filter(picker, mouse);
@@ -1409,6 +1470,7 @@ pub(crate) fn project_thumbnail_texture(
 pub(crate) fn draw_project_picker(picker: &mut ProjectPicker) {
     reset_gl_for_ui();
     draw_rectangle(0.0, 0.0, screen_width(), screen_height(), ui_canvas_bg());
+    draw_language_choices(&picker.ui_font, launcher_language_origin(), ui_language());
 
     // Hero panel: a single opaque rounded panel with a 1px border. (Layering a
     // translucent rrect over an opaque one with mismatched radii produced the
@@ -1445,9 +1507,9 @@ pub(crate) fn draw_project_picker(picker: &mut ProjectPicker) {
     );
 
     let text_x = hero.x + 46.0;
-    ui_text_bold("MTA:SA Eagle Edit", text_x, hero.y + 51.0, 30, WHITE);
+    ui_text_bold("SAMP Eagle Editor", text_x, hero.y + 51.0, 30, WHITE);
     ui_text_bold(
-        "PROJECT WORKSPACE",
+        tr("PROJECT WORKSPACE"),
         text_x,
         hero.y + 82.0,
         13,
@@ -1456,7 +1518,7 @@ pub(crate) fn draw_project_picker(picker: &mut ProjectPicker) {
     ui_text_size(
         &picker.ui_font,
         &ellipsize_width(
-            "Create a map project, reopen recent work, or edit external objects and IMG files.",
+            tr("Create a map project, reopen recent work, or edit external objects and IMG files."),
             14,
             hero.w - 84.0,
         ),
@@ -1470,33 +1532,33 @@ pub(crate) fn draw_project_picker(picker: &mut ProjectPicker) {
         text_button(
             &picker.ui_font,
             project_new_rect(),
-            "New Project",
+            tr("New Project"),
             picker.launcher_focus == 0,
         );
     }
     text_button(
         &picker.ui_font,
         project_browse_rect(),
-        "Browse Project",
+        tr("Browse Project"),
         picker.launcher_focus == 1,
     );
     text_button(
         &picker.ui_font,
         project_roots_rect(),
-        "Project Roots",
+        tr("Project Roots"),
         picker.launcher_focus == 2,
     );
     text_button(
         &picker.ui_font,
         project_open_editor_rect(),
-        "External Asset Editor",
+        tr("External Asset Editor"),
         picker.launcher_focus == 3,
     );
 
     text_button(
         &picker.ui_font,
         project_default_map_rect(),
-        "Default SA Map",
+        tr("Default SA Map"),
         picker.launcher_focus == 4,
     );
 
@@ -1504,12 +1566,12 @@ pub(crate) fn draw_project_picker(picker: &mut ProjectPicker) {
         draw_text_tooltip(
             &picker.ui_font,
             project_default_map_rect(),
-            "Load the original SA world. Changes are temporary; saving is coming later.",
+            tr("Preview the installed GTA:SA or SA-MP world. Changes are temporary."),
         );
     }
 
     // Status line, centered under the buttons.
-    let status = ellipsize_width(&picker.status, 14, screen_width() - 72.0);
+    let status = ellipsize_width(tr(&picker.status), 14, screen_width() - 72.0);
     let status_w = ui_text_width(&status, 14);
     ui_text_size(
         &picker.ui_font,
@@ -1538,7 +1600,7 @@ pub(crate) fn draw_project_picker(picker: &mut ProjectPicker) {
         filter_border,
     );
     let filter_text = if filter.query.is_empty() {
-        "Search projects... (Ctrl+F)".to_string()
+        tr("Search projects... (Ctrl+F)").to_string()
     } else {
         filter.query.clone()
     };
@@ -1577,10 +1639,11 @@ pub(crate) fn draw_project_picker(picker: &mut ProjectPicker) {
     let visible_count = project_visible_rows() * cols;
     let visible_end = (first + visible_count).min(filtered_projects.len());
     let project_heading = if filtered_projects.is_empty() {
-        "Projects".to_string()
+        tr("Projects").to_string()
     } else {
-        format!(
+        ui_format!(
             "Projects  {}-{} of {}",
+            "Проекты  {}–{} из {}",
             first + 1,
             visible_end,
             filtered_projects.len()
@@ -1592,9 +1655,9 @@ pub(crate) fn draw_project_picker(picker: &mut ProjectPicker) {
         ui_text_size(
             &picker.ui_font,
             if picker.projects.is_empty() {
-                "No projects found. Add a Project Root or browse to open one."
+                tr("No projects found. Add a Project Root or browse to open one.")
             } else {
-                "No projects match this search. Try a different name or path."
+                tr("No projects match this search. Try a different name or path.")
             },
             grid_x,
             PICK_GRID_Y + 28.0,
@@ -1719,10 +1782,10 @@ fn draw_project_roots_dialog(picker: &ProjectPicker) {
     }
     draw_modal_backdrop();
     let rect = project_roots_dialog_rect();
-    draw_panel_rect(&picker.ui_font, rect, Some("Project Roots"));
+    draw_panel_rect(&picker.ui_font, rect, Some(tr("Project Roots")));
     ui_text_size(
         &picker.ui_font,
-        "Folders are searched recursively for Eagle map projects.",
+        tr("Folders are searched recursively for Eagle map projects."),
         rect.x + 24.0,
         rect.y + 58.0,
         14,
@@ -1731,7 +1794,7 @@ fn draw_project_roots_dialog(picker: &ProjectPicker) {
     if picker.project_roots.is_empty() {
         ui_text_size(
             &picker.ui_font,
-            "No Project Roots added.",
+            tr("No Project Roots added."),
             rect.x + 24.0,
             rect.y + 104.0,
             15,
@@ -1763,12 +1826,22 @@ fn draw_project_roots_dialog(picker: &ProjectPicker) {
         draw_dialog_button(
             &picker.ui_font,
             project_root_remove_rect(index),
-            "Remove",
+            tr("Remove"),
             false,
         );
     }
-    draw_dialog_button(&picker.ui_font, project_roots_add_rect(), "Add Root", true);
-    draw_dialog_button(&picker.ui_font, project_roots_close_rect(), "Close", false);
+    draw_dialog_button(
+        &picker.ui_font,
+        project_roots_add_rect(),
+        tr("Add Root"),
+        true,
+    );
+    draw_dialog_button(
+        &picker.ui_font,
+        project_roots_close_rect(),
+        tr("Close"),
+        false,
+    );
 }
 
 pub(crate) fn draw_new_project_dialog(picker: &ProjectPicker) {
@@ -1777,10 +1850,10 @@ pub(crate) fn draw_new_project_dialog(picker: &ProjectPicker) {
     };
     draw_modal_backdrop();
     let rect = new_project_dialog_rect();
-    draw_panel_rect(&picker.ui_font, rect, Some("New Project"));
+    draw_panel_rect(&picker.ui_font, rect, Some(tr("New Project")));
     ui_text_size(
         &picker.ui_font,
-        "Project Root (parent folder)",
+        tr("Project Root (parent folder)"),
         rect.x + 24.0,
         rect.y + 70.0,
         14,
@@ -1808,13 +1881,13 @@ pub(crate) fn draw_new_project_dialog(picker: &ProjectPicker) {
     draw_dialog_button(
         &picker.ui_font,
         new_project_browse_root_rect(),
-        "Browse",
+        tr("Browse"),
         false,
     );
 
     ui_text_size(
         &picker.ui_font,
-        "Project Name",
+        tr("Project Name"),
         rect.x + 24.0,
         rect.y + 138.0,
         14,
@@ -1857,8 +1930,9 @@ pub(crate) fn draw_new_project_dialog(picker: &ProjectPicker) {
     let target = Path::new(dialog.root.trim()).join(dialog.name.trim());
     ui_text_size(
         &picker.ui_font,
-        &format!(
+        &ui_format!(
             "Project folder: {}",
+            "Папка проекта: {}",
             ellipsize(target.to_string_lossy().as_ref(), 70)
         ),
         rect.x + 24.0,
@@ -1866,8 +1940,18 @@ pub(crate) fn draw_new_project_dialog(picker: &ProjectPicker) {
         14,
         ui_muted(),
     );
-    draw_dialog_button(&picker.ui_font, new_project_create_rect(), "Create", true);
-    draw_dialog_button(&picker.ui_font, new_project_cancel_rect(), "Cancel", false);
+    draw_dialog_button(
+        &picker.ui_font,
+        new_project_create_rect(),
+        tr("Create"),
+        true,
+    );
+    draw_dialog_button(
+        &picker.ui_font,
+        new_project_cancel_rect(),
+        tr("Cancel"),
+        false,
+    );
 }
 
 #[cfg(test)]

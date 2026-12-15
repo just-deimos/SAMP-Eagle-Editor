@@ -135,7 +135,7 @@ fn draw_review_summary_card(app: &AppState, rect: Rect, label: &str, value: usiz
 
 fn draw_missing_texture_review_queue(app: &AppState) {
     let panel = missing_texture_review_panel_rect();
-    draw_panel_rect(&app.ui_font, panel, Some("Missing Texture Review"));
+    draw_panel_rect(&app.ui_font, panel, Some(tr("Missing Texture Review")));
     let subtitle = app
         .missing_texture_review
         .result
@@ -154,11 +154,11 @@ fn draw_missing_texture_review_queue(app: &AppState) {
         &app.ui_font,
         missing_texture_review_run_rect(),
         if app.missing_texture_review.rx.is_some() {
-            "Scanning..."
+            tr("Scanning...")
         } else if app.missing_texture_review.stale {
-            "Review (stale)"
+            tr("Review (stale)")
         } else {
-            "Review again"
+            tr("Review again")
         },
         app.missing_texture_review.rx.is_some(),
     );
@@ -238,7 +238,7 @@ fn draw_missing_texture_review_queue(app: &AppState) {
     if filtered.is_empty() {
         ui_text(
             &app.ui_font,
-            "No missing textures in this category.",
+            tr("No missing textures in this category."),
             list.x + 14.0,
             list.y + 28.0,
             ui_dim(),
@@ -281,7 +281,7 @@ fn draw_missing_texture_review_queue(app: &AppState) {
         );
         ui_text_size(
             &app.ui_font,
-            if item.is_lod { "LOD" } else { "DETAIL" },
+            if item.is_lod { "LOD" } else { tr("DETAIL") },
             rect.x + 10.0,
             rect.y + 17.0,
             10,
@@ -322,18 +322,18 @@ fn draw_missing_texture_review_queue(app: &AppState) {
 
 fn draw_missing_texture_review_details(app: &AppState) {
     let panel = missing_texture_review_details_panel_rect();
-    draw_panel_rect(&app.ui_font, panel, Some("Model Textures"));
+    draw_panel_rect(&app.ui_font, panel, Some(tr("Model Textures")));
     let Some(item) = selected_missing_texture_review_item(app) else {
         ui_text(
             &app.ui_font,
-            "Select a flagged model from the review list.",
+            tr("Select a flagged model from the review list."),
             panel.x + 14.0,
             panel.y + 58.0,
             ui_dim(),
         );
         ui_text_size(
             &app.ui_font,
-            "Its complete material texture list and repair actions will appear here.",
+            tr("Its complete material texture list and repair actions will appear here."),
             panel.x + 14.0,
             panel.y + 82.0,
             12,
@@ -349,7 +349,7 @@ fn draw_missing_texture_review_details(app: &AppState) {
     };
     ui_text_size(
         &app.ui_font,
-        if item.is_lod { "LOD" } else { "DETAIL" },
+        if item.is_lod { "LOD" } else { tr("DETAIL") },
         panel.x + 14.0,
         panel.y + 52.0,
         11,
@@ -380,20 +380,20 @@ fn draw_missing_texture_review_details(app: &AppState) {
             text_button_busy(
                 &app.ui_font,
                 missing_texture_review_regenerate_rect(),
-                "Regenerating...",
+                tr("Regenerating..."),
             );
         } else {
             text_button(
                 &app.ui_font,
                 missing_texture_review_regenerate_rect(),
-                "Regenerate",
+                tr("Regenerate"),
                 false,
             );
         }
     } else {
         ui_text_size(
             &app.ui_font,
-            "Missing textures can be repaired individually below.",
+            tr("Missing textures can be repaired individually below."),
             panel.x + 14.0,
             panel.y + 114.0,
             12,
@@ -408,8 +408,9 @@ fn draw_missing_texture_review_details(app: &AppState) {
         .count();
     ui_text_size(
         &app.ui_font,
-        &format!(
+        &ui_format!(
             "TEXTURES · {} material(s) · {missing} missing",
+            "ТЕКСТУРЫ · материалов: {} · отсутствует: {missing}",
             entries.len()
         ),
         panel.x + 14.0,
@@ -429,7 +430,7 @@ fn draw_missing_texture_review_details(app: &AppState) {
     if entries.is_empty() {
         ui_text(
             &app.ui_font,
-            "This model has no texture materials.",
+            tr("This model has no texture materials."),
             list.x + 14.0,
             list.y + 28.0,
             ui_dim(),
@@ -496,7 +497,7 @@ fn draw_missing_texture_review_details(app: &AppState) {
         } else {
             ui_text_size(
                 &app.ui_font,
-                "N/A",
+                tr("N/A"),
                 thumb.x + 10.0,
                 thumb.y + 27.0,
                 12,
@@ -525,14 +526,21 @@ fn draw_missing_texture_review_details(app: &AppState) {
             &app.ui_font,
             &ellipsize_width(
                 &if missing {
-                    format!("Material #{} · MISSING", entry.material_index)
-                } else {
-                    format!(
-                        "Material #{} · {} face{}",
-                        entry.material_index,
-                        entry.face_count,
-                        if entry.face_count == 1 { "" } else { "s" }
+                    ui_format!(
+                        "Material #{} · MISSING",
+                        "Материал #{} · НЕТ ТЕКСТУРЫ",
+                        entry.material_index
                     )
+                } else {
+                    let slot = entry.material_index;
+                    let faces = entry.face_count;
+                    match ui_language() {
+                        UiLanguage::English => {
+                            let plural = if faces == 1 { "" } else { "s" };
+                            format!("Material #{slot} · {faces} face{plural}")
+                        }
+                        UiLanguage::Russian => format!("Материал #{slot} · граней: {faces}"),
+                    }
                 },
                 12,
                 text_width,
@@ -543,9 +551,9 @@ fn draw_missing_texture_review_details(app: &AppState) {
             if missing { RED } else { ui_muted() },
         );
         if missing {
-            text_button(&app.ui_font, action, "Find missing texture", false);
+            text_button(&app.ui_font, action, tr("Find missing texture"), false);
         } else if entry.texture_id != 0 {
-            text_button(&app.ui_font, action, "View", false);
+            text_button(&app.ui_font, action, tr("View"), false);
         }
     }
     draw_raw_texture_quads(&thumbnails);

@@ -236,9 +236,9 @@ fn validate_material_plugin_manifest(
 }
 
 pub(crate) fn save_material_plugin_preferences(
+    mut values: BTreeMap<String, String>,
     plugins: &[MaterialPluginInfo],
 ) -> std::io::Result<()> {
-    let mut values = load_preferences();
     for plugin in plugins {
         values.insert(
             format!("plugin_{}_enabled", plugin.id),

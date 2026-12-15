@@ -6119,11 +6119,11 @@ pub(crate) fn draw_vehicle_dictionary_manager(app: &AppState) {
     draw_panel_rect(
         &app.ui_font,
         dialog,
-        Some("Manage Custom Vehicle Dictionaries"),
+        Some(tr("Manage Custom Vehicle Dictionaries")),
     );
     ui_text(
         &app.ui_font,
-        "Folders are scanned recursively for same-named DFF and TXD pairs.",
+        tr("Folders are scanned recursively for same-named DFF and TXD pairs."),
         dialog.x + 24.0,
         dialog.y + 58.0,
         ui_muted(),
@@ -6148,7 +6148,7 @@ pub(crate) fn draw_vehicle_dictionary_manager(app: &AppState) {
     if app.custom_vehicle_dictionaries.is_empty() {
         ui_text(
             &app.ui_font,
-            "No custom vehicle dictionaries have been added.",
+            tr("No custom vehicle dictionaries have been added."),
             list.x + 16.0,
             list.y + 28.0,
             LIGHTGRAY,
@@ -6180,7 +6180,7 @@ pub(crate) fn draw_vehicle_dictionary_manager(app: &AppState) {
             draw_dialog_button(
                 &app.ui_font,
                 vehicle_dictionary_remove_rect(visible_row),
-                "Remove",
+                tr("Remove"),
                 false,
             );
         }
@@ -6203,17 +6203,17 @@ pub(crate) fn draw_vehicle_dictionary_manager(app: &AppState) {
     if app.vehicle_dictionary_scan_rx.is_some() {
         ui_text(
             &app.ui_font,
-            "Refreshing vehicle dictionaries...",
+            tr("Refreshing vehicle dictionaries..."),
             dialog.x + 24.0,
             dialog.y + dialog.h - 28.0,
             ui_accent(),
         );
     }
-    draw_dialog_button(&app.ui_font, vehicle_dictionary_add_rect(), "Add", true);
+    draw_dialog_button(&app.ui_font, vehicle_dictionary_add_rect(), tr("Add"), true);
     draw_dialog_button(
         &app.ui_font,
         vehicle_dictionary_close_rect(),
-        "Close",
+        tr("Close"),
         false,
     );
 }
@@ -6240,7 +6240,7 @@ pub(crate) fn draw_vehicle_build_dialog(app: &AppState) {
     };
     draw_modal_backdrop();
     let panel = vehicle_build_dialog_rect();
-    draw_panel_rect(&app.ui_font, panel, Some("Duplicate / Load Vehicle"));
+    draw_panel_rect(&app.ui_font, panel, Some(tr("Duplicate / Load Vehicle")));
     let loader = app
         .vehicle_loader_resource
         .as_ref()
@@ -6248,7 +6248,11 @@ pub(crate) fn draw_vehicle_build_dialog(app: &AppState) {
         .unwrap_or_else(|| "No loader selected".to_string());
     ui_text(
         &app.ui_font,
-        &ellipsize_width(&format!("Vehicle loader: {loader}"), 15, panel.w - 48.0),
+        &ellipsize_width(
+            &ui_format!("Vehicle loader: {loader}", "Загрузчик транспорта: {loader}"),
+            15,
+            panel.w - 48.0,
+        ),
         panel.x + 24.0,
         panel.y + 58.0,
         ui_muted(),
@@ -6324,21 +6328,21 @@ pub(crate) fn draw_vehicle_build_dialog(app: &AppState) {
     text_button(
         &app.ui_font,
         vehicle_build_mode_rect(true),
-        "Genuinely New",
+        tr("Genuinely New"),
         dialog.new_vehicle,
     );
     text_button(
         &app.ui_font,
         vehicle_build_mode_rect(false),
-        "Replace Default",
+        tr("Replace Default"),
         !dialog.new_vehicle,
     );
     ui_text(
         &app.ui_font,
         if dialog.new_vehicle {
-            "ID assigned automatically; handling inherits from the base model."
+            tr("ID assigned automatically; handling inherits from the base model.")
         } else {
-            "The base model is replaced; IDE wheel radii stay absolute and correctly scaled."
+            tr("The base model is replaced; IDE wheel radii stay absolute and correctly scaled.")
         },
         panel.x + 338.0,
         panel.y + 245.0,
@@ -6346,7 +6350,7 @@ pub(crate) fn draw_vehicle_build_dialog(app: &AppState) {
     );
     ui_text(
         &app.ui_font,
-        "Handling overrides  |  gray values are inherited from the selected GTA model",
+        tr("Handling overrides  |  gray values are inherited from the selected GTA model"),
         panel.x + 24.0,
         panel.y + 282.0,
         ui_dim(),
@@ -6415,10 +6419,15 @@ pub(crate) fn draw_vehicle_build_dialog(app: &AppState) {
     draw_dialog_button(
         &app.ui_font,
         vehicle_build_submit_rect(),
-        "Load",
+        tr("Load"),
         app.vehicle_build_rx.is_some(),
     );
-    draw_dialog_button(&app.ui_font, vehicle_build_cancel_rect(), "Cancel", false);
+    draw_dialog_button(
+        &app.ui_font,
+        vehicle_build_cancel_rect(),
+        tr("Cancel"),
+        false,
+    );
     draw_vehicle_build_dropdowns(app, dialog);
     if dialog.category_manager_open {
         draw_vehicle_category_manager(app, dialog);
@@ -6431,12 +6440,13 @@ pub(crate) fn draw_vehicle_collision_copy_dialog(app: &AppState) {
     };
     draw_modal_backdrop();
     let panel = vehicle_collision_copy_dialog_rect();
-    draw_panel_rect(&app.ui_font, panel, Some("Replace Vehicle Collision"));
+    draw_panel_rect(&app.ui_font, panel, Some(tr("Replace Vehicle Collision")));
     ui_text(
         &app.ui_font,
         &ellipsize_width(
-            &format!(
+            &ui_format!(
                 "Target: {}  •  {}",
+                "Назначение: {}  •  {}",
                 dialog.target.id,
                 dialog
                     .target
@@ -6455,7 +6465,9 @@ pub(crate) fn draw_vehicle_collision_copy_dialog(app: &AppState) {
     ui_text(
         &app.ui_font,
         &ellipsize_width(
-            "The source completely replaces the target's mesh, volumes, shadow data, bounds, and flags.",
+            tr(
+                "The source completely replaces the target's mesh, volumes, shadow data, bounds, and flags.",
+            ),
             16,
             panel.w - 48.0,
         ),
@@ -6555,7 +6567,7 @@ pub(crate) fn draw_vehicle_collision_copy_dialog(app: &AppState) {
     if indices.is_empty() {
         ui_text(
             &app.ui_font,
-            "No other vehicles match this search.",
+            tr("No other vehicles match this search."),
             list.x + 12.0,
             list.y + 28.0,
             ui_muted(),
@@ -6563,7 +6575,11 @@ pub(crate) fn draw_vehicle_collision_copy_dialog(app: &AppState) {
     }
     ui_text(
         &app.ui_font,
-        &format!("{} source vehicle(s)", indices.len()),
+        &ui_format!(
+            "{} source vehicle(s)",
+            "Исходных моделей транспорта: {}",
+            indices.len()
+        ),
         panel.x + 24.0,
         panel.y + panel.h - 28.0,
         ui_muted(),
@@ -6571,13 +6587,13 @@ pub(crate) fn draw_vehicle_collision_copy_dialog(app: &AppState) {
     draw_dialog_button(
         &app.ui_font,
         vehicle_collision_copy_submit_rect(),
-        "Replace All",
+        tr("Replace All"),
         dialog.selected_source.is_some(),
     );
     draw_dialog_button(
         &app.ui_font,
         vehicle_collision_copy_cancel_rect(),
-        "Cancel",
+        tr("Cancel"),
         false,
     );
 }
@@ -6634,7 +6650,7 @@ fn draw_vehicle_build_dropdowns(app: &AppState, dialog: &VehicleBuildDialog) {
         );
         ui_text(
             &app.ui_font,
-            "+  Manage categories...",
+            tr("+  Manage categories..."),
             manage.x + 9.0,
             manage.y + 19.0,
             ui_accent(),
@@ -6659,7 +6675,7 @@ fn draw_vehicle_build_dropdowns(app: &AppState, dialog: &VehicleBuildDialog) {
             );
             ui_text(
                 &app.ui_font,
-                "No matching GTA vehicles",
+                tr("No matching GTA vehicles"),
                 rect.x + 9.0,
                 rect.y + 19.0,
                 ui_muted(),
@@ -6759,7 +6775,7 @@ fn draw_vehicle_category_manager(app: &AppState, dialog: &VehicleBuildDialog) {
     draw_modal_backdrop();
     let panel = vehicle_category_manager_rect();
     let list = vehicle_category_manager_list_rect();
-    draw_panel_rect(&app.ui_font, panel, Some("Manage Vehicle Categories"));
+    draw_panel_rect(&app.ui_font, panel, Some(tr("Manage Vehicle Categories")));
     let input = vehicle_category_manager_input_rect();
     draw_rrect_bordered(
         input.x,
@@ -6774,7 +6790,7 @@ fn draw_vehicle_category_manager(app: &AppState, dialog: &VehicleBuildDialog) {
     ui_text(
         &app.ui_font,
         if dialog.category_new.is_empty() {
-            "New category name"
+            tr("New category name")
         } else {
             &dialog.category_new
         },
@@ -6789,7 +6805,7 @@ fn draw_vehicle_category_manager(app: &AppState, dialog: &VehicleBuildDialog) {
     draw_dialog_button(
         &app.ui_font,
         vehicle_category_manager_add_rect(),
-        "Add",
+        tr("Add"),
         true,
     );
     draw_rrect_bordered(
@@ -6837,7 +6853,11 @@ fn draw_vehicle_category_manager(app: &AppState, dialog: &VehicleBuildDialog) {
         if built_in || used {
             ui_text(
                 &app.ui_font,
-                if built_in { "Built in" } else { "In use" },
+                if built_in {
+                    tr("Built in")
+                } else {
+                    tr("In use")
+                },
                 list.x + list.w - 74.0,
                 y + 24.0,
                 ui_muted(),
@@ -6846,14 +6866,14 @@ fn draw_vehicle_category_manager(app: &AppState, dialog: &VehicleBuildDialog) {
             draw_dialog_button(
                 &app.ui_font,
                 vehicle_category_manager_remove_rect(row),
-                "Remove",
+                tr("Remove"),
                 false,
             );
         }
     }
     ui_text(
         &app.ui_font,
-        "In-use categories cannot be removed.",
+        tr("In-use categories cannot be removed."),
         panel.x + 24.0,
         panel.y + panel.h - 25.0,
         ui_muted(),
@@ -6861,7 +6881,7 @@ fn draw_vehicle_category_manager(app: &AppState, dialog: &VehicleBuildDialog) {
     draw_dialog_button(
         &app.ui_font,
         vehicle_category_manager_done_rect(),
-        "Done",
+        tr("Done"),
         false,
     );
 }
@@ -7000,7 +7020,7 @@ fn draw_vehicle_texture_preview_pane(app: &mut AppState, vehicle_txd: String) {
     let pv = vehicle_texture_preview_rect();
     ui_text(
         &app.ui_font,
-        "Texture Preview",
+        tr("Texture Preview"),
         pv.x + 2.0,
         pv.y - 8.0,
         ui_dim(),
@@ -7044,7 +7064,7 @@ fn draw_vehicle_texture_preview_pane(app: &mut AppState, vehicle_txd: String) {
     else {
         ui_text(
             &app.ui_font,
-            "Select a part to preview its texture",
+            tr("Select a part to preview its texture"),
             pv.x + 12.0,
             pv.y + 26.0,
             ui_muted(),
@@ -7087,7 +7107,7 @@ fn draw_vehicle_texture_preview_pane(app: &mut AppState, vehicle_txd: String) {
     } else {
         ui_text(
             &app.ui_font,
-            "no texture",
+            tr("no texture"),
             thumb.x + 12.0,
             thumb.y + thumb.h * 0.5 + 6.0,
             ui_muted(),
@@ -7109,7 +7129,11 @@ fn draw_vehicle_texture_preview_pane(app: &mut AppState, vehicle_txd: String) {
     );
     ui_text(
         &app.ui_font,
-        &ellipsize_width(&format!("in {component_name}"), 16, info_w),
+        &ellipsize_width(
+            &ui_format!("in {component_name}", "в {component_name}"),
+            16,
+            info_w,
+        ),
         info_x,
         pv.y + 48.0,
         LIGHTGRAY,
@@ -7121,7 +7145,10 @@ fn draw_vehicle_texture_preview_pane(app: &mut AppState, vehicle_txd: String) {
     ui_text(&app.ui_font, &dims, info_x, pv.y + 70.0, LIGHTGRAY);
     ui_text(
         &app.ui_font,
-        &format!("{kind}   {vertices} verts   part {idx}"),
+        &ui_format!(
+            "{kind}   {vertices} verts   part {idx}",
+            "{kind}   вершин: {vertices}   часть {idx}"
+        ),
         info_x,
         pv.y + 92.0,
         ui_dim(),
@@ -7129,7 +7156,7 @@ fn draw_vehicle_texture_preview_pane(app: &mut AppState, vehicle_txd: String) {
     if texture_missing {
         ui_text(
             &app.ui_font,
-            "missing from TXD",
+            tr("missing from TXD"),
             info_x,
             pv.y + 114.0,
             Color::new(0.92, 0.54, 0.38, 1.0),
@@ -7143,9 +7170,9 @@ pub(crate) fn draw_vehicle_photo_overlay(app: &AppState) {
         &app.ui_font,
         vehicle_photo_mode_rect(app),
         if photo_mode {
-            "Exit Photo Mode"
+            tr("Exit Photo Mode")
         } else {
-            "Photo Mode"
+            tr("Photo Mode")
         },
         photo_mode,
     );
@@ -7223,11 +7250,11 @@ pub(crate) fn draw_vehicle_photo_overlay(app: &AppState) {
 
 pub(crate) fn draw_vehicle_details_panel(app: &mut AppState) {
     let panel = vehicle_details_rect();
-    draw_panel_rect(&app.ui_font, panel, Some("Vehicle Components"));
+    draw_panel_rect(&app.ui_font, panel, Some(tr("Vehicle Components")));
     let Some(vehicle) = selected_vehicle(app) else {
         ui_text(
             &app.ui_font,
-            "No vehicle selected",
+            tr("No vehicle selected"),
             panel.x + 14.0,
             panel.y + 58.0,
             ui_muted(),
@@ -7256,49 +7283,49 @@ pub(crate) fn draw_vehicle_details_panel(app: &mut AppState) {
     text_button(
         &app.ui_font,
         vehicle_toggle_rect(0),
-        "Body",
+        tr("Body"),
         app.vehicle_browser.show_body,
     );
     text_button(
         &app.ui_font,
         vehicle_toggle_rect(1),
-        "Textures",
+        tr("Textures"),
         app.vehicle_browser.show_textures,
     );
     text_button(
         &app.ui_font,
         vehicle_toggle_rect(2),
-        "Collision Mesh",
+        tr("Collision Mesh"),
         app.vehicle_browser.show_collision_mesh,
     );
     text_button(
         &app.ui_font,
         vehicle_toggle_rect(3),
-        "Collision Volumes",
+        tr("Collision Volumes"),
         app.vehicle_browser.show_collision_volumes,
     );
     text_button(
         &app.ui_font,
         vehicle_toggle_rect(4),
-        "Lights",
+        tr("Lights"),
         app.vehicle_browser.lights_on,
     );
     text_button(
         &app.ui_font,
         vehicle_toggle_rect(5),
-        "Hide Damaged",
+        tr("Hide Damaged"),
         app.vehicle_browser.hide_damaged,
     );
     text_button(
         &app.ui_font,
         vehicle_toggle_rect(6),
-        "Hide VLO",
+        tr("Hide VLO"),
         app.vehicle_browser.hide_vlo,
     );
     text_button(
         &app.ui_font,
         vehicle_toggle_rect(7),
-        "Reset Rotation",
+        tr("Reset Rotation"),
         !app.vehicle_browser.component_rotations.is_empty(),
     );
     for (slot, (label, color)) in [
@@ -7348,9 +7375,9 @@ pub(crate) fn draw_vehicle_details_panel(app: &mut AppState) {
             &app.ui_font,
             vehicle_copy_collision_rect(),
             if app.vehicle_browser.collision_copy_rx.is_some() {
-                "Replacing Collision..."
+                tr("Replacing Collision...")
             } else {
-                "Copy Collision From Another Vehicle..."
+                tr("Copy Collision From Another Vehicle...")
             },
             app.vehicle_browser.collision_copy_rx.is_some(),
         );
@@ -7395,7 +7422,7 @@ pub(crate) fn draw_vehicle_details_panel(app: &mut AppState) {
     let list = vehicle_component_list_rect();
     ui_text(
         &app.ui_font,
-        "Components",
+        tr("Components"),
         list.x + 2.0,
         list.y - 14.0,
         ui_dim(),
@@ -7415,7 +7442,7 @@ pub(crate) fn draw_vehicle_details_panel(app: &mut AppState) {
     if app.vehicle_browser.preview_mesh.is_none() {
         ui_text(
             &app.ui_font,
-            "No DFF preview loaded",
+            tr("No DFF preview loaded"),
             list.x + 10.0,
             list.y + 24.0,
             ui_muted(),
@@ -7587,8 +7614,9 @@ pub(crate) fn draw_vehicle_details_panel(app: &mut AppState) {
         let total_verts: usize = mesh.parts.iter().map(|part| part.vertices).sum();
         ui_text(
             &app.ui_font,
-            &format!(
+            &ui_format!(
                 "{components} components   {} parts   {total_verts} verts   {hidden} hidden",
+                "Компонентов: {components}   Частей: {}   Вершин: {total_verts}   Скрыто: {hidden}",
                 mesh.parts.len()
             ),
             panel.x + 14.0,
@@ -7600,20 +7628,20 @@ pub(crate) fn draw_vehicle_details_panel(app: &mut AppState) {
 
 pub(crate) fn draw_vehicle_panel(app: &mut AppState) {
     let panel = vehicle_panel_rect();
-    draw_panel_rect(&app.ui_font, panel, Some("Vehicles"));
+    draw_panel_rect(&app.ui_font, panel, Some(tr("Vehicles")));
     let count = filtered_vehicle_indices(app).len();
     let total = app.vehicles.len();
+    let dictionaries = app.custom_vehicle_dictionaries.len();
+    let summary = match ui_language() {
+        UiLanguage::English => {
+            let suffix = if dictionaries == 1 { "y" } else { "ies" };
+            format!("{count} / {total} vehicles  •  {dictionaries} dictionar{suffix}")
+        }
+        UiLanguage::Russian => format!("Транспорт: {count} / {total}  •  Словарей: {dictionaries}"),
+    };
     ui_text(
         &app.ui_font,
-        &format!(
-            "{count} / {total} vehicles  •  {} dictionar{}",
-            app.custom_vehicle_dictionaries.len(),
-            if app.custom_vehicle_dictionaries.len() == 1 {
-                "y"
-            } else {
-                "ies"
-            }
-        ),
+        &summary,
         panel.x + 14.0,
         panel.y + 56.0,
         ui_muted(),
@@ -7641,7 +7669,7 @@ pub(crate) fn draw_vehicle_panel(app: &mut AppState) {
     if app.vehicle_browser.search.is_empty() && !app.vehicle_browser.search_active {
         ui_text(
             &app.ui_font,
-            "Search vehicle, DFF, TXD",
+            tr("Search vehicle, DFF, TXD"),
             text_x,
             search.y + 22.0,
             ui_muted(),
@@ -7664,7 +7692,7 @@ pub(crate) fn draw_vehicle_panel(app: &mut AppState) {
     text_button(
         &app.ui_font,
         vehicle_filter_rect(0),
-        "Default",
+        tr("Default"),
         app.vehicle_browser.show_default,
     );
     text_button(
@@ -7673,40 +7701,50 @@ pub(crate) fn draw_vehicle_panel(app: &mut AppState) {
         "Custom",
         app.vehicle_browser.show_custom,
     );
-    text_button(&app.ui_font, vehicle_action_rect(0), "COL Editor", false);
-    text_button(&app.ui_font, vehicle_action_rect(1), "Export DFF", false);
+    text_button(
+        &app.ui_font,
+        vehicle_action_rect(0),
+        tr("COL Editor"),
+        false,
+    );
+    text_button(
+        &app.ui_font,
+        vehicle_action_rect(1),
+        tr("Export DFF"),
+        false,
+    );
     text_button(
         &app.ui_font,
         vehicle_action_rect(2),
-        "Reload",
+        tr("Reload"),
         app.vehicle_browser.reload_rx.is_some(),
     );
-    text_button(&app.ui_font, vehicle_action_rect(3), "Focus", false);
+    text_button(&app.ui_font, vehicle_action_rect(3), tr("Focus"), false);
     text_button(
         &app.ui_font,
         vehicle_action_rect(4),
-        "Add Dictionary",
+        tr("Add Dictionary"),
         app.vehicle_folder_picker_rx.is_some(),
     );
     text_button(
         &app.ui_font,
         vehicle_action_rect(5),
-        "Manage",
+        tr("Manage"),
         app.vehicle_browser.manage_dictionaries,
     );
     text_button(
         &app.ui_font,
         vehicle_action_rect(6),
-        "Set Loader",
+        tr("Set Loader"),
         app.vehicle_loader_picker_rx.is_some(),
     );
     text_button(
         &app.ui_font,
         vehicle_action_rect(7),
         if app.vehicle_build_rx.is_some() {
-            "Loading..."
+            tr("Loading...")
         } else {
-            "Duplicate / Load"
+            tr("Duplicate / Load")
         },
         app.vehicle_build_rx.is_some(),
     );
@@ -7775,7 +7813,7 @@ pub(crate) fn draw_vehicle_panel(app: &mut AppState) {
         );
         ui_text(
             &app.ui_font,
-            if vehicle.readonly { "SA" } else { "custom" },
+            if vehicle.readonly { "SA" } else { tr("custom") },
             row_rect.x + row_rect.w - 62.0,
             y + 23.0,
             if vehicle.readonly {

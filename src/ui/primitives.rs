@@ -22,9 +22,7 @@ pub(crate) static UI_TEXT_ENABLED: AtomicBool = AtomicBool::new(true);
 
 /// Rasterize the editor's UI character set from a TTF into one atlas texture.
 ///
-/// Latin-1 covers names and paths commonly encountered in user projects. The
-/// explicit punctuation set covers the typographic separators, arrows, and
-/// disclosure markers used by built-in labels.
+/// Include Latin-1 and Cyrillic for interface labels and project paths.
 pub(crate) fn build_font(font_bytes: &[u8], raster_px: f32) -> Option<UiFont> {
     let font = fontdue::Font::from_bytes(font_bytes, fontdue::FontSettings::default()).ok()?;
     let mut raw = Vec::new();
@@ -33,6 +31,7 @@ pub(crate) fn build_font(font_bytes: &[u8], raster_px: f32) -> Option<UiFont> {
     let mut space_advance = raster_px * 0.3;
     let mut characters: Vec<char> = (32u32..=126)
         .chain(160..=255)
+        .chain(0x0400..=0x045f)
         .filter_map(char::from_u32)
         .chain("–—“”•→↑─▾".chars())
         .collect();

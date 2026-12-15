@@ -103,10 +103,10 @@ fn draw_summary_card(app: &AppState, rect: Rect, label: &str, value: usize, colo
 
 pub(crate) fn draw_lod_audit_panel(app: &AppState) {
     let panel = lod_audit_panel_rect();
-    draw_panel_rect(&app.ui_font, panel, Some("LOD Audit"));
+    draw_panel_rect(&app.ui_font, panel, Some(tr("LOD Audit")));
     ui_text_size(
         &app.ui_font,
-        "Game-distance simulation + review flags",
+        tr("Game-distance simulation + review flags"),
         panel.x + 14.0,
         panel.y + 48.0,
         12,
@@ -116,38 +116,42 @@ pub(crate) fn draw_lod_audit_panel(app: &AppState) {
         &app.ui_font,
         lod_audit_run_rect(),
         if app.lod_audit.rx.is_some() {
-            "Auditing..."
+            tr("Auditing...")
         } else if app.lod_audit.stale {
-            "Run Audit (stale)"
+            tr("Run Audit (stale)")
         } else {
-            "Run Audit"
+            tr("Run Audit")
         },
         app.lod_audit.rx.is_some(),
     );
     text_button(
         &app.ui_font,
         lod_audit_client_rect(),
-        &format!("Client draw {}%", app.lod_audit.client_draw_percent),
+        &ui_format!(
+            "Client draw {}%",
+            "Дальность клиента {}%",
+            app.lod_audit.client_draw_percent
+        ),
         false,
     );
     if app.lod_generation_job.is_some() {
         text_button_busy(
             &app.ui_font,
             lod_audit_generate_lods_rect(),
-            "Generating LODs",
+            tr("Generating LODs"),
         );
     } else {
         text_button(
             &app.ui_font,
             lod_audit_generate_lods_rect(),
-            "Generate LODs",
+            tr("Generate LODs"),
             false,
         );
     }
     text_button(
         &app.ui_font,
         lod_audit_clear_lods_rect(),
-        "Clear All LODs",
+        tr("Clear All LODs"),
         false,
     );
 
@@ -180,9 +184,9 @@ pub(crate) fn draw_lod_audit_panel(app: &AppState) {
         ui_text_size(
             &app.ui_font,
             if app.lod_audit.rx.is_some() {
-                "Analysis is running on a background worker."
+                tr("Analysis is running on a background worker.")
             } else {
-                "Run the audit to build visibility and review data."
+                tr("Run the audit to build visibility and review data.")
             },
             panel.x + 14.0,
             panel.y + 160.0,
@@ -201,7 +205,7 @@ pub(crate) fn draw_lod_audit_panel(app: &AppState) {
     }
     ui_text_size(
         &app.ui_font,
-        "Small <=",
+        tr("Small <="),
         panel.x + 14.0,
         panel.y + 259.0,
         12,
@@ -234,9 +238,9 @@ pub(crate) fn draw_lod_audit_panel(app: &AppState) {
         &app.ui_font,
         lod_audit_small_sort_rect(),
         if app.lod_audit.small_sort_ascending {
-            "Smallest first"
+            tr("Smallest first")
         } else {
-            "Largest first"
+            tr("Largest first")
         },
         app.lod_audit.filter == LodAuditFilter::Small,
     );
@@ -257,7 +261,7 @@ pub(crate) fn draw_lod_audit_panel(app: &AppState) {
     if filtered.is_empty() {
         ui_text(
             &app.ui_font,
-            "No review items in this category.",
+            tr("No review items in this category."),
             list.x + 14.0,
             list.y + 28.0,
             ui_dim(),
