@@ -907,7 +907,7 @@ pub(crate) fn create_eagle_project(parent: &Path, name: &str) -> Result<PathBuf,
     fs::write(project.join("eagleZones.txt"), "")
         .map_err(|err| format!("Could not create eagleZones.txt: {err}"))?;
     let meta = format!(
-        "<meta>\n    <info type=\"script\" name=\"{}\" author=\"MTA:SA Eagle Edit\" description=\"Eagle map project\" version=\"1.0\"/>\n\n    <file src=\"eagleZones.txt\" type=\"client\" />\n    <file src=\"zones/*/*.definition\" type=\"client\" />\n    <file src=\"zones/*/*.map\" type=\"client\" />\n    <file src=\"textures/*.txd\" type=\"client\" />\n    <file src=\"imgs/*.img\" type=\"client\" />\n</meta>\n",
+        "<meta>\n    <info type=\"script\" name=\"{}\" author=\"{APP_NAME}\" description=\"Map project created with {APP_NAME}\" version=\"1.0\"/>\n\n    <file src=\"eagleZones.txt\" type=\"client\" />\n    <file src=\"zones/*/*.definition\" type=\"client\" />\n    <file src=\"zones/*/*.map\" type=\"client\" />\n    <file src=\"textures/*.txd\" type=\"client\" />\n    <file src=\"imgs/*.img\" type=\"client\" />\n</meta>\n",
         xml_text(name)
     );
     fs::write(project.join("meta.xml"), meta)
@@ -1507,7 +1507,7 @@ pub(crate) fn draw_project_picker(picker: &mut ProjectPicker) {
     );
 
     let text_x = hero.x + 46.0;
-    ui_text_bold("SAMP Eagle Editor", text_x, hero.y + 51.0, 30, WHITE);
+    ui_text_bold(APP_NAME, text_x, hero.y + 51.0, 30, WHITE);
     ui_text_bold(
         tr("PROJECT WORKSPACE"),
         text_x,
@@ -1996,6 +1996,7 @@ mod tests {
         assert!(project.join("textures").is_dir());
         let meta = fs::read_to_string(project.join("meta.xml")).unwrap();
         assert!(meta.contains("name=\"My New Map\""));
+        assert!(meta.contains("author=\"SAMP Eagle Editor\""));
         let _ = fs::remove_dir_all(parent);
     }
 

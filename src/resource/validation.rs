@@ -4111,7 +4111,7 @@ pub(crate) fn validation_summary(app: &AppState) -> ValidationSummary {
         }
         if physics_root_value_from_attrs(&placement.attrs).is_some() {
             out.breakable_warnings.push(format!(
-                "PHYSICS {}: per-object physicsRoot cannot be represented by MTA; move it to the global definition",
+                "PHYSICS {}: this project format stores physicsRoot per model. Move it to the global definition.",
                 placement.id
             ));
         }

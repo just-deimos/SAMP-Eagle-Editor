@@ -1769,7 +1769,10 @@ pub(crate) fn find_vehicle_txd_entry(
 
 fn scan_vehicle_loader_membership(loader: &Path) -> Result<HashSet<String>, String> {
     if !loader.join("meta.xml").is_file() {
-        return Err(format!("{} is not an MTA resource", loader.display()));
+        return Err(format!(
+            "Vehicle loader in {} requires meta.xml",
+            loader.display()
+        ));
     }
     let mut membership = HashSet::new();
     let registry_path = loader.join("vehicle_registry.xml");
@@ -1841,7 +1844,7 @@ pub(crate) fn open_vehicle_loader_picker(app: &mut AppState) {
         .unwrap_or_else(|| env::current_dir().unwrap_or_else(|_| PathBuf::from(".")));
     let (tx, rx) = mpsc::channel();
     app.vehicle_loader_picker_rx = Some(rx);
-    app.status_message = "Choose the MTA vehicle loader resource...".to_string();
+    app.status_message = "Choose the vehicle loader resource...".to_string();
     thread::spawn(move || {
         let _ = tx.send(choose_vehicle_folder(start));
     });
@@ -1872,10 +1875,7 @@ pub(crate) fn poll_vehicle_loader_picker(app: &mut AppState) {
             start_vehicle_loader_scan(app);
         }
         Ok(Some(path)) => {
-            app.status_message = format!(
-                "{} is not an MTA resource (meta.xml missing)",
-                path.display()
-            )
+            app.status_message = format!("Vehicle loader in {} requires meta.xml", path.display())
         }
         Ok(None) => app.status_message = "Vehicle loader selection cancelled".to_string(),
         Err(err) => app.status_message = format!("Could not choose vehicle loader: {err}"),

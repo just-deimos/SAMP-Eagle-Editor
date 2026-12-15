@@ -15,6 +15,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_OUTPUT = ROOT / "release" / "github-upload"
+SOURCE_REPOSITORY = "https://github.com/just-deimos/SAMP-Eagle-Editor"
 
 
 def version_from_cargo() -> str:
@@ -32,12 +33,15 @@ def copy_runtime_assets(destination: Path) -> None:
 
 
 def package_blender_addon(destination: Path) -> None:
-    source = ROOT / "blender_addon" / "eagle_mta_toolkit"
-    archive = destination / "eagle_mta_toolkit.zip"
+    module = Path("eagle_mta_toolkit")
+    source = ROOT / "blender_addon" / module
+    archive = destination / "samp_eagle_toolkit.zip"
     with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as zipped:
         for path in sorted(source.rglob("*")):
             if path.is_file() and "__pycache__" not in path.parts:
-                zipped.write(path, Path("eagle_mta_toolkit") / path.relative_to(source))
+                zipped.write(path, module / path.relative_to(source))
+        zipped.write(ROOT / "LICENSE", module / "LICENSE")
+        zipped.write(ROOT / "THIRD_PARTY_NOTICES.md", module / "THIRD_PARTY_NOTICES.md")
 
 
 def copy_mingw_runtime(destination: Path) -> None:
@@ -73,6 +77,14 @@ def stage(platform: str, binary: Path, output: Path, version: str) -> Path:
     shutil.copy2(ROOT / "README.ru.md", folder / "README.ru.md")
     shutil.copy2(ROOT / "LICENSE", folder / "LICENSE")
     shutil.copy2(ROOT / "THIRD_PARTY_NOTICES.md", folder / "THIRD_PARTY_NOTICES.md")
+    (folder / "SOURCE.txt").write_text(
+        f"SAMP Eagle Editor v{version} source code (GPL-3.0-only)\n\n"
+        f"Browse source for this release: {SOURCE_REPOSITORY}/tree/v{version}\n"
+        f"Download source: {SOURCE_REPOSITORY}/archive/refs/tags/v{version}.tar.gz\n\n"
+        "The source archive includes the build scripts and Cargo.lock. "
+        "The lockfile identifies the exact Rust dependency versions and their source registries.\n",
+        encoding="utf-8",
+    )
     licenses = folder / "LICENSES"
     licenses.mkdir()
     shutil.copy2(ROOT / "LICENSES" / "OFL-1.1.txt", licenses / "OFL-1.1.txt")
@@ -87,7 +99,7 @@ def stage(platform: str, binary: Path, output: Path, version: str) -> Path:
     if platform.startswith("windows") and os.name != "nt":
         copy_mingw_runtime(folder)
     (folder / "RUNNING.txt").write_text(
-        "Eagle Editor\n\n"
+        "SAMP Eagle Editor\n\n"
         + ("Run EagleEditor.exe.\n" if platform.startswith("windows") else "Run ./EagleEditor.\n")
         + "Choose an Eagle resource in the Project Manager, or pass its folder on the command line.\n",
         encoding="utf-8",

@@ -395,7 +395,7 @@ pub(crate) fn draw_panel(app: &mut AppState, viewport: Rect) {
     }
 
     draw_rrect(12.0, 10.0, 3.0, 38.0, 1.5, ui_accent());
-    ui_text_bold("SAMP Eagle Editor", 24.0, 24.0, 19, WHITE);
+    ui_text_bold(APP_NAME, 24.0, 24.0, 19, WHITE);
     let path = if app.options.launch_mode == LaunchMode::DefaultMap {
         std::borrow::Cow::Borrowed(tr("Default SA Map — temporary edits"))
     } else {

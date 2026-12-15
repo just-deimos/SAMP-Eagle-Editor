@@ -45,6 +45,7 @@ unsafe extern "system" {
     fn GetProcAddress(module: *mut c_void, name: *const u8) -> *const c_void;
 }
 
+const APP_NAME: &str = "SAMP Eagle Editor";
 const BROWSE_ROOT: &str = ".";
 /// Keep the 3D workspace usable on laptop-sized displays. The inspector stays
 /// available because it is where most edits are committed; the outliner is

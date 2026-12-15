@@ -7,7 +7,7 @@ const DAY_NIGHT_MERGE_TOLERANCE_VERSION_KEY: &str = "day_night_merge_position_to
 
 pub(crate) fn conf() -> Conf {
     Conf {
-        window_title: "SAMP Eagle Editor".to_string(),
+        window_title: APP_NAME.to_string(),
         window_width: 1600,
         window_height: 900,
         high_dpi: false,
@@ -438,17 +438,55 @@ pub(crate) fn preferences_path() -> PathBuf {
             .join("preferences.txt");
     }
     if let Some(config_home) = env::var_os("XDG_CONFIG_HOME") {
-        return PathBuf::from(config_home)
-            .join("mta_sa_eagle_edit")
-            .join("preferences.txt");
+        return unix_preferences_path(Path::new(&config_home));
     }
     if let Some(home) = env::var_os("HOME") {
-        return PathBuf::from(home)
-            .join(".config")
-            .join("mta_sa_eagle_edit")
-            .join("preferences.txt");
+        return unix_preferences_path(&Path::new(&home).join(".config"));
     }
-    PathBuf::from("mta_sa_eagle_edit_preferences.txt")
+    let path = PathBuf::from("samp_eagle_editor_preferences.txt");
+    let legacy = PathBuf::from("mta_sa_eagle_edit_preferences.txt");
+    if !path.exists() && legacy.is_file() {
+        legacy
+    } else {
+        path
+    }
+}
+
+fn unix_preferences_path(config_home: &Path) -> PathBuf {
+    let directory = config_home.join("samp_eagle_editor");
+    let legacy = config_home.join("mta_sa_eagle_edit");
+    // Keep using an existing profile so plugins and other per-user files stay available.
+    if !directory.exists() && legacy.is_dir() {
+        legacy.join("preferences.txt")
+    } else {
+        directory.join("preferences.txt")
+    }
+}
+
+#[cfg(test)]
+mod profile_path_tests {
+    use super::*;
+
+    #[test]
+    fn existing_linux_profile_is_reused_and_new_profiles_use_samp_name() {
+        let config_home = env::temp_dir().join(format!(
+            "samp_eagle_profile_test_{}_{}",
+            std::process::id(),
+            SystemTime::now()
+                .duration_since(SystemTime::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        let current = config_home.join("samp_eagle_editor/preferences.txt");
+        let legacy = config_home.join("mta_sa_eagle_edit/preferences.txt");
+        assert_eq!(unix_preferences_path(&config_home), current);
+        fs::create_dir_all(legacy.parent().unwrap()).unwrap();
+        fs::write(&legacy, "ui_language=ru\n").unwrap();
+        assert_eq!(unix_preferences_path(&config_home), legacy);
+        fs::create_dir_all(current.parent().unwrap()).unwrap();
+        assert_eq!(unix_preferences_path(&config_home), current);
+        fs::remove_dir_all(config_home).unwrap();
+    }
 }
 
 /// Resolves packaged assets beside the executable, with a source-tree fallback
@@ -1643,7 +1681,7 @@ pub(crate) fn editor_scratch_root() -> PathBuf {
     let root = preferences_path()
         .parent()
         .map(|dir| dir.join("editor_scratch"))
-        .unwrap_or_else(|| PathBuf::from("mta_sa_eagle_edit_editor_scratch"));
+        .unwrap_or_else(|| PathBuf::from("samp_eagle_editor_scratch"));
     let _ = fs::create_dir_all(&root);
     root
 }

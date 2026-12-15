@@ -229,7 +229,7 @@ pub(crate) fn load_documents(root: &Path, scene_root: &Path) -> Vec<MapDocument>
             match read_document(base, &path) {
                 Ok(doc) => Some(doc),
                 Err(e) => {
-                    eprintln!("MTA map: {e}");
+                    eprintln!("Project XML map: {e}");
                     None
                 }
             }

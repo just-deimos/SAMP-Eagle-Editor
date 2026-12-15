@@ -693,7 +693,7 @@ fn validation_action_description(action: usize) -> &'static str {
         6 => "Cycle the geometry detail used when rebuilding collisions.",
         7 => "Choose the default material used when a source material has no collision properties.",
         8 => "Rebuild collision assets for the full project with the current setup.",
-        9 => "Repair MTA-incompatible IMG names, then organize assets into balanced archives.",
+        9 => "Repair incompatible IMG entry names, then organize assets into balanced archives.",
         10 => "Flag non-SA scene models with unresolved material textures, including LODs.",
         11 => {
             "Find duplicate names across project IMG archives and repair them after confirmation."

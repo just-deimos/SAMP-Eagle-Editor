@@ -161,7 +161,7 @@ pub(crate) fn assign_selected_destination(app: &mut AppState, zone: &str) -> Res
         })
     {
         return Err(
-            "Standard MTA maps require GTA:SA model IDs; custom models belong in Eagle zones"
+            "Standard XML map files require GTA:SA model IDs. Use Eagle zones for custom models."
                 .into(),
         );
     }

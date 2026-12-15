@@ -2303,7 +2303,7 @@ fn set_selected_physics_root_with_before(
 ) {
     if app.physics_scope == PhysicsScope::PerObject && model_id.is_some() {
         app.status_message =
-            "Physical roots are model-wide in MTA. Switch Physics Scope to Global; per-object mass and center-of-mass overrides remain supported."
+            "The project format applies physics roots to all instances of a model. Use Global physics scope. Mass and center of mass can still be set per object."
                 .to_string();
         return;
     }
@@ -2402,7 +2402,7 @@ fn request_set_selected_physics_root(app: &mut AppState, model_id: Option<u16>) 
                 before,
             },
             title: "Convert Elements for Physics?".to_string(),
-            body: "MTA physics requires object elements. Apply physics and convert the affected elements?"
+            body: "Physics requires object elements in this project. Apply physics and convert the affected elements?"
                 .to_string(),
             detail: physics_conversion_detail(app, conversion_indices.len()),
             primary_label: "Convert & Apply".to_string(),
@@ -2974,7 +2974,7 @@ pub(crate) fn apply_inspector_edit(app: &mut AppState) {
                         writable_definition_ids,
                     },
                     title: "Convert Elements for Physics?".to_string(),
-                    body: "MTA physics requires object elements. Apply physics and convert the affected elements?"
+                    body: "Physics requires object elements in this project. Apply physics and convert the affected elements?"
                         .to_string(),
                     detail,
                     primary_label: "Convert & Apply".to_string(),

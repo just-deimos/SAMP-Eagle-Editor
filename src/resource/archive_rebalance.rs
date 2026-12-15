@@ -642,7 +642,7 @@ fn rebalance_img_archives(
     let (runtime_name_repairs, runtime_dff_repairs) = collect_runtime_name_repairs(&gathered);
     if !runtime_name_repairs.is_empty() {
         let _ = progress_tx.send(format!(
-            "Repairing {} IMG asset name(s) for MTA compatibility...",
+            "Repairing {} IMG entry name(s)...",
             runtime_name_repairs.len()
         ));
         for (_, entry, _, _) in gathered.values_mut() {
@@ -931,7 +931,7 @@ pub(crate) fn request_img_archive_rebalance(app: &mut AppState) {
     app.confirm_dialog = Some(ConfirmDialog {
         action: ConfirmAction::RebalanceImgArchives,
         title: "Fix & Organize IMG Archives".to_string(),
-        body: "Repair MTA-incompatible asset names and redistribute saved project IMG archives?"
+        body: "Repair incompatible IMG entry names and redistribute saved project archives?"
             .to_string(),
         detail: "DFF, COL, and TXD entry names that occupy all 24 IMG directory bytes will be shortened consistently, and matching project definitions will receive updated asset references without changing their logical IDs or LOD links. Assets are then placed in balanced type-specific archives no larger than 90 MiB for GitHub compatibility. Original IMG and definition files are retained in a recovery backup, and editor undo/redo history is cleared after success.".to_string(),
         primary_label: "Fix & Organize".to_string(),
@@ -1126,7 +1126,7 @@ pub(crate) fn update_img_archive_rebalance(app: &mut AppState) {
             );
             let mut log = vec![app.status_message.clone()];
             if !result.runtime_name_repairs.is_empty() {
-                log.push("MTA-compatible IMG name repairs:".to_string());
+                log.push("IMG entry name repairs:".to_string());
                 log.extend(
                     result
                         .runtime_name_repairs

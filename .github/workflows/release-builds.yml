@@ -83,4 +83,5 @@ jobs:
         run: |
           awk -v tag="${GITHUB_REF_NAME}" '/^## v[0-9]/ { if (found) exit; if ($2 == tag) { found=1; next } } found { print }' CHANGELOG.md > release/notes.md
           test -s release/notes.md
+          printf '\n[Source code for %s (GPL-3.0-only)](%s/%s/tree/%s)\n' "${GITHUB_REF_NAME}" "${GITHUB_SERVER_URL}" "${GITHUB_REPOSITORY}" "${GITHUB_REF_NAME}" >> release/notes.md
           gh release create "${GITHUB_REF_NAME}" release/github-upload/*.zip release/github-upload/*.tar.gz release/github-upload/SHA256SUMS.txt --title "${GITHUB_REF_NAME}" --notes-file release/notes.md --verify-tag

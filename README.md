@@ -8,15 +8,15 @@
 [![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux-4b5563)](#download)
 [![License](https://img.shields.io/badge/license-GPL--3.0-green)](LICENSE)
 
-This fork of [MTA Eagle Editor](https://github.com/BlueEagle12/MTA-Eagle-Editor)
-adds support for the standard SA-MP client map. Eagle Editor also opens
-Eagle/MTA resources as interactive 3D projects. Preview
-the complete map, inspect and edit RenderWare assets, build LODs, repair common
-asset problems, configure lighting and physics, and save the result back to the
-resource without moving between several separate tools.
+SAMP Eagle Editor previews the standard SA-MP 0.3.7 client map directly from
+your GTA: San Andreas installation. Open an Eagle project to edit placements,
+RenderWare assets, LODs, lighting, and physics. The editor is a GPL-3.0-only
+fork of MTA Eagle Editor by Blue Eagle and its contributors.
+[Original project](https://github.com/BlueEagle12/MTA-Eagle-Editor)
 
-## What’s new in 0.1.10
+## SA-MP map preview and interface language
 
+- Use **Default SA Map** to open the client map with SA-MP placements, model overrides, and the Area 69 searchlight fixtures.
 - Switch between English and Russian in the Project Manager or in **Preferences → General → Language**.
 - Read the [Russian documentation](README.ru.md) online or in the portable distribution.
 
@@ -71,8 +71,8 @@ code-signed. Verify the archive checksum below before choosing **Run anyway**.
 The Linux build requires an x86-64 desktop with X11 and OpenGL drivers.
 
 ```bash
-tar -xzf EagleEditor-v0.1.10-linux-x86_64.tar.gz
-cd EagleEditor-v0.1.10-linux-x86_64
+tar -xzf EagleEditor-v0.1.11-linux-x86_64.tar.gz
+cd EagleEditor-v0.1.11-linux-x86_64
 chmod +x EagleEditor
 ./EagleEditor
 ```
@@ -132,7 +132,7 @@ path when developing against a loader stored elsewhere.
 
 ## Project format
 
-An existing project is an MTA resource containing Eagle's map and asset layout.
+An existing project is a resource directory containing Eagle's map and asset layout.
 The editor recognizes, among other files:
 
 ```text
@@ -176,11 +176,11 @@ Unused definitions stay in their current zone. Saving removes the definition
 from its previous zone file when ownership changes. Standard MTA `.map` files
 do not own Eagle definitions.
 
-### Standard MTA:SA map files
+### Standard XML map files
 
-Projects can open standard MTA resources as well as Eagle zone projects. Eagle
-loads `.map` files declared with `<map src="..." />` in `meta.xml`. Maps listed
-only as `<file>` are not automatically loaded.
+For compatibility with MTA:SA projects, the editor opens XML `.map` files
+declared with `<map src="..." />` in `meta.xml`. Maps listed only as `<file>`
+can be registered manually.
 
 Use **Scene → Placement files…**, or click the selected element's Zone/Map line,
 to register an existing or new project-relative map path such as `maps/main.map`.
@@ -208,11 +208,11 @@ the project folder. GTA:SA assets still require a configured game installation.
 
 ## Native Blender map builder
 
-Importing a `.blend` scene requires **Blender 4.2 or newer**. DragonFF and the
-standalone MTA Tool Kit are no longer required: the Tool Kit workflow is built
-into Eagle Editor, and Eagle's shared RenderWare code owns mesh slicing, DFF
-serialization, TXD generation, IMG packing, definitions, and map placements.
-RRW Material Tools remains optional for advanced material authoring.
+Importing a `.blend` scene requires **Blender 4.2 or newer**. The editor handles
+mesh slicing, DFF serialization, TXD generation, IMG packing, definitions, and
+map placements. The portable package includes `samp_eagle_toolkit.zip` for
+authoring map metadata in Blender. RRW Material Tools remains optional for
+advanced material authoring.
 
 Eagle checks the Blender install directory configured in **Preferences** first,
 then the `BLENDER_PATH` environment variable, `blender` on `PATH`, and common
@@ -263,9 +263,9 @@ The complete documentation is maintained in the
 
 ## License
 
-Eagle Editor is distributed under the [GNU General Public License v3.0](LICENSE).
-Bundled third-party components and trademarks are described in
-[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+SAMP Eagle Editor is distributed under the GNU General Public License version 3
+only. Each official binary package includes `SOURCE.txt` with links to the
+matching tagged sources. [License](LICENSE) · [Credits and third-party notices](THIRD_PARTY_NOTICES.md)
 
 ### Resource-owned UV1 lightmaps
 

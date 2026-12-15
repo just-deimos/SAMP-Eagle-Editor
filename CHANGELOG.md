@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.1.11 — 2026-12-15
+
+### What's Changed
+
+- Use SAMP Eagle Editor branding in new project metadata, the Blender add-on, and the portable packages.
+- Credit the original project and link each binary release to its matching source code.
+
+[Full changelog](https://github.com/just-deimos/SAMP-Eagle-Editor/compare/v0.1.10...v0.1.11)
+
 ## v0.1.10
 
 ### What's Changed

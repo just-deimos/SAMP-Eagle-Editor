@@ -1,4 +1,4 @@
-"""Eagle Editor's Blender authoring metadata add-on.
+"""SAMP Eagle Editor's Blender add-on for map metadata.
 
 Asset generation lives in Eagle Editor. This add-on only stores scene/object
 metadata so interactive Blender authoring and headless Eagle import agree.
@@ -10,11 +10,11 @@ from bpy.types import Panel, PropertyGroup
 
 
 bl_info = {
-    "name": "Eagle MTA Map Authoring",
+    "name": "SAMP Eagle Map Authoring",
     "author": "Blue Eagle Team",
-    "version": (3, 0, 0),
+    "version": (3, 0, 1),
     "blender": (4, 2, 0),
-    "description": "Author MTA map definitions for Eagle Editor's native map builder",
+    "description": "Prepare model definitions for the SAMP Eagle Editor map builder",
     "category": "Object",
 }
 
@@ -58,12 +58,12 @@ class EagleDefinitionProperties(PropertyGroup):
     )
     dimension: IntProperty(
         name="Dimension",
-        description="MTA dimension for placements of this model; 0 is the main world",
+        description="Project dimension for placements of this model; 0 is the main world",
         default=0,
     )
     interior: IntProperty(
         name="Interior",
-        description="MTA interior for placements of this model; 0 is the outside world",
+        description="Game interior for placements of this model; 0 is the outside world",
         default=0,
     )
     timed: BoolProperty(
@@ -96,7 +96,7 @@ class EagleMapSettings(PropertyGroup):
 
 
 class EAGLE_PT_definition(Panel):
-    bl_label = "Eagle MTA Definition"
+    bl_label = "SAMP Eagle Definition"
     bl_idname = "EAGLE_PT_definition"
     bl_space_type = "PROPERTIES"
     bl_region_type = "WINDOW"

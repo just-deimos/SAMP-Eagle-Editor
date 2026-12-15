@@ -606,7 +606,7 @@ fn lod_audit_analysis(
                         kind: LodAuditIssueKind::Dense,
                         title: format!("{} low-LOD building is always visible", snapshot.id),
                         detail: format!(
-                            "Its effective LOD distance is {:.0}; MTA requires low-LOD buildings to be above 300 for normal culling.",
+                            "Its effective LOD distance is {:.0}. Use a value above 300 for normal culling in this audit mode.",
                             placements[snapshot.index].model_distance
                         ),
                         position: snapshot.center,

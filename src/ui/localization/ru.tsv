@@ -104,7 +104,7 @@ Language	Язык интерфейса
 Last	Последний
 Lights	Свет
 Lights match the saved project	Освещение соответствует сохранённому проекту
-Live Blender / RRW:MTA output   Mouse wheel scrolls   Home/End jumps	Журнал Blender / RRW:MTA. Колесо — прокрутка, Home/End — начало/конец.
+Blender import log   Mouse wheel scrolls   Home/End jumps	Журнал импорта из Blender. Колесо — прокрутка, Home/End — начало/конец.
 Live session messages   Mouse wheel scrolls   Home/End jumps   Esc closes	Журнал сеанса. Колесо — прокрутка, Home/End — начало/конец, Esc — закрыть.
 Load	Загрузить
 Load another Eagle resource folder into the editor.	Открыть другой ресурс Eagle.

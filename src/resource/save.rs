@@ -322,7 +322,9 @@ fn write_scene_files_data(
         }
 
         let mut map = String::from("<map>\n");
-        map.push_str("    <info name=\"MTA:SA Eagle Edit\" author=\"MTA:SA Eagle Edit\" version=\"1.0\"></info>\n");
+        map.push_str(&format!(
+            "    <info name=\"{APP_NAME}\" author=\"{APP_NAME}\" version=\"1.0\"></info>\n"
+        ));
         for &(idx, placement) in placements_by_zone
             .get(zone.as_str())
             .map(Vec::as_slice)
@@ -7829,10 +7831,9 @@ fn update_save_as_meta_root(root: &Path) -> Result<(), String> {
         }
     }
     if info_lines.is_empty() {
-        info_lines.push(
-            "<info type=\"script\" name=\"MTA:SA Eagle Edit\" author=\"MTA:SA Eagle Edit\" description=\"Map edited with MTA:SA Eagle Edit\" version=\"1.0\"/>"
-                .to_string(),
-        );
+        info_lines.push(format!(
+            "<info type=\"script\" name=\"{APP_NAME}\" author=\"{APP_NAME}\" description=\"Map edited with {APP_NAME}\" version=\"1.0\"/>"
+        ));
     }
     if file_lines.is_empty() {
         file_lines.push("<file src=\"textures/textures.txd\" type=\"client\" />".to_string());

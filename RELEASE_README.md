@@ -1,11 +1,10 @@
-# Eagle Editor
+# SAMP Eagle Editor
 
 [Документация на русском](README.ru.md)
 
-SAMP Eagle Editor adds a **SA-MP 0.3.7** map preview to Eagle Editor.
-It also opens an Eagle/MTA resource as an
-interactive project for map preview, RenderWare asset editing, LOD generation,
-lighting, physics, validation, and repair.
+SAMP Eagle Editor previews the standard **SA-MP 0.3.7** client map and opens Eagle
+projects for RenderWare asset editing, LOD generation, lighting, physics,
+validation, and repair.
 
 > This is an early release. Back up production resources or keep them under
 > version control before using bulk repair, optimization, or save operations.
@@ -48,7 +47,8 @@ EagleEditor "/path/to/resource"
 
 ## Project format
 
-Open the root of an Eagle/MTA resource rather than an individual map or asset.
+To edit a project, open its resource directory. Existing MTA:SA XML map files
+are supported for compatibility.
 A typical project contains:
 
 ```text
@@ -108,9 +108,9 @@ same resource with another tool.
 ## Native Blender map builder
 
 Importing a `.blend` scene requires **Blender 4.2 or newer**. Eagle now includes
-the MTA Tool Kit workflow and uses its own shared DFF/TXD code, so DragonFF and
-the separate Tool Kit add-on are not required. RRW Material Tools remains
-optional for advanced material authoring.
+the RenderWare workflow and uses its own shared DFF/TXD code. Install
+`samp_eagle_toolkit.zip` in Blender to author map metadata. RRW Material Tools
+remains optional for advanced material authoring.
 
 Eagle checks the Blender install directory configured in **Preferences** first,
 then `BLENDER_PATH`, `blender` on `PATH`, and common installation locations. If
@@ -160,11 +160,13 @@ details.
 
 ## License
 
-Eagle Editor is distributed under the GNU General Public License v3.0.
+SAMP Eagle Editor is a GNU GPL version 3 fork of MTA Eagle Editor by Blue Eagle
+and its contributors. `SOURCE.txt` links to the source used to build this
+package. See `LICENSE` and `THIRD_PARTY_NOTICES.md` for the license and credits.
 
-## New in v0.1.10
+## New in v0.1.11
 
-The interface supports English and Russian. Language changes apply immediately
-and are saved for future sessions.
+New projects and the Blender add-on use the SAMP Eagle Editor name. Portable
+packages link to the matching source code and include the upstream credits.
 
-See the [release notes](https://github.com/just-deimos/SAMP-Eagle-Editor/releases/tag/v0.1.10) and the [upstream wiki](https://github.com/BlueEagle12/MTA-Eagle-Editor/wiki).
+See the [release notes](https://github.com/just-deimos/SAMP-Eagle-Editor/releases/tag/v0.1.11) and the [upstream wiki](https://github.com/BlueEagle12/MTA-Eagle-Editor/wiki).

@@ -1,13 +1,13 @@
 [package]
 name = "eagle-editor"
-version = "0.1.10"
+version = "0.1.11"
 edition = "2024"
 rust-version = "1.85"
 description = "Native 3D world and asset editor with SA-MP map preview"
 license = "GPL-3.0-only"
 repository = "https://github.com/just-deimos/SAMP-Eagle-Editor"
 readme = "README.md"
-keywords = ["mta", "renderware", "editor", "gta-sa"]
+keywords = ["samp", "renderware", "editor", "gta-sa"]
 categories = ["graphics", "game-development"]
 
 [dependencies]

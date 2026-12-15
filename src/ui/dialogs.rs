@@ -288,7 +288,7 @@ pub(crate) fn draw_blender_import_dialog(app: &AppState) {
     }
     ui_text(
         &app.ui_font,
-        tr("Live Blender / RRW:MTA output   Mouse wheel scrolls   Home/End jumps"),
+        tr("Blender import log   Mouse wheel scrolls   Home/End jumps"),
         rect.x + 24.0,
         rect.y + 126.0,
         ui_muted(),
