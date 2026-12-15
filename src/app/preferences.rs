@@ -1251,22 +1251,6 @@ pub(crate) fn save_custom_vehicle_dictionary_preferences(paths: &[PathBuf]) {
     save_preferences(&values);
 }
 
-pub(crate) fn load_vehicle_loader_resource_preference() -> Option<PathBuf> {
-    load_preferences()
-        .get("vehicle_loader_resource")
-        .map(|value| PathBuf::from(value.trim()))
-        .filter(|path| path.is_dir() && path.join("meta.xml").is_file())
-}
-
-pub(crate) fn save_vehicle_loader_resource_preference(path: &Path) {
-    let mut values = load_preferences();
-    values.insert(
-        "vehicle_loader_resource".to_string(),
-        path.to_string_lossy().trim().to_string(),
-    );
-    save_preferences(&values);
-}
-
 pub(crate) fn load_fog_strength_preference() -> f32 {
     load_preferences()
         .get("fog_strength")

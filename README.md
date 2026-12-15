@@ -15,7 +15,7 @@ of Blue Eagle and the original project's contributors.
 
 ## SA-MP map preview and interface language
 
-- Use **Default SA Map** to open the standard SA-MP map from your GTA: San Andreas installation.
+- Choose **Open SA-MP Map** to load the standard client map from your GTA: San Andreas installation.
 - Switch between English and Russian in the Project Manager or in **Preferences → General → Language**.
 - Read the [Russian documentation](README.ru.md) online or in the portable distribution.
 
@@ -36,11 +36,9 @@ of Blue Eagle and the original project's contributors.
   definition validation.
 - Day/night lights, material emitters, shadow-casting controls, and vertex-light
   preview and evaluation tools.
-- LOD coverage review with draw-distance preview, association overlays, density
-  warnings, and one-click generation for uncovered objects.
 - Physics authoring for breakable props, per-object overrides, and custom
   traffic-light behavior.
-- Race radar generation for the full San Andreas map area.
+- Vehicle browser with stock SA-MP model IDs, DFF/TXD preview, embedded collision, and local vehicle dictionaries.
 - Non-destructive WIP snapshots and versioned project metadata in
   `EagleScene.eaglescne`.
 
@@ -83,7 +81,7 @@ directly from the command line on either platform:
 EagleEditor "/path/to/resource"
 ```
 
-Choose **Default SA Map** in the Project Manager after setting the GTA: San
+Choose **Open SA-MP Map** in the Project Manager after setting the GTA: San
 Andreas folder to your SA-MP 0.3.7 installation. The editor loads the exterior
 world, including streamed objects and water, with SA-MP placements, assets, and
 client map overrides when present in that installation. This preview covers
@@ -100,7 +98,7 @@ Manager or open **Preferences → General**, select the language, and click
 
 ### Map changes and Pawn export
 
-In **Default SA Map**, use `Delete` to remove a world object. To move or rotate
+After opening the SA-MP map, use `Delete` to remove a world object. To move or rotate
 one, first use **Turn into placement** in its properties. Place new objects
 from the asset browser. Open **Map Changes** in the toolbar or the **File
 actions** menu to review additions and removals. Click a row for a loaded
@@ -116,7 +114,7 @@ exporter cannot represent in standard SA-MP 0.3.7 Pawn code.
 The filterscript creates objects at startup and applies removals when players
 connect. If you integrate the code into a gamemode, put the creation calls in
 its initialization callback and the `RemoveBuildingForPlayer` calls in
-`OnPlayerConnect`. Export before closing the default-map preview.
+`OnPlayerConnect`. Export before closing the SA-MP map.
 
 Drag the divider beside a panel to adjust its width and the space available to
 the viewport. Each tab remembers its widths during the editor session.
@@ -145,10 +143,6 @@ On Linux, install a native compiler toolchain, OpenGL development files, and
 X11 development files if they are not already present. See
 [CONTRIBUTING.md](CONTRIBUTING.md) for the project conventions and local checks.
 
-The LOD audit reads `eagleLoader/config.xml` relative to the working directory
-when it is available. Set `EAGLE_LOADER_CONFIG` to an explicit `config.xml`
-path when developing against a loader stored elsewhere.
-
 ## Project format
 
 An existing project is a resource directory containing Eagle's map and asset layout.
@@ -159,19 +153,11 @@ resource/
 ├── meta.xml
 ├── EagleScene.eaglescne
 ├── eagleZones.txt
-├── cull.map
-├── eagle_cull.lua
 ├── imgs/*.img
 └── zones/
     ├── **/*.map
     └── **/*.definition
 ```
-
-The **CULL** workspace authors axis-aligned water hiding volumes. Eagle stores
-them as `<cull type="water" ... />` entries in `cull.map` and installs the
-client runtime reference in `meta.xml` on save. While the local player is
-inside any volume, all map water elements are moved to dimension `65535`; on
-exit, every water element is restored to its original dimension.
 
 `EagleScene.eaglescne` stores editor-only, versioned project metadata such as
 lights, material emitters, shadow overrides, and editable collision shapes. It

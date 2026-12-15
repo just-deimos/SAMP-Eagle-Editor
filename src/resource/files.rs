@@ -3344,6 +3344,13 @@ pub(crate) fn gta_sa_img_files(gta_sa_dir: &Path) -> Vec<PathBuf> {
     out
 }
 
+pub(crate) fn gta_sa_img_files_by_priority(gta_sa_dir: &Path) -> Vec<PathBuf> {
+    let mut files = gta_sa_img_files(gta_sa_dir);
+    // When resolving a name, SA-MP assets take precedence over GTA archives.
+    files.sort_by_key(|file| !is_samp_asset_file(gta_sa_dir, file));
+    files
+}
+
 fn has_asset_extension(path: &Path, extension: &str) -> bool {
     path.extension()
         .and_then(|ext| ext.to_str())

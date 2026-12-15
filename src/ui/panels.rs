@@ -397,7 +397,7 @@ pub(crate) fn draw_panel(app: &mut AppState, viewport: Rect) {
     draw_rrect(12.0, 10.0, 3.0, 38.0, 1.5, ui_accent());
     ui_text_bold(APP_NAME, 24.0, 24.0, 19, WHITE);
     let path = if app.options.launch_mode == LaunchMode::DefaultMap {
-        std::borrow::Cow::Borrowed(tr("Default SA Map — temporary edits"))
+        std::borrow::Cow::Borrowed(tr("SA-MP Map — temporary edits"))
     } else {
         app.root.to_string_lossy()
     };
@@ -484,7 +484,7 @@ pub(crate) fn draw_panel(app: &mut AppState, viewport: Rect) {
         draw_text_tooltip(
             &app.ui_font,
             more_rect,
-            tr("More tools, including LOD audits, texture review, and vertex lighting."),
+            tr("More tools, including texture review, vertex lighting, and water."),
         );
     }
 
@@ -1176,7 +1176,6 @@ pub(crate) fn draw_panel(app: &mut AppState, viewport: Rect) {
                 draw_vehicle_panel(app);
                 draw_vehicle_details_panel(app);
                 draw_vehicle_dictionary_manager(app);
-                draw_vehicle_build_dialog(app);
                 draw_vehicle_collision_copy_dialog(app);
             }
             draw_vehicle_photo_overlay(app);

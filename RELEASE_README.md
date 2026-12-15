@@ -32,7 +32,7 @@ chmod +x EagleEditor
 ```
 
 To preview the standard SA-MP client map, choose the GTA: San Andreas folder
-with SA-MP 0.3.7 installed and select **Default SA Map** in the Project Manager.
+with SA-MP 0.3.7 installed and select **Open SA-MP Map** in the Project Manager.
 Edits in this preview are temporary.
 
 To switch the interface language, choose **English** or **Русский** in the
@@ -77,9 +77,8 @@ need to be listed in `meta.xml` and is not read by the runtime loader.
   validation on background workers.
 - Day/night lights, material emitters, shadow controls, and vertex-light
   preview and evaluation.
-- LOD coverage and draw-distance review tools.
 - Breakable prop physics and custom GTA traffic-light authoring.
-- Race radar generation for the full San Andreas map area.
+- Vehicle browser with stock SA-MP model IDs, DFF/TXD preview, embedded collision, and local vehicle dictionaries.
 - WIP snapshots that keep unfinished work separate from the live resource.
 
 ## Viewport controls

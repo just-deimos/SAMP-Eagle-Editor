@@ -474,6 +474,10 @@ mod tests {
         );
         let archives = gta_sa_img_files(&root);
         assert_eq!(archives, [root.join(GTA_SA_MARKER_FILE), samp_img.clone()]);
+        assert_eq!(
+            gta_sa_img_files_by_priority(&root),
+            [samp_img.clone(), root.join(GTA_SA_MARKER_FILE)]
+        );
         assert_eq!(parse_img(&samp_img)[0].name, "room.dff");
         fs::remove_dir_all(root).unwrap();
     }

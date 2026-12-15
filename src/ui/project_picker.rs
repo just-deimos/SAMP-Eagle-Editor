@@ -311,10 +311,14 @@ fn project_default_map_rect() -> Rect {
 }
 
 fn project_picker_launch_default_map(picker: &mut ProjectPicker) -> Option<LoadJob> {
+    if !load_gta_sa_dir_preference().join("samp.dll").is_file() {
+        picker.status = tr("Select a GTA: San Andreas folder with SA-MP 0.3.7 installed.").into();
+        return None;
+    }
     let mut options = picker.options.clone();
     // Keep all editor scratch writes outside the game installation.
     options.root = env::temp_dir().join(format!(
-        "eagle_default_sa_map_{}_{}",
+        "eagle_samp_map_{}_{}",
         std::process::id(),
         SystemTime::now()
             .duration_since(SystemTime::UNIX_EPOCH)
@@ -323,8 +327,8 @@ fn project_picker_launch_default_map(picker: &mut ProjectPicker) -> Option<LoadJ
     ));
     if let Err(err) = fs::create_dir_all(&options.root) {
         picker.status = ui_format!(
-            "Could not create SA map workspace: {err}",
-            "Не удалось подготовить просмотр карты SA: {err}"
+            "Could not create SA-MP map workspace: {err}",
+            "Не удалось подготовить рабочую папку карты SA-MP: {err}"
         );
         return None;
     }
@@ -1558,7 +1562,7 @@ pub(crate) fn draw_project_picker(picker: &mut ProjectPicker) {
     text_button(
         &picker.ui_font,
         project_default_map_rect(),
-        tr("Default SA Map"),
+        tr("Open SA-MP Map"),
         picker.launcher_focus == 4,
     );
 
@@ -1566,7 +1570,7 @@ pub(crate) fn draw_project_picker(picker: &mut ProjectPicker) {
         draw_text_tooltip(
             &picker.ui_font,
             project_default_map_rect(),
-            tr("Preview the installed GTA:SA or SA-MP world. Changes are temporary."),
+            tr("Open the installed SA-MP 0.3.7 map and export your edits to Pawn."),
         );
     }
 

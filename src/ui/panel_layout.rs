@@ -211,7 +211,6 @@ pub(crate) fn update_panel_resize_input(app: &mut AppState, mouse: Vec2) -> bool
     if !app.options.ui
         || app.context_menu.is_some()
         || app.vehicle_browser.manage_dictionaries
-        || app.vehicle_browser.build_dialog.is_some()
         || app.vehicle_browser.collision_copy_dialog.is_some()
         || (app.active_tab == AppTab::Vehicles && app.vehicle_browser.photo_mode)
         || app.camera.looking
@@ -290,7 +289,6 @@ pub(crate) fn draw_panel_resize_handles(app: &AppState) {
     if app.active_tab == AppTab::Vehicles
         && (app.vehicle_browser.photo_mode
             || app.vehicle_browser.manage_dictionaries
-            || app.vehicle_browser.build_dialog.is_some()
             || app.vehicle_browser.collision_copy_dialog.is_some())
     {
         return;

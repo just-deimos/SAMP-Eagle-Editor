@@ -8145,7 +8145,6 @@ fn day_night_asset_writer_running(app: &AppState) -> bool {
         || app.instance_lod_removal_job.is_some()
         || app.water_texture_conversion_job.is_some()
         || app.preview_world_uv_job.is_some()
-        || app.vehicle_build_rx.is_some()
         || app.vehicle_browser.texture_replace_rx.is_some()
         || app.vehicle_browser.collision_copy_rx.is_some()
         || app.bake_job.is_some()

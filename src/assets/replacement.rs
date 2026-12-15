@@ -3221,7 +3221,6 @@ pub(crate) fn app_tab_tooltip(tab: AppTab) -> &'static str {
 pub(crate) fn app_tabs_for_mode(mode: LaunchMode) -> Vec<AppTab> {
     let tabs = [
         AppTab::Preview,
-        AppTab::LodAudit,
         AppTab::TextureReview,
         AppTab::Scene,
         AppTab::Vehicles,
@@ -3231,8 +3230,6 @@ pub(crate) fn app_tabs_for_mode(mode: LaunchMode) -> Vec<AppTab> {
         AppTab::Lights,
         AppTab::Bake,
         AppTab::Water,
-        AppTab::Cull,
-        AppTab::Race,
     ];
     tabs.into_iter()
         .filter(|tab| mode != LaunchMode::Editor || !matches!(tab, AppTab::Preview | AppTab::Bake))

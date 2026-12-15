@@ -10912,7 +10912,6 @@ pub(crate) fn editor_text_input_active(app: &AppState) -> bool {
         && app.asset_browser.search_active;
     let vehicle_text_active = app.active_tab == AppTab::Vehicles
         && (app.vehicle_browser.search_active
-            || app.vehicle_browser.build_dialog.is_some()
             || app.vehicle_browser.collision_copy_dialog.is_some());
     let editing_text_active = app.active_tab == AppTab::Editing
         && (app.editing.search_active

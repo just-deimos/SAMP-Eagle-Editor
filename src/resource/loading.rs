@@ -545,10 +545,7 @@ where
 
 fn scene_img_files(root: &Path, source: LoadSceneSource, gta_sa_dir: &Path) -> Vec<PathBuf> {
     let mut files = collect_scene_img_files(root, source);
-    let mut game_files = gta_sa_img_files(gta_sa_dir);
-    // Keep project assets first; patches shipped with SA-MP take priority over GTA archives.
-    game_files.sort_by_key(|file| !is_samp_asset_file(gta_sa_dir, file));
-    files.extend(game_files);
+    files.extend(gta_sa_img_files_by_priority(gta_sa_dir));
     files
 }
 
@@ -1255,13 +1252,6 @@ impl LoadJob {
             custom_vehicle_dictionaries,
             vehicle_folder_picker_rx: None,
             vehicle_dictionary_scan_rx: None,
-            vehicle_loader_resource: load_vehicle_loader_resource_preference(),
-            vehicle_loader_membership: HashSet::new(),
-            vehicle_loader_categories: Vec::new(),
-            vehicle_loader_used_categories: HashSet::new(),
-            vehicle_loader_picker_rx: None,
-            vehicle_loader_scan_rx: None,
-            vehicle_build_rx: None,
             validation_cache: None,
             validation_action_category: ValidationActionCategory::default(),
             duplicate_placement_scan_rx: None,
@@ -1507,8 +1497,7 @@ impl LoadJob {
         app.autosave_dirty_snapshot = Some(autosave_dirty_snapshot(&app));
         if app.options.launch_mode == LaunchMode::DefaultMap {
             app.status_message =
-                "Default SA map loaded. Changes are temporary; saving is not supported yet."
-                    .to_string();
+                "SA-MP map loaded. Export your edits to Pawn before closing.".to_string();
         } else if source == LoadSceneSource::Autosave {
             app.status_message =
                 "Recovery copy restored. Save writes it into the resource; Save WIP keeps a separate working copy."
@@ -1538,7 +1527,6 @@ impl LoadJob {
         if !app.custom_vehicle_dictionaries.is_empty() {
             start_custom_vehicle_dictionary_scan(&mut app);
         }
-        start_vehicle_loader_scan(&mut app);
         println!("{}", app.loaded_message);
         app
     }
@@ -1791,13 +1779,6 @@ pub(crate) async fn load_app_with_source(
         custom_vehicle_dictionaries,
         vehicle_folder_picker_rx: None,
         vehicle_dictionary_scan_rx: None,
-        vehicle_loader_resource: load_vehicle_loader_resource_preference(),
-        vehicle_loader_membership: HashSet::new(),
-        vehicle_loader_categories: Vec::new(),
-        vehicle_loader_used_categories: HashSet::new(),
-        vehicle_loader_picker_rx: None,
-        vehicle_loader_scan_rx: None,
-        vehicle_build_rx: None,
         validation_cache: None,
         validation_action_category: ValidationActionCategory::default(),
         duplicate_placement_scan_rx: None,
@@ -2070,7 +2051,6 @@ pub(crate) async fn load_app_with_source(
     if !app.custom_vehicle_dictionaries.is_empty() {
         start_custom_vehicle_dictionary_scan(&mut app);
     }
-    start_vehicle_loader_scan(&mut app);
     println!("{}", app.loaded_message);
     app
 }

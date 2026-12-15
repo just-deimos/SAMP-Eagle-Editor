@@ -2075,6 +2075,8 @@ enum TransformSpace {
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum AppTab {
     Preview,
+    // Kept while the old project tools still share scene, save and history code.
+    #[allow(dead_code)]
     LodAudit,
     TextureReview,
     Scene,
@@ -2085,7 +2087,9 @@ enum AppTab {
     Lights,
     Bake,
     Water,
+    #[allow(dead_code)]
     Cull,
+    #[allow(dead_code)]
     Race,
     Simulate,
 }
@@ -4245,45 +4249,6 @@ enum VehicleDictionaryScanUpdate {
     Complete(Vec<VehicleAsset>),
 }
 
-#[derive(Clone)]
-struct VehicleBuildDialog {
-    name: String,
-    category: String,
-    categories: Vec<String>,
-    category_used: HashSet<String>,
-    category_dropdown_open: bool,
-    category_scroll: f32,
-    category_manager_open: bool,
-    category_manager_scroll: f32,
-    category_new: String,
-    category_new_cursor: usize,
-    category_new_anchor: Option<usize>,
-    base_model: String,
-    base_search: String,
-    base_dropdown_open: bool,
-    base_scroll: f32,
-    wheel_front: String,
-    wheel_rear: String,
-    wheel_width: String,
-    new_vehicle: bool,
-    active_field: Option<usize>,
-    cursor: usize,
-    selection_anchor: Option<usize>,
-    handling: Vec<(&'static str, String)>,
-    handling_dropdown: Option<usize>,
-}
-
-struct VehicleBuildResult {
-    message: String,
-    loader: VehicleLoaderScanResult,
-}
-
-struct VehicleLoaderScanResult {
-    membership: HashSet<String>,
-    categories: Vec<String>,
-    used_categories: HashSet<String>,
-}
-
 struct VehicleBrowserState {
     search: String,
     cursor: usize,
@@ -4296,7 +4261,6 @@ struct VehicleBrowserState {
     dictionary_scroll_drag: bool,
     list_scroll_drag: bool,
     list_scroll_grab_offset_y: f32,
-    build_dialog: Option<VehicleBuildDialog>,
     preview_mesh: Option<RenderMesh>,
     embedded_collision: Option<CollisionMesh>,
     preview_key: String,
@@ -4371,7 +4335,6 @@ impl Default for VehicleBrowserState {
             dictionary_scroll_drag: false,
             list_scroll_drag: false,
             list_scroll_grab_offset_y: 0.0,
-            build_dialog: None,
             preview_mesh: None,
             embedded_collision: None,
             preview_key: String::new(),
@@ -4887,13 +4850,6 @@ struct AppState {
     custom_vehicle_dictionaries: Vec<PathBuf>,
     vehicle_folder_picker_rx: Option<mpsc::Receiver<Result<Option<PathBuf>, String>>>,
     vehicle_dictionary_scan_rx: Option<mpsc::Receiver<VehicleDictionaryScanUpdate>>,
-    vehicle_loader_resource: Option<PathBuf>,
-    vehicle_loader_membership: HashSet<String>,
-    vehicle_loader_categories: Vec<String>,
-    vehicle_loader_used_categories: HashSet<String>,
-    vehicle_loader_picker_rx: Option<mpsc::Receiver<Result<Option<PathBuf>, String>>>,
-    vehicle_loader_scan_rx: Option<mpsc::Receiver<Result<VehicleLoaderScanResult, String>>>,
-    vehicle_build_rx: Option<mpsc::Receiver<Result<VehicleBuildResult, String>>>,
     validation_cache: Option<ValidationSummary>,
     validation_action_category: ValidationActionCategory,
     duplicate_placement_scan_rx: Option<mpsc::Receiver<DuplicatePlacementScanUpdate>>,
@@ -5626,7 +5582,7 @@ async fn main() {
                 if let Some(mut job) = job_slot.take() {
                     let done = job.step();
                     let label = if job.options.launch_mode == LaunchMode::DefaultMap {
-                        Path::new("Default SA Map")
+                        Path::new(tr("SA-MP Map"))
                     } else {
                         &job.root
                     };
@@ -5673,9 +5629,6 @@ async fn main() {
                 poll_load_picker(app);
                 poll_vehicle_folder_picker(app);
                 poll_custom_vehicle_dictionary_scan(app);
-                poll_vehicle_loader_picker(app);
-                poll_vehicle_loader_scan(app);
-                poll_vehicle_build(app);
                 poll_vehicle_reload(app);
                 poll_vehicle_texture_export(app);
                 poll_vehicle_texture_replace(app);
@@ -5828,7 +5781,6 @@ async fn main() {
                     && app.lod_batch_dialog.is_none()
                     && app.confirm_dialog.is_none()
                     && !app.vehicle_browser.manage_dictionaries
-                    && app.vehicle_browser.build_dialog.is_none()
                     && !app.save_log_open
                     && app.txd_cleanup_job.is_none()
                     && app.asset_optimization_scan_rx.is_none()

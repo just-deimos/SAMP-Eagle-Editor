@@ -180,10 +180,10 @@ mod tests {
         }));
         assert_eq!(rows.len(), russian_messages().len());
         assert_eq!(
-            UiLanguage::Russian.text("Default SA Map"),
-            "Карта SA по умолчанию"
+            UiLanguage::Russian.text("Open SA-MP Map"),
+            "Открыть карту SA-MP"
         );
-        assert_eq!(UiLanguage::English.text("Default SA Map"), "Default SA Map");
+        assert_eq!(UiLanguage::English.text("Open SA-MP Map"), "Open SA-MP Map");
         assert_eq!(UiLanguage::Russian.text("example.dff"), "example.dff");
     }
 }

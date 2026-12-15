@@ -51,7 +51,8 @@ Create a map project, reopen recent work, or edit external objects and IMG files
 Create a separate resource copy. Your currently loaded resource is not changed.	Создать отдельную копию открытого ресурса.
 Cut Selected	Разрезать выбранные
 Darkens the existing bake	Затемняет текущий результат
-Default SA Map	Карта SA по умолчанию
+Open SA-MP Map	Открыть карту SA-MP
+SA-MP Map	Карта SA-MP
 Delete	Удалить
 Disable only when the Blender scene is already partitioned for streaming	Отключайте, только если сцена Blender уже разбита для стриминга.
 Drop Light_List.xml on the window to import	Перетащите Light_List.xml в окно для импорта.
@@ -122,7 +123,7 @@ Missing COL Assignments	Нет привязки COL
 Missing only	Только отсутствующие
 Mode	Режим
 More	Ещё
-More tools, including LOD audits, texture review, and vertex lighting.	Дополнительные инструменты для проверки LOD, текстур и вершинного света.
+More tools, including texture review, vertex lighting, and water.	Дополнительные инструменты для проверки текстур, вершинного освещения и воды.
 New object/DFF name (letters, numbers, underscores, and hyphens):	Имя нового объекта или DFF. Допустимы буквы, цифры, подчёркивания и дефисы.
 New Project	Новый проект
 New texture name (materials and faces will not be changed):	Имя копии текстуры. Материалы и грани сохранят текущую текстуру.
@@ -152,7 +153,9 @@ Place Vehicle	Разместить транспорт
 Play	Запустить
 Plugin changes take effect when you save.	Изменения вступят в силу после сохранения.
 Preferences	Настройки
-Preview the installed GTA:SA or SA-MP world. Changes are temporary.	Открыть карту установленной GTA:SA или SA-MP для временного просмотра.
+Open the installed SA-MP 0.3.7 map and export your edits to Pawn.	Открыть карту установленного SA-MP 0.3.7 и экспортировать правки в Pawn.
+Select a GTA: San Andreas folder with SA-MP 0.3.7 installed.	Укажите папку GTA: San Andreas с установленным SA-MP 0.3.7.
+SA-MP map loaded. Export your edits to Pawn before closing.	Карта SA-MP загружена. Перед закрытием экспортируйте правки в Pawn.
 Profile	Профиль
 Project Name	Имя проекта
 Project Root (parent folder)	Родительская папка проекта
@@ -320,8 +323,6 @@ Done	Готово
 Double	Удвоить
 Double-click to teleport	Двойной щелчок — переместиться
 Drag to resize panel	Перетащите для изменения ширины панели
-Duplicate / Load	Копировать / загрузить
-Duplicate / Load Vehicle	Копировать / загрузить транспорт
 Edge Snap	Привязка к рёбрам
 Editing	Редактирование
 Editing: Collision	Редактирование коллизии
@@ -514,7 +515,12 @@ Search material name or ID...	Поиск материала по имени ил
 Search or type animation name	Поиск или ввод имени анимации
 Search textures...	Поиск текстур…
 Search type or id	Поиск по типу или ID
-Search vehicle, DFF, TXD	Поиск транспорта, DFF или TXD
+Search model ID, name, DFF or TXD	Поиск по ID модели, имени, DFF или TXD
+Stock	Стандартный
+Custom	Свой
+Stock vehicle collision	Коллизия стандартного транспорта
+Stock vehicle collision is available for preview.	Коллизию стандартного транспорта можно просмотреть.
+To edit a local copy, add a folder containing its DFF and TXD with Add Dictionary.	Чтобы редактировать свою копию, нажмите «Добавить словарь» и укажите папку с её DFF и TXD.
 Select a detail element and its LOD element.	Выберите детальный элемент и его LOD.
 Select a flagged model from the review list.	Выберите отмеченную модель из списка проверки.
 Select a live element first.	Выберите действующий элемент.
@@ -534,7 +540,6 @@ Selected material is highlighted in yellow.	Выбранный материал 
 Selected Zone	Выбранная зона
 Selection	Выбор
 Self LOD	LOD на себя
-Set Loader	Указать загрузчик
 Set selected material texture	Назначить текстуру выбранному материалу
 Shadow Casting: Disabled	Отбрасывание тени выключено
 Shadow Casting: Enabled	Отбрасывание тени включено
@@ -607,7 +612,7 @@ Create and adjust water planes.	Создание и настройка плос�
 Create water hiding volumes stored as .map entries.	Создание зон скрытия воды с сохранением в .map.
 Create and edit race tracks, checkpoints, and radar settings.	Создание трасс, контрольных точек и настройка радара.
 Test the project in simulation mode.	Проверка проекта в режиме симуляции.
-Default SA Map — temporary edits	Карта SA по умолчанию — временные изменения
+SA-MP Map — temporary edits	Карта SA-MP — временные изменения
 Load resource	Открыть ресурс
 Select (1)	Выбор (1)
 Move (2)	Перемещение (2)

@@ -14395,7 +14395,7 @@ pub(crate) fn find_dff_entry(root: &Path, dff_name: &str) -> Option<ImgEntry> {
         return Some(entry);
     }
     let mut img_files = collect_resource_img_files(root);
-    img_files.extend(gta_sa_img_files(&load_gta_sa_dir_preference()));
+    img_files.extend(gta_sa_img_files_by_priority(&load_gta_sa_dir_preference()));
     for path in img_files {
         for img_entry in parse_img(&path) {
             if lower(&img_entry.name) == target {
