@@ -8,15 +8,14 @@
 [![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux-4b5563)](#download)
 [![License](https://img.shields.io/badge/license-GPL--3.0-green)](LICENSE)
 
-SAMP Eagle Editor previews the standard SA-MP 0.3.7 client map directly from
-your GTA: San Andreas installation. Open an Eagle project to edit placements,
-RenderWare assets, LODs, lighting, and physics. The editor is a GPL-3.0-only
-fork of MTA Eagle Editor by Blue Eagle and its contributors.
+SAMP Eagle Editor is a fork of Eagle Editor with support for the standard
+SA-MP 0.3.7 map. It is distributed under GPL-3.0-only and builds on the work
+of Blue Eagle and the original project's contributors.
 [Original project](https://github.com/BlueEagle12/MTA-Eagle-Editor)
 
 ## SA-MP map preview and interface language
 
-- Use **Default SA Map** to open the client map with SA-MP placements, model overrides, and the Area 69 searchlight fixtures.
+- Use **Default SA Map** to open the standard SA-MP map from your GTA: San Andreas installation.
 - Switch between English and Russian in the Project Manager or in **Preferences → General → Language**.
 - Read the [Russian documentation](README.ru.md) online or in the portable distribution.
 
@@ -71,8 +70,8 @@ code-signed. Verify the archive checksum below before choosing **Run anyway**.
 The Linux build requires an x86-64 desktop with X11 and OpenGL drivers.
 
 ```bash
-tar -xzf EagleEditor-v0.1.12-linux-x86_64.tar.gz
-cd EagleEditor-v0.1.12-linux-x86_64
+tar -xzf EagleEditor-v0.1.13-linux-x86_64.tar.gz
+cd EagleEditor-v0.1.13-linux-x86_64
 chmod +x EagleEditor
 ./EagleEditor
 ```
@@ -111,8 +110,8 @@ Choose **CreateObject** for standard global objects or **CreateDynamicObject**
 for the Streamer plugin. **Export Pawn** saves a `.pwn` filterscript and **Copy
 Pawn** copies the same source. The export includes both lists regardless of
 the display filter. World removals use the original model and coordinates,
-including any linked LODs the editor removed. Client-scripted searchlights and
-models unavailable in stock SA-MP 0.3.7 are marked when they cannot be exported.
+including any linked LODs the editor removed. The list identifies entries the
+exporter cannot represent in standard SA-MP 0.3.7 Pawn code.
 
 The filterscript creates objects at startup and applies removals when players
 connect. If you integrate the code into a gamemode, put the creation calls in

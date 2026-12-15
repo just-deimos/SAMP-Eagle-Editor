@@ -173,7 +173,7 @@ fn removed_placement(
 ) -> MapChange {
     let model = model_id(id).or_else(|| (id == "-1").then_some(-1));
     let note = if scripted {
-        Some("Client-scripted searchlight. Removal with RemoveBuildingForPlayer is unverified.")
+        Some("Client-scripted object. Removal with RemoveBuildingForPlayer is unverified.")
     } else if model.is_none() || position.is_none() || radius.is_none() {
         Some("Invalid world removal model, position or radius.")
     } else {
@@ -593,7 +593,7 @@ mod tests {
         let code = generate_pawn_map(&rows, PawnObjectMode::Native);
         assert_eq!(rows.len(), 3);
         assert!(rows.iter().all(|row| !row.is_exportable()));
-        assert!(code.contains("Client-scripted searchlight"));
+        assert!(code.contains("Client-scripted object"));
         assert!(code.contains("custom?Call()"));
         assert!(!code.contains("RemoveBuildingForPlayer("));
         assert!(!code.contains("CreateObject("));

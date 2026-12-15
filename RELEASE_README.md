@@ -2,9 +2,8 @@
 
 [Документация на русском](README.ru.md)
 
-SAMP Eagle Editor previews the standard **SA-MP 0.3.7** client map and opens Eagle
-projects for RenderWare asset editing, LOD generation, lighting, physics,
-validation, and repair.
+SAMP Eagle Editor is a fork of Eagle Editor with support for the standard
+**SA-MP 0.3.7** map.
 
 > This is an early release. Back up production resources or keep them under
 > version control before using bulk repair, optimization, or save operations.
@@ -164,10 +163,10 @@ SAMP Eagle Editor is a GNU GPL version 3 fork of MTA Eagle Editor by Blue Eagle
 and its contributors. `SOURCE.txt` links to the source used to build this
 package. See `LICENSE` and `THIRD_PARTY_NOTICES.md` for the license and credits.
 
-## New in v0.1.12
+## New in v0.1.13
 
 Open **Map Changes** to review additions and removals and export a Pawn
 filterscript using `CreateObject` or Streamer's `CreateDynamicObject`. World
 removals use `RemoveBuildingForPlayer` at the original map coordinates.
 
-See the [release notes](https://github.com/just-deimos/SAMP-Eagle-Editor/releases/tag/v0.1.12) and the [upstream wiki](https://github.com/BlueEagle12/MTA-Eagle-Editor/wiki).
+See the [release notes](https://github.com/just-deimos/SAMP-Eagle-Editor/releases/tag/v0.1.13) and the [upstream wiki](https://github.com/BlueEagle12/MTA-Eagle-Editor/wiki).
