@@ -1,7 +1,7 @@
 # Eagle Editor
 
-Eagle Editor is a native 3D world and asset editor for
-**Multi Theft Auto: San Andreas**. It opens an Eagle/MTA resource as an
+SAMP Eagle Editor adds a **SA-MP 0.3.7** map preview to Eagle Editor.
+It also opens an Eagle/MTA resource as an
 interactive project for map preview, RenderWare asset editing, LOD generation,
 lighting, physics, validation, and repair.
 
@@ -30,6 +30,10 @@ The Linux build requires an x86-64 X11 desktop and working OpenGL drivers.
 chmod +x EagleEditor
 ./EagleEditor
 ```
+
+To preview the standard SA-MP client map, choose the GTA: San Andreas folder
+with SA-MP 0.3.7 installed and select **Default SA Map** in the Project Manager.
+Edits in this preview are temporary.
 
 On either platform, a resource can also be opened directly:
 
@@ -145,7 +149,7 @@ The complete documentation is maintained in the
   `logs/blender-import.log` in the project.
 
 Report reproducible problems on the
-[GitHub issue tracker](https://github.com/BlueEagle12/MTA-Eagle-Editor/issues)
+[GitHub issue tracker](https://github.com/just-deimos/SAMP-Eagle-Editor/issues)
 with the operating system, steps to reproduce, and relevant project or log
 details.
 
@@ -153,10 +157,9 @@ details.
 
 Eagle Editor is distributed under the GNU General Public License v3.0.
 
-## New in v0.1.8
+## New in v0.1.9
 
-Open standard MTA map resources, register placement files through **Scene → Placement files…**, and create or reassign Eagle zones. Save modes preserve map destinations and unsupported XML data. **Default SA Map** in the Project Manager loads the installed game's exterior world for temporary preview; saving is disabled in this standalone mode.
+The map preview loads SA-MP placements, assets, and client map overrides from
+your installation. It includes the seven Area 69 searchlight fixtures as geometry.
 
-DFF Editing adds a dedicated Vehicle tab with hierarchy validation, material/dummy presets, embedded VLO and collision generation, plus same-DFF internal element and pivot tools. Preferences adds Blender installation selection/search and a Plugins tab. Material plugins are separate installs; no material plugin is bundled.
-
-See the [v0.1.8 release notes](https://github.com/BlueEagle12/MTA-Eagle-Editor/releases/tag/v0.1.8) and [wiki](https://github.com/BlueEagle12/MTA-Eagle-Editor/wiki) for details.
+See the [release notes](https://github.com/just-deimos/SAMP-Eagle-Editor/releases/tag/v0.1.9) and the [upstream wiki](https://github.com/BlueEagle12/MTA-Eagle-Editor/wiki).

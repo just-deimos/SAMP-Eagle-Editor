@@ -36,24 +36,24 @@ archives and their checksum manifest.
 
 ## Release notes
 
-Use a short `## What's Changed` section with reader-facing bullets. Lead with
+Use a short `### What's Changed` section with reader-facing bullets. Lead with
 features and fixes that change editor or in-game behavior, then end with the
 full comparison link:
 
 ```md
-## What's Changed
+### What's Changed
 
 - Added …
 - Improved …
 - Fixed …
 
-**Full Changelog**: https://github.com/BlueEagle12/MTA-Eagle-Editor/compare/vPREVIOUS...vX.Y.Z
+[Full changelog](https://github.com/just-deimos/SAMP-Eagle-Editor/compare/vPREVIOUS...vX.Y.Z)
 ```
 
 Keep bullets concrete: say what users can now do and what observable issue was
 fixed. Mention platform or packaging changes when they affect installation.
-Use GitHub-generated notes when no curated notes are needed; the release
-workflow already generates this format for pushed tags.
+Add the release notes to `CHANGELOG.md` under a `## vX.Y.Z` heading. The
+workflow uses that section as the release description.
 
 ## Checklist
 
@@ -81,8 +81,8 @@ workflow already generates this format for pushed tags.
 
 ## Automation
 
-`.github/workflows/release-builds.yml` runs for `v*` tag pushes. It builds the
-Linux and Windows packages, bundles the checksums, and publishes a GitHub
-release with `--generate-notes --verify-tag`. Keep the asset names produced by
-`scripts/package_release.py` stable so local packages and CI releases remain
-interchangeable.
+Enable GitHub Actions on the fork. `.github/workflows/release-builds.yml` runs
+for `v*` tag pushes and can also be started in the Actions tab. It builds the
+Linux and Windows packages and verifies their checksums. A tag that matches the
+Cargo package version publishes a GitHub release. A manual run on a branch
+provides the release archives as the `github-release-ready` workflow artifact.

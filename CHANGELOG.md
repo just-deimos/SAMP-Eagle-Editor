@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.1.9
+
+### What's Changed
+
+- Preview the standard SA-MP 0.3.7 client map from your GTA: San Andreas installation using **Default SA Map**.
+- Load SA-MP placements, models, textures, and collisions, including the stock client model replacements.
+- Show the seven Area 69 searchlight fixtures. Their animated beams are handled by the game client.
+- Download portable Windows and Linux builds with SHA-256 checksums from GitHub Releases.
+
+[Full changelog](https://github.com/just-deimos/SAMP-Eagle-Editor/compare/ae5e1a600868ee9d66d8f73cf5277ce9459c37e3...v0.1.9)
+
 ## v0.1.8 — 2026-10-07
 
 - Added standard MTA:SA `.map` support, project-relative map registration, placement reassignment, and preservation of map metadata, comments, unsupported elements, and nested data when saving.

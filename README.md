@@ -1,19 +1,22 @@
-# Eagle Editor
+# SAMP Eagle Editor
 
-**A native 3D world and asset editor for Multi Theft Auto: San Andreas.**
+**A native 3D world and asset editor with SA-MP 0.3.7 map preview.**
 
-[![Release](https://img.shields.io/badge/release-v0.1.8-2563eb)](https://github.com/BlueEagle12/MTA-Eagle-Editor/releases)
+[![Release](https://img.shields.io/github/v/release/just-deimos/SAMP-Eagle-Editor)](https://github.com/just-deimos/SAMP-Eagle-Editor/releases)
 [![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux-4b5563)](#download)
 [![License](https://img.shields.io/badge/license-GPL--3.0-green)](LICENSE)
 
-Eagle Editor opens an Eagle/MTA resource as an interactive 3D project. Preview
+This fork of [MTA Eagle Editor](https://github.com/BlueEagle12/MTA-Eagle-Editor)
+adds support for the standard SA-MP client map. Eagle Editor also opens
+Eagle/MTA resources as interactive 3D projects. Preview
 the complete map, inspect and edit RenderWare assets, build LODs, repair common
 asset problems, configure lighting and physics, and save the result back to the
 resource without moving between several separate tools.
 
-## What’s new in 0.1.7
+## What’s new in 0.1.9
 
-- Added resizable side panels across all tabs, with widths remembered per tab during the session.
+- Load the standard SA-MP 0.3.7 client map from your GTA: San Andreas installation.
+- Preview SA-MP placements, model overrides, and all seven Area 69 searchlight fixtures.
 
 > [!IMPORTANT]
 > Eagle Editor is an early public release. Keep a backup or use version control for
@@ -43,7 +46,7 @@ resource without moving between several separate tools.
 ## Download
 
 Prebuilt Windows and Linux packages are available on the
-[GitHub Releases page](https://github.com/BlueEagle12/MTA-Eagle-Editor/releases).
+[GitHub Releases page](https://github.com/just-deimos/SAMP-Eagle-Editor/releases).
 Each release includes a `SHA256SUMS.txt` file for archive verification.
 Maintainers should follow [RELEASING.md](RELEASING.md) when preparing a new
 version.
@@ -66,8 +69,8 @@ code-signed. Verify the archive checksum below before choosing **Run anyway**.
 The Linux build requires an x86-64 desktop with X11 and OpenGL drivers.
 
 ```bash
-tar -xzf EagleEditor-v0.1.8-linux-x86_64.tar.gz
-cd EagleEditor-v0.1.8-linux-x86_64
+tar -xzf EagleEditor-v0.1.9-linux-x86_64.tar.gz
+cd EagleEditor-v0.1.9-linux-x86_64
 chmod +x EagleEditor
 ./EagleEditor
 ```
@@ -79,10 +82,11 @@ directly from the command line on either platform:
 EagleEditor "/path/to/resource"
 ```
 
-Choose **Default SA Map** in the Project Manager to load the original exterior
-world, including streamed map objects and water, from your configured SA
-installation. Changes in this mode are temporary; Save, Save WIP, Save As, and
-autosave are disabled until support for preserving map changes is added.
+Choose **Default SA Map** in the Project Manager after setting the GTA: San
+Andreas folder to your SA-MP 0.3.7 installation. The editor loads the exterior
+world, including streamed objects and water, with SA-MP placements, assets, and
+client map overrides when present in that installation. This preview covers
+the built-in client map. Edits in this mode are temporary.
 
 On first start, Eagle asks for the GTA: San Andreas installation folder and
 verifies it by checking for `models/gta3.img`. The selected path is stored in
@@ -98,8 +102,8 @@ Eagle Editor requires Rust 1.85 or newer. Clone the repository, then build and
 test it from the repository root:
 
 ```bash
-git clone https://github.com/BlueEagle12/MTA-Eagle-Editor.git
-cd MTA-Eagle-Editor
+git clone https://github.com/just-deimos/SAMP-Eagle-Editor.git
+cd SAMP-Eagle-Editor
 cargo test --locked
 cargo build --release --locked
 ```
@@ -249,7 +253,7 @@ The complete documentation is maintained in the
   add-ons enabled in that exact Blender profile.
 - Include the operating system, steps to reproduce, and relevant project/log
   details when filing an
-  [issue](https://github.com/BlueEagle12/MTA-Eagle-Editor/issues).
+  [issue](https://github.com/just-deimos/SAMP-Eagle-Editor/issues).
 
 ## License
 
