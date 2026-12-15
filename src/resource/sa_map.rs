@@ -1,5 +1,7 @@
 use super::super::*;
 
+mod searchlights;
+
 pub(crate) type SaScene = (
     Vec<String>,
     HashMap<String, Definition>,
@@ -135,7 +137,7 @@ fn parse_ipl(bytes: &[u8]) -> Result<Vec<Instance>, String> {
 }
 
 // gta.dat uses Windows casing and separators even on case-sensitive hosts.
-fn game_path(root: &Path, relative: &str) -> Result<PathBuf, String> {
+pub(super) fn game_path(root: &Path, relative: &str) -> Result<PathBuf, String> {
     let mut path = root.to_path_buf();
     for component in relative.split(['/', '\\']).filter(|s| !s.is_empty()) {
         if component == ".." || component.contains(':') {
@@ -166,14 +168,21 @@ fn game_path(root: &Path, relative: &str) -> Result<PathBuf, String> {
 
 pub(crate) fn load_default_sa_scene(root: &Path) -> Result<SaScene, String> {
     validate_gta_sa_dir(root)?;
-    let manifest = game_path(root, "data/gta.dat")?;
-    let text =
-        fs::read_to_string(&manifest).map_err(|err| format!("Cannot read gta.dat: {err}"))?;
-    let defs = load_gta_sa_definitions(root);
+    let archive = super::samp_archive::SampArchive::open(root);
+    let text = if let Some(bytes) = archive.as_ref().and_then(|arc| arc.get("data/gta.dat")) {
+        String::from_utf8_lossy(bytes)
+    } else {
+        let manifest = game_path(root, "data/gta.dat")?;
+        fs::read_to_string(&manifest)
+            .map_err(|err| format!("Cannot read gta.dat: {err}"))?
+            .into()
+    };
+    let defs = super::files::load_gta_sa_definitions_with_archive(root, archive.as_ref());
     if defs.is_empty() {
         return Err("No SA map definitions found in data/maps.".into());
     }
     let mut groups = BTreeMap::<String, Vec<Instance>>::new();
+    let mut ipl_paths = Vec::new();
     for line in text.lines() {
         let line = line.split('#').next().unwrap_or("").trim();
         let Some((kind, relative)) = line.split_once(char::is_whitespace) else {
@@ -182,9 +191,27 @@ pub(crate) fn load_default_sa_scene(root: &Path) -> Result<SaScene, String> {
         if !kind.eq_ignore_ascii_case("IPL") {
             continue;
         }
-        let path = game_path(root, relative.trim())?;
-        let bytes = fs::read(&path).map_err(|err| format!("{}: {err}", path.display()))?;
-        let instances = parse_ipl(&bytes).map_err(|err| format!("{}: {err}", path.display()))?;
+        ipl_paths.push((game_path(root, relative.trim())?, false));
+    }
+    let samp_ipls = samp_asset_files(root, "ipl");
+    let preview_samp = !samp_ipls.is_empty() || root.join("samp.dll").is_file();
+    ipl_paths.extend(samp_ipls.into_iter().map(|path| (path, true)));
+    let mut loaded = HashSet::new();
+    for (path, optional) in ipl_paths {
+        if !loaded.insert(path.to_string_lossy().to_ascii_lowercase()) {
+            continue;
+        }
+        let instances = match fs::read(&path)
+            .map_err(|err| err.to_string())
+            .and_then(|bytes| parse_ipl(&bytes))
+        {
+            Ok(instances) => instances,
+            Err(err) if optional => {
+                eprintln!("Skipping SA-MP placement file {}: {err}", path.display());
+                continue;
+            }
+            Err(err) => return Err(format!("{}: {err}", path.display())),
+        };
         let name = path
             .file_stem()
             .unwrap_or_default()
@@ -223,6 +250,17 @@ pub(crate) fn load_default_sa_scene(root: &Path) -> Result<SaScene, String> {
         append_instances(zone, instances, &groups[base], &defs, &mut placements);
         if !instances.is_empty() {
             zones.push(zone.clone());
+        }
+    }
+    if preview_samp {
+        let script = archive
+            .as_ref()
+            .and_then(|arc| arc.get("data/script/main.scm"));
+        let fixtures = searchlights::area69_instances(root, script, &placements);
+        if !fixtures.is_empty() {
+            let zone = "area69_searchlights";
+            append_instances(zone, &fixtures, &[], &defs, &mut placements);
+            zones.push(zone.into());
         }
     }
     if placements.is_empty() {
@@ -308,6 +346,7 @@ fn append_instances(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::time::UNIX_EPOCH;
 
     #[test]
     fn text_ipl_keeps_lod_indices_and_converts_rotation() {
@@ -384,6 +423,123 @@ mod tests {
         let lod_ids = collect_lod_ids(&placements);
         assert!(!placement_is_lod(&placements[0], &lod_ids));
         assert!(placement_is_lod(&placements[1], &lod_ids));
+    }
+
+    #[test]
+    fn loads_samp_placements_and_assets_from_the_installation() {
+        let unique = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let root = env::temp_dir().join(format!("eagle_samp_map_{}_{unique}", std::process::id()));
+        fs::create_dir_all(root.join("data/maps")).unwrap();
+        fs::create_dir_all(root.join("models")).unwrap();
+        fs::create_dir_all(root.join("Samp")).unwrap();
+        write_img_archive(&root.join(GTA_SA_MARKER_FILE), &[]).unwrap();
+        let samp_img = root.join("Samp/SaMp.iMg");
+        write_img_archive(&samp_img, &[("room.dff".into(), vec![1; 16])]).unwrap();
+        fs::write(root.join("SAMP.img"), b"duplicate at the game root").unwrap();
+        fs::write(root.join("data/gta.dat"), "IPL DATA\\MAPS\\BASE.IPL\n").unwrap();
+        fs::write(
+            root.join("data/maps/base.ide"),
+            "objs\n100, base, base, 100, 0\nend\n",
+        )
+        .unwrap();
+        fs::write(
+            root.join("data/maps/base.ipl"),
+            "inst\n100, base, 0, 0, 0, 1, 0, 0, 0, 1, -1\nend\n",
+        )
+        .unwrap();
+        fs::write(
+            root.join("Samp/SAMP.ide"),
+            "objs\n19597, room, room, 125, 0\nend\n",
+        )
+        .unwrap();
+        fs::write(
+            root.join("Samp/SAMP.ipl"),
+            "inst\n19597, placement_name, 0, 280, -1606, 72, 0, 0, 0, 1, -1\nend\n",
+        )
+        .unwrap();
+
+        let (zones, defs, readonly, instances, _, _, _) = load_default_sa_scene(&root).unwrap();
+        assert!(zones.iter().any(|zone| zone == "samp"));
+        assert!(readonly.contains("19597"));
+        assert!(defs.contains_key("room"));
+        assert_eq!(
+            instances.iter().find(|p| p.id == "19597").unwrap().dff,
+            "room"
+        );
+        let archives = gta_sa_img_files(&root);
+        assert_eq!(archives, [root.join(GTA_SA_MARKER_FILE), samp_img.clone()]);
+        assert_eq!(parse_img(&samp_img)[0].name, "room.dff");
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    #[ignore = "requires a standard SA-MP installation; set EAGLE_SA_TEST_ROOT"]
+    fn loads_installed_samp_resources_and_area69_searchlights() {
+        let root = PathBuf::from(env::var("EAGLE_SA_TEST_ROOT").unwrap());
+        let (_, defs, _, placements, _, _, _) = load_default_sa_scene(&root).unwrap();
+        let archives = gta_sa_img_files(&root);
+        let dffs: HashMap<_, _> = archives
+            .iter()
+            .flat_map(|path| parse_img(path))
+            .filter(|entry| lower(&entry.name).ends_with(".dff"))
+            .map(|entry| (lower(&entry.name), entry))
+            .collect();
+        for id in ["19597", "19800", "2887", "2888", "2889"] {
+            let name = &defs[id].attrs["dff"];
+            let entry = &dffs[&asset_key(name, ".dff")];
+            assert!(
+                !parse_dff_mesh(&read_img_entry(entry)).triangles.is_empty(),
+                "{id}"
+            );
+            let placed = placements.iter().filter(|p| p.id == id).collect::<Vec<_>>();
+            if id.starts_with("28") {
+                assert_eq!(placed.len(), 7, "{id}");
+                assert!(placed.iter().all(|p| p.zone == "area69_searchlights"));
+                assert!(placed.iter().any(|p| {
+                    (p.pos.x - 103.946).abs() < 0.001
+                        && (p.pos.y - 1901.047).abs() < 0.001
+                        && (p.pos.z - 36.246).abs() < 0.001
+                }));
+            } else {
+                assert_eq!(placed.len(), 1, "{id}");
+                assert!(placed.iter().all(|p| p.zone == "samp"));
+            }
+        }
+    }
+
+    #[test]
+    #[ignore = "requires a SA-MP 0.3.7 installation with samparc.dll"]
+    fn uses_installed_samp_client_map_overrides() {
+        let root = PathBuf::from(env::var("EAGLE_SA_TEST_ROOT").unwrap());
+        let archive = crate::resource::samp_archive::SampArchive::open(&root)
+            .expect("recognized SA-MP 0.3.7 bundled map data");
+        let script = archive.get("data/script/main.scm").unwrap();
+        let local = fs::read(root.join("data/script/main.scm")).unwrap();
+        assert_ne!(script, &local);
+        let (_, defs, _, placements, _, _, _) = load_default_sa_scene(&root).unwrap();
+        for (id, model) in [
+            ("6391", "LSBeachSide"),
+            ("4587", "LSOffice1"),
+            ("4605", "LSOffice1Glass"),
+            ("3781", "LSOffice1Floors"),
+        ] {
+            assert_eq!(defs[id].attrs["dff"], model);
+            assert!(
+                placements.iter().any(|p| p.id == id && p.dff == model),
+                "{id}"
+            );
+        }
+        assert_eq!(
+            placements
+                .iter()
+                .filter(|p| p.zone == "area69_searchlights")
+                .count(),
+            21,
+            "read seven sets of searchlight parts from the bundled script"
+        );
     }
 
     #[test]

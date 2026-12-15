@@ -2638,24 +2638,63 @@ pub(crate) fn parse_gta_sa_ide_line(line: &str, section: &str) -> Option<Definit
 }
 
 pub(crate) fn load_gta_sa_definitions(gta_sa_dir: &Path) -> HashMap<String, Definition> {
+    let archive = super::samp_archive::SampArchive::open(gta_sa_dir);
+    load_gta_sa_definitions_with_archive(gta_sa_dir, archive.as_ref())
+}
+
+pub(super) fn load_gta_sa_definitions_with_archive(
+    gta_sa_dir: &Path,
+    archive: Option<&super::samp_archive::SampArchive>,
+) -> HashMap<String, Definition> {
     let maps_dir = gta_sa_dir.join("data").join("maps");
-    if !maps_dir.is_dir() {
-        return HashMap::new();
-    }
     let mut defs = HashMap::new();
-    for entry in WalkDir::new(maps_dir).into_iter().filter_map(Result::ok) {
-        let path = entry.path();
-        if !path.is_file()
-            || !path
-                .extension()
-                .and_then(|ext| ext.to_str())
-                .is_some_and(|ext| ext.eq_ignore_ascii_case("ide"))
-        {
+    let standard_files: Vec<_> = if let Some(archive) = archive {
+        ["data/default.dat", "data/gta.dat"]
+            .into_iter()
+            .filter_map(|path| archive.get(path))
+            .flat_map(|bytes| {
+                String::from_utf8_lossy(bytes)
+                    .lines()
+                    .filter_map(|line| {
+                        let line = line.split('#').next()?.trim();
+                        let (kind, path) = line.split_once(char::is_whitespace)?;
+                        kind.eq_ignore_ascii_case("ide")
+                            .then(|| super::sa_map::game_path(gta_sa_dir, path.trim()).ok())
+                            .flatten()
+                    })
+                    .collect::<Vec<_>>()
+            })
+            .collect()
+    } else {
+        std::iter::once(gta_sa_dir.join("data/default.ide"))
+            .chain(
+                WalkDir::new(maps_dir)
+                    .into_iter()
+                    .filter_map(Result::ok)
+                    .map(walkdir::DirEntry::into_path)
+                    .filter(|path| path.is_file() && has_asset_extension(path, "ide")),
+            )
+            .collect()
+    };
+    let mut loaded = HashSet::new();
+    for path in standard_files
+        .into_iter()
+        .chain(samp_asset_files(gta_sa_dir, "ide"))
+    {
+        if !loaded.insert(lower(&path.to_string_lossy())) {
             continue;
         }
-        let Ok(text) = fs::read_to_string(path) else {
+        let embedded = archive.and_then(|archive| {
+            let relative = path.strip_prefix(gta_sa_dir).ok()?;
+            archive.get(&relative.to_string_lossy())
+        });
+        let Some(bytes) = embedded
+            .map(std::borrow::Cow::Borrowed)
+            .or_else(|| fs::read(&path).ok().map(std::borrow::Cow::Owned))
+        else {
             continue;
         };
+        let text = String::from_utf8_lossy(&bytes);
         let mut section: Option<&str> = None;
         for line in text.lines() {
             let trimmed = line.trim();
@@ -3295,17 +3334,81 @@ pub(crate) fn gta_sa_img_files(gta_sa_dir: &Path) -> Vec<PathBuf> {
     if let Ok(items) = fs::read_dir(models_dir) {
         for item in items.filter_map(Result::ok) {
             let path = item.path();
-            if path
-                .extension()
-                .and_then(|ext| ext.to_str())
-                .is_some_and(|ext| ext.eq_ignore_ascii_case("img"))
-            {
+            if has_asset_extension(&path, "img") {
                 out.push(path);
             }
         }
     }
     out.sort();
+    out.extend(samp_asset_files(gta_sa_dir, "img"));
     out
+}
+
+fn has_asset_extension(path: &Path, extension: &str) -> bool {
+    path.extension()
+        .and_then(|ext| ext.to_str())
+        .is_some_and(|ext| ext.eq_ignore_ascii_case(extension))
+}
+
+fn is_samp_directory(path: &Path) -> bool {
+    path.file_name()
+        .and_then(|name| name.to_str())
+        .is_some_and(|name| name.eq_ignore_ascii_case("samp"))
+}
+
+fn has_samp_file_stem(path: &Path) -> bool {
+    path.file_stem()
+        .and_then(|stem| stem.to_str())
+        .is_some_and(|stem| {
+            stem.eq_ignore_ascii_case("samp") || stem.eq_ignore_ascii_case("sampcol")
+        })
+}
+
+pub(crate) fn is_samp_asset_file(game_root: &Path, path: &Path) -> bool {
+    path.parent().is_some_and(|parent| {
+        if parent == game_root {
+            has_samp_file_stem(path)
+        } else {
+            parent.parent() == Some(game_root) && is_samp_directory(parent)
+        }
+    })
+}
+
+pub(crate) fn samp_asset_files(game_root: &Path, extension: &str) -> Vec<PathBuf> {
+    let Ok(items) = fs::read_dir(game_root) else {
+        return Vec::new();
+    };
+    let mut in_samp_dir = Vec::new();
+    let mut in_root = Vec::new();
+    for item in items.flatten() {
+        let path = item.path();
+        if is_samp_directory(&path) && path.is_dir() {
+            if let Ok(files) = fs::read_dir(path) {
+                in_samp_dir.extend(
+                    files
+                        .flatten()
+                        .map(|file| file.path())
+                        .filter(|file| file.is_file() && has_asset_extension(file, extension)),
+                );
+            }
+        } else if path.is_file()
+            && has_samp_file_stem(&path)
+            && has_asset_extension(&path, extension)
+        {
+            in_root.push(path);
+        }
+    }
+    in_root.sort();
+    in_samp_dir.sort();
+    let mut seen = HashSet::new();
+    in_samp_dir
+        .into_iter()
+        .chain(in_root)
+        .filter(|path| {
+            path.file_name()
+                .is_some_and(|name| seen.insert(lower(&name.to_string_lossy())))
+        })
+        .collect()
 }
 
 pub(crate) fn load_gta_sa_particle_effects(gta_sa_dir: &Path) -> Vec<ParticleEffectDef> {

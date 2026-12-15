@@ -11,6 +11,7 @@ pub(crate) mod missing_texture_review;
 pub(crate) mod mta_maps;
 pub(crate) mod race;
 pub(crate) mod sa_map;
+mod samp_archive;
 pub(crate) mod save;
 pub(crate) mod validation;
 pub(crate) mod water;

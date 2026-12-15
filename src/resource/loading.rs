@@ -543,6 +543,82 @@ where
     output
 }
 
+fn scene_img_files(root: &Path, source: LoadSceneSource, gta_sa_dir: &Path) -> Vec<PathBuf> {
+    let mut files = collect_scene_img_files(root, source);
+    let mut game_files = gta_sa_img_files(gta_sa_dir);
+    // Keep project assets first; patches shipped with SA-MP take priority over GTA archives.
+    game_files.sort_by_key(|file| !is_samp_asset_file(gta_sa_dir, file));
+    files.extend(game_files);
+    files
+}
+
+fn index_scene_collision(
+    index: &mut HashMap<String, ImgEntry>,
+    entry: &ImgEntry,
+    project_override: bool,
+) {
+    let mut insert = |entry: ImgEntry| {
+        let key = lower(&entry.name);
+        if project_override {
+            index.insert(key, entry);
+        } else {
+            index.entry(key).or_insert(entry);
+        }
+    };
+    if !entry.name.eq_ignore_ascii_case("AllSAMPCOLs.col") {
+        insert(entry.clone());
+        return;
+    }
+
+    // A member of SAMPCOL.img is a bundle; index its individual model names
+    // so the normal collision loader can resolve each one independently.
+    for model in col_model_ranges(&read_img_entry(entry)) {
+        if model.identity.name.is_empty() {
+            continue;
+        }
+        let Some(offset) = entry.offset.checked_add(model.start as u32) else {
+            continue;
+        };
+        insert(ImgEntry {
+            img_path: entry.img_path.clone(),
+            name: asset_key(&model.identity.name, ".col"),
+            offset,
+            size: (model.end - model.start) as u32,
+        });
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn indexes_individual_models_in_the_samp_collision_bundle() {
+        let unique = SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let archive = env::temp_dir().join(format!(
+            "eagle_samp_col_{}_{unique}.img",
+            std::process::id()
+        ));
+        let first = minimal_col2_template("firstmodel");
+        let second = minimal_col2_template("secondmodel");
+        let mut bytes = first.clone();
+        bytes.extend_from_slice(&second);
+        write_img_archive(&archive, &[("AllSAMPCOLs.col".into(), bytes)]).unwrap();
+        let bundle = parse_img(&archive).pop().unwrap();
+        let mut index = HashMap::new();
+        index_scene_collision(&mut index, &bundle, false);
+
+        assert_eq!(index.len(), 2);
+        assert_eq!(read_img_entry(&index["firstmodel.col"]), first);
+        assert_eq!(read_img_entry(&index["secondmodel.col"]), second);
+        assert!(parse_col_mesh(&second, &index["secondmodel.col"]).is_some());
+        fs::remove_file(archive).unwrap();
+    }
+}
+
 fn run_load_asset_worker(
     root: PathBuf,
     source: LoadSceneSource,
@@ -554,8 +630,7 @@ fn run_load_asset_worker(
     batch_tx: mpsc::SyncSender<LoadAssetBatch>,
     progress_tx: mpsc::Sender<String>,
 ) {
-    let mut img_files = collect_scene_img_files(&root, source);
-    img_files.extend(gta_sa_img_files(&gta_sa_dir));
+    let img_files = scene_img_files(&root, source, &gta_sa_dir);
     let overlay_root = match source {
         LoadSceneSource::Saved => wip_root_path(&root),
         LoadSceneSource::Autosave => autosave_root_path(&root),
@@ -580,10 +655,8 @@ fn run_load_asset_worker(
                 if path.starts_with(&root) || !dff_map.contains_key(&entry_name) {
                     dff_map.insert(entry_name, entry);
                 }
-            } else if entry_name.ends_with(".col")
-                && (path.starts_with(&root) || !col_map.contains_key(&entry_name))
-            {
-                col_map.insert(entry_name, entry);
+            } else if entry_name.ends_with(".col") {
+                index_scene_collision(&mut col_map, &entry, path.starts_with(&root));
             }
         }
         let _ = progress_tx.send(format!("Reading archives ({}/{archive_total})", index + 1));
@@ -1494,8 +1567,7 @@ pub(crate) async fn load_app_with_source(
     let mut dff_entries = HashMap::<String, ImgEntry>::new();
     let mut col_entries = HashMap::<String, ImgEntry>::new();
     let mut txd_textures = TxdTextureIndex::new();
-    let mut img_files = collect_scene_img_files(&root, source);
-    img_files.extend(gta_sa_img_files(&gta_sa_dir));
+    let img_files = scene_img_files(&root, source, &gta_sa_dir);
     let overlay_root = match source {
         LoadSceneSource::Saved => wip_root_path(&root),
         LoadSceneSource::Autosave => autosave_root_path(&root),
@@ -1508,10 +1580,8 @@ pub(crate) async fn load_app_with_source(
                 if path.starts_with(&root) || !dff_entries.contains_key(&entry_name) {
                     dff_entries.insert(entry_name, entry.clone());
                 }
-            } else if entry_name.ends_with(".col")
-                && (path.starts_with(&root) || !col_entries.contains_key(&entry_name))
-            {
-                col_entries.insert(entry_name, entry.clone());
+            } else if entry_name.ends_with(".col") {
+                index_scene_collision(&mut col_entries, entry, path.starts_with(&root));
             }
         }
         if options.textures {
