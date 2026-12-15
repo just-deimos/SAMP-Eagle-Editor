@@ -4836,6 +4836,7 @@ struct AppState {
     map_documents: Vec<crate::resource::mta_maps::MapDocument>,
     placement_destination: Option<String>,
     map_dialog: Option<crate::ui::map_files::MapDialog>,
+    map_changes_dialog: Option<MapChangesDialog>,
     eagle_zone_offsets: EagleZoneOffsets,
     meshes: HashMap<String, RenderMesh>,
     collisions: HashMap<String, CollisionMesh>,
@@ -5803,6 +5804,7 @@ async fn main() {
                     && app.load_dialog.is_none()
                     && app.import_asset_dialog.is_none()
                     && app.map_dialog.is_none()
+                    && app.map_changes_dialog.is_none()
                     && app.preferences_dialog.is_none()
                     && app.save_as_dialog.is_none()
                     && app.dff_picker_rx.is_none()
@@ -5853,6 +5855,7 @@ async fn main() {
                     draw_load_dialog(app);
                     draw_import_asset_dialog(app);
                     draw_map_files_dialog(app);
+                    draw_map_changes_dialog(app);
                     draw_preferences_dialog(app);
                     draw_save_as_dialog(app);
                     draw_dff_replace_choice_dialog(app);

@@ -164,9 +164,10 @@ SAMP Eagle Editor is a GNU GPL version 3 fork of MTA Eagle Editor by Blue Eagle
 and its contributors. `SOURCE.txt` links to the source used to build this
 package. See `LICENSE` and `THIRD_PARTY_NOTICES.md` for the license and credits.
 
-## New in v0.1.11
+## New in v0.1.12
 
-New projects and the Blender add-on use the SAMP Eagle Editor name. Portable
-packages link to the matching source code and include the upstream credits.
+Open **Map Changes** to review additions and removals and export a Pawn
+filterscript using `CreateObject` or Streamer's `CreateDynamicObject`. World
+removals use `RemoveBuildingForPlayer` at the original map coordinates.
 
-See the [release notes](https://github.com/just-deimos/SAMP-Eagle-Editor/releases/tag/v0.1.11) and the [upstream wiki](https://github.com/BlueEagle12/MTA-Eagle-Editor/wiki).
+See the [release notes](https://github.com/just-deimos/SAMP-Eagle-Editor/releases/tag/v0.1.12) and the [upstream wiki](https://github.com/BlueEagle12/MTA-Eagle-Editor/wiki).

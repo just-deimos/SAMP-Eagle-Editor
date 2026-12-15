@@ -9201,6 +9201,9 @@ pub(crate) fn update_editor_input(app: &mut AppState, viewport: Rect) {
     if update_confirm_dialog_input(app, mouse) {
         return;
     }
+    if update_map_changes_dialog(app, mouse) {
+        return;
+    }
     if update_dff_merge_choice_dialog_input(app, mouse) {
         return;
     }

@@ -280,6 +280,18 @@ pub(crate) fn placements(doc: &MapDocument, defs: &HashMap<String, Definition>) 
         })
         .collect()
 }
+
+pub(super) fn world_removals(doc: &MapDocument) -> Result<Vec<BTreeMap<String, String>>, String> {
+    if !doc.text.contains("removeWorldObject") {
+        return Ok(Vec::new());
+    }
+    let (tags, _) = nodes(&doc.text, "map")?;
+    Ok(tags
+        .into_iter()
+        .filter(|node| node.tag == "removeWorldObject")
+        .map(|node| node.attrs)
+        .collect())
+}
 fn opening(p: &Placement, empty: bool) -> Result<String, String> {
     if p.id.parse::<u32>().is_err() {
         return Err(format!("{} is not a GTA:SA model ID for {}", p.id, p.zone));

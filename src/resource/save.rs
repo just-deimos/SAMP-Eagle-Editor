@@ -12946,17 +12946,22 @@ fn register_generated_txds(
     set_save_log(app, "TXD Generation", log, false);
 }
 
-pub(crate) fn choose_export_dff_path(default_path: PathBuf) -> Result<Option<PathBuf>, String> {
+fn choose_export_path(
+    default_path: &Path,
+    title: &str,
+    file_type: &str,
+    extension: &str,
+) -> Result<Option<PathBuf>, String> {
     #[cfg(windows)]
-    return windows_save_file("Export DFF", &default_path, "DFF files", &["dff"]);
+    return windows_save_file(title, default_path, file_type, &[extension]);
 
     let mut kdialog = Command::new("kdialog");
     kdialog
         .arg("--title")
-        .arg("Export DFF")
+        .arg(title)
         .arg("--getsavefilename")
-        .arg(default_path.to_string_lossy().to_string())
-        .arg("*.dff|DFF files");
+        .arg(default_path)
+        .arg(format!("*.{extension}|{file_type}"));
     match run_folder_picker_command(kdialog) {
         Ok(result) => return Ok(result),
         Err(kdialog_err) => {
@@ -12965,15 +12970,23 @@ pub(crate) fn choose_export_dff_path(default_path: PathBuf) -> Result<Option<Pat
                 .arg("--file-selection")
                 .arg("--save")
                 .arg("--confirm-overwrite")
-                .arg("--title=Export DFF")
+                .arg(format!("--title={title}"))
                 .arg(format!("--filename={}", default_path.to_string_lossy()))
-                .arg("--file-filter=DFF files | *.dff");
+                .arg(format!("--file-filter={file_type} | *.{extension}"));
             match run_folder_picker_command(zenity) {
                 Ok(result) => Ok(result),
                 Err(zenity_err) => Err(format!("{kdialog_err}; {zenity_err}")),
             }
         }
     }
+}
+
+pub(crate) fn choose_export_dff_path(default_path: PathBuf) -> Result<Option<PathBuf>, String> {
+    choose_export_path(&default_path, "Export DFF", "DFF files", "dff")
+}
+
+pub(crate) fn choose_pawn_export_path(default_path: &Path) -> Result<Option<PathBuf>, String> {
+    choose_export_path(default_path, tr("Export Pawn"), tr("Pawn files"), "pwn")
 }
 
 pub(crate) fn choose_create_dff_path(default_path: PathBuf) -> Result<Option<PathBuf>, String> {

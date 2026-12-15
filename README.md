@@ -71,8 +71,8 @@ code-signed. Verify the archive checksum below before choosing **Run anyway**.
 The Linux build requires an x86-64 desktop with X11 and OpenGL drivers.
 
 ```bash
-tar -xzf EagleEditor-v0.1.11-linux-x86_64.tar.gz
-cd EagleEditor-v0.1.11-linux-x86_64
+tar -xzf EagleEditor-v0.1.12-linux-x86_64.tar.gz
+cd EagleEditor-v0.1.12-linux-x86_64
 chmod +x EagleEditor
 ./EagleEditor
 ```
@@ -98,6 +98,26 @@ Preferences dialog.
 English is the default interface language. Select **Русский** in the Project
 Manager or open **Preferences → General**, select the language, and click
 **Save**. The language changes immediately and is remembered for future sessions.
+
+### Map changes and Pawn export
+
+In **Default SA Map**, use `Delete` to remove a world object. To move or rotate
+one, first use **Turn into placement** in its properties. Place new objects
+from the asset browser. Open **Map Changes** in the toolbar or the **File
+actions** menu to review additions and removals. Click a row for a loaded
+object to locate it in the scene.
+
+Choose **CreateObject** for standard global objects or **CreateDynamicObject**
+for the Streamer plugin. **Export Pawn** saves a `.pwn` filterscript and **Copy
+Pawn** copies the same source. The export includes both lists regardless of
+the display filter. World removals use the original model and coordinates,
+including any linked LODs the editor removed. Client-scripted searchlights and
+models unavailable in stock SA-MP 0.3.7 are marked when they cannot be exported.
+
+The filterscript creates objects at startup and applies removals when players
+connect. If you integrate the code into a gamemode, put the creation calls in
+its initialization callback and the `RemoveBuildingForPlayer` calls in
+`OnPlayerConnect`. Export before closing the default-map preview.
 
 Drag the divider beside a panel to adjust its width and the space available to
 the viewport. Each tab remembers its widths during the editor session.

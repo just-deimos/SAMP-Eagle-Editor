@@ -657,11 +657,17 @@ pub(crate) fn draw_panel(app: &mut AppState, viewport: Rect) {
             tr("Import new asset"),
             app.import_asset_dialog.is_some(),
         );
+        text_button(
+            &app.ui_font,
+            map_changes_button_rect(),
+            tr("Map Changes"),
+            app.map_changes_dialog.is_some(),
+        );
     }
     let last_file_action = if compact_file_actions() {
         file_actions_overflow_rect()
     } else {
-        import_asset_button_rect()
+        map_changes_button_rect()
     };
     let hint_x = last_file_action.x + last_file_action.w + 12.0;
     let hint_w = (sw - hint_x - 12.0).max(0.0);

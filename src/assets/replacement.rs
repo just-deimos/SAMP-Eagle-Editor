@@ -2912,8 +2912,9 @@ const TOOLBAR_GENERATE_TXD: usize = 13;
 const TOOLBAR_IMPORT_BLENDER: usize = 14;
 const TOOLBAR_PREFERENCES: usize = 15;
 const TOOLBAR_IMPORT_ASSET: usize = 16;
+const TOOLBAR_MAP_CHANGES: usize = 17;
 
-const FILE_ACTION_CONTROLS: [(usize, f32); 7] = [
+const FILE_ACTION_CONTROLS: [(usize, f32); 8] = [
     (TOOLBAR_LOAD, 70.0),
     (TOOLBAR_SAVE_AS, 92.0),
     (TOOLBAR_SAVE_WIP, 104.0),
@@ -2921,6 +2922,7 @@ const FILE_ACTION_CONTROLS: [(usize, f32); 7] = [
     (TOOLBAR_IMPORT_BLENDER, 136.0),
     (TOOLBAR_PREFERENCES, 118.0),
     (TOOLBAR_IMPORT_ASSET, 150.0),
+    (TOOLBAR_MAP_CHANGES, 136.0),
 ];
 const FILE_ACTION_GAP: f32 = 8.0;
 const FILE_ACTION_SCREEN_MARGIN: f32 = 18.0;
@@ -2943,8 +2945,8 @@ mod file_action_toolbar_tests {
     #[test]
     fn compact_menu_replaces_controls_before_they_need_to_shrink() {
         assert!(compact_file_actions_for_width(640.0));
-        assert!(compact_file_actions_for_width(1337.0));
-        assert!(!compact_file_actions_for_width(1338.0));
+        assert!(compact_file_actions_for_width(1481.0));
+        assert!(!compact_file_actions_for_width(1482.0));
         assert!(!compact_file_actions_for_width(1600.0));
     }
 }
@@ -3041,6 +3043,10 @@ pub(crate) fn import_blender_button_rect() -> Rect {
 
 pub(crate) fn generate_txd_button_rect() -> Rect {
     toolbar_control_rect(TOOLBAR_GENERATE_TXD)
+}
+
+pub(crate) fn map_changes_button_rect() -> Rect {
+    toolbar_control_rect(TOOLBAR_MAP_CHANGES)
 }
 
 pub(crate) const SHOW_BLENDER_IMPORT: bool = true;
@@ -3142,11 +3148,12 @@ pub(crate) fn toolbar_contains(mouse: Vec2) -> bool {
         || (SHOW_BLENDER_IMPORT && import_blender_button_rect().contains(mouse))
         || preferences_button_rect().contains(mouse)
         || import_asset_button_rect().contains(mouse)
+        || map_changes_button_rect().contains(mouse)
         || (compact_file_actions() && file_actions_overflow_rect().contains(mouse))
         || transform_space_rect().contains(mouse)
 }
 
-pub(crate) const FILE_ACTION_MENU_LABELS: [&str; 7] = [
+pub(crate) const FILE_ACTION_MENU_LABELS: [&str; 8] = [
     "Load resource",
     "Save As",
     "Save WIP",
@@ -3154,6 +3161,7 @@ pub(crate) const FILE_ACTION_MENU_LABELS: [&str; 7] = [
     "Import Blender",
     "Preferences",
     "Import new asset",
+    "Map Changes",
 ];
 
 fn run_file_action(app: &mut AppState, row: usize) {
@@ -3167,6 +3175,7 @@ fn run_file_action(app: &mut AppState, row: usize) {
         4 => open_blender_import_dialog(app),
         5 => open_preferences_dialog(app),
         6 => open_import_new_asset_picker(app),
+        7 => open_map_changes_dialog(app),
         _ => {}
     }
 }
@@ -3739,6 +3748,8 @@ pub(crate) fn handle_toolbar_click(app: &mut AppState, mouse: Vec2) -> bool {
         open_preferences_dialog(app);
     } else if import_asset_button_rect().contains(mouse) {
         open_import_new_asset_picker(app);
+    } else if map_changes_button_rect().contains(mouse) {
+        open_map_changes_dialog(app);
     } else if transform_space_rect().contains(mouse) {
         if selected_editing_dff_freeform_pivot(app).is_some() {
             app.transform_space = TransformSpace::Local;

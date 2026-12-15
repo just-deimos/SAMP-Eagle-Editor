@@ -2,6 +2,9 @@ use super::super::*;
 
 mod searchlights;
 
+pub(super) const SEARCHLIGHTS_ZONE: &str = "area69_searchlights";
+pub(super) const WORLD_REMOVAL_RADIUS: f32 = 0.1;
+
 pub(crate) type SaScene = (
     Vec<String>,
     HashMap<String, Definition>,
@@ -258,7 +261,7 @@ pub(crate) fn load_default_sa_scene(root: &Path) -> Result<SaScene, String> {
             .and_then(|arc| arc.get("data/script/main.scm"));
         let fixtures = searchlights::area69_instances(root, script, &placements);
         if !fixtures.is_empty() {
-            let zone = "area69_searchlights";
+            let zone = SEARCHLIGHTS_ZONE;
             append_instances(zone, &fixtures, &[], &defs, &mut placements);
             zones.push(zone.into());
         }
@@ -618,17 +621,18 @@ pub(crate) fn world_conversion_rect(app: &AppState) -> Rect {
 }
 const WORLD_EDITS: &str = "maps/world_edits.map";
 
+pub(super) fn world_removal_id(p: &Placement) -> String {
+    format!("removed_{}_{}", p.attrs["saIpl"], p.attrs["saInstance"])
+}
+
 fn removal_tag(p: &Placement) -> String {
     // MTA removes instances by model, original position, radius and interior.
     // Keep the radius small to avoid deleting adjacent instances of that model.
     let attrs = BTreeMap::from([
-        (
-            "id".into(),
-            format!("removed_{}_{}", p.attrs["saIpl"], p.attrs["saInstance"]),
-        ),
+        ("id".into(), world_removal_id(p)),
         ("model".into(), p.id.clone()),
         ("lodModel".into(), "0".into()),
-        ("radius".into(), "0.1".into()),
+        ("radius".into(), WORLD_REMOVAL_RADIUS.to_string()),
         (
             "interior".into(),
             p.attrs.get("saArea").cloned().unwrap_or_else(|| "0".into()),

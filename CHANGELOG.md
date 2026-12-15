@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.1.12
+
+### What's Changed
+
+- Review added objects and removals from the default world in **Map Changes**. Click a loaded object to locate it in the scene.
+- Export a Pawn filterscript to a `.pwn` file or copy its source. Choose SA-MP `CreateObject` or Streamer `CreateDynamicObject`, with `RemoveBuildingForPlayer` calls for the original world instances and linked LODs.
+
+[Full changelog](https://github.com/just-deimos/SAMP-Eagle-Editor/compare/v0.1.11...v0.1.12)
+
 ## v0.1.11 — 2026-12-15
 
 ### What's Changed

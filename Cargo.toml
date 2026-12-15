@@ -1,6 +1,6 @@
 [package]
 name = "eagle-editor"
-version = "0.1.11"
+version = "0.1.12"
 edition = "2024"
 rust-version = "1.85"
 description = "Native 3D world and asset editor with SA-MP map preview"
