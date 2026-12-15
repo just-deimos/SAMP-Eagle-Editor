@@ -10,6 +10,10 @@ const FILTERS: [Option<MapChangeKind>; 3] = [
     Some(MapChangeKind::Removed),
 ];
 const FORMATS: [PawnObjectMode; 2] = [PawnObjectMode::Native, PawnObjectMode::Streamer];
+const FORMAT_LABELS: [&str; 2] = ["CreateObject", "CreateDynamicObject"];
+const ACTION_LABELS: [&str; 3] = ["Copy Pawn", "Export Pawn", "Close"];
+const BUTTON_HEIGHT: f32 = 36.0;
+const BUTTON_GAP: f32 = 8.0;
 
 pub(crate) struct MapChangesDialog {
     rows: Vec<MapChange>,
@@ -25,6 +29,17 @@ pub(crate) struct MapChangesDialog {
 }
 
 impl MapChangesDialog {
+    fn filter_labels(&self) -> [String; 3] {
+        let all = self.rows.len();
+        let added = self.added;
+        let removed = all - added;
+        [
+            ui_format!("All ({all})", "Все ({all})"),
+            ui_format!("Added ({added})", "Добавлено ({added})"),
+            ui_format!("Removed ({removed})", "Удалено ({removed})"),
+        ]
+    }
+
     fn apply_filter(&mut self, filter: Option<MapChangeKind>) {
         self.filter = filter;
         self.visible_rows = self
@@ -62,9 +77,56 @@ struct Layout {
     close: Rect,
 }
 
-fn layout() -> Layout {
-    let w = (screen_width() - 32.0).clamp(360.0, 980.0);
-    let h = (screen_height() - 32.0).clamp(360.0, 686.0);
+fn option_buttons<const N: usize>(
+    left: f32,
+    right: f32,
+    mut top: f32,
+    widths: [f32; N],
+) -> ([Rect; N], f32) {
+    let mut x = left;
+    let rects = widths.map(|width| {
+        let width = width.min(right - left);
+        if x > left && x + width > right {
+            x = left;
+            top += BUTTON_HEIGHT + BUTTON_GAP;
+        }
+        let rect = Rect::new(x, top, width, BUTTON_HEIGHT);
+        x += width + BUTTON_GAP;
+        rect
+    });
+    (rects, top + BUTTON_HEIGHT)
+}
+
+fn action_buttons(left: f32, right: f32, footer: f32, widths: [f32; 3]) -> [Rect; 3] {
+    let [copy_w, export_w, close_w] = widths;
+    let close = Rect::new(right - close_w, footer, close_w, BUTTON_HEIGHT);
+    let export = Rect::new(
+        close.x - BUTTON_GAP - export_w,
+        footer,
+        export_w,
+        BUTTON_HEIGHT,
+    );
+    let copy_x = export.x - BUTTON_GAP - copy_w;
+    let copy = if copy_x >= left {
+        Rect::new(copy_x, footer, copy_w, BUTTON_HEIGHT)
+    } else {
+        Rect::new(
+            right - copy_w,
+            footer - BUTTON_HEIGHT - BUTTON_GAP,
+            copy_w,
+            BUTTON_HEIGHT,
+        )
+    };
+    [copy, export, close]
+}
+
+fn layout(dialog: &MapChangesDialog) -> Layout {
+    let w = (screen_width() - 32.0)
+        .clamp(360.0, 980.0)
+        .min(screen_width() - 8.0);
+    let h = (screen_height() - 32.0)
+        .clamp(414.0, 686.0)
+        .min(screen_height() - 8.0);
     let window = Rect::new(
         (screen_width() - w) * 0.5,
         (screen_height() - h) * 0.5,
@@ -73,31 +135,73 @@ fn layout() -> Layout {
     );
     let left = window.x + 20.0;
     let right = window.x + w - 20.0;
-    let footer = window.y + h - 48.0;
-    let filter_w = ((w - 56.0) / 3.0).min(142.0);
-    let format_w = ((w - 60.0) / 2.0).min(192.0);
+    let (filters, filters_end) = option_buttons(
+        left,
+        right,
+        window.y + 54.0,
+        dialog
+            .filter_labels()
+            .map(|label| text_button_width(&label).max(100.0)),
+    );
+    let (formats, formats_end) = option_buttons(
+        left,
+        right,
+        filters_end + BUTTON_GAP,
+        FORMAT_LABELS.map(|label| text_button_width(label)),
+    );
+    let footer = window.y + h - BUTTON_HEIGHT - 16.0;
+    let [copy, export, close] = action_buttons(
+        left,
+        right,
+        footer,
+        ACTION_LABELS.map(|label| text_button_width(tr(label)).max(80.0)),
+    );
+    let list_top = formats_end + 14.0;
     Layout {
         window,
-        list: Rect::new(left, window.y + 148.0, w - 40.0, h - 248.0),
-        filters: std::array::from_fn(|i| {
-            Rect::new(
-                left + i as f32 * (filter_w + 8.0),
-                window.y + 54.0,
-                filter_w,
-                32.0,
-            )
-        }),
-        formats: std::array::from_fn(|i| {
-            Rect::new(
-                left + i as f32 * (format_w + 8.0),
-                window.y + 98.0,
-                format_w,
-                32.0,
-            )
-        }),
-        copy: Rect::new(right - 314.0, footer, 102.0, 32.0),
-        export: Rect::new(right - 204.0, footer, 116.0, 32.0),
-        close: Rect::new(right - 80.0, footer, 80.0, 32.0),
+        list: Rect::new(
+            left,
+            list_top,
+            right - left,
+            (copy.y - 36.0 - list_top).max(1.0),
+        ),
+        filters,
+        formats,
+        copy,
+        export,
+        close,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn russian_pawn_buttons_keep_their_width_when_the_footer_wraps() {
+        let font = fontdue::Font::from_bytes(
+            include_bytes!("../../assets/fonts/NotoSans-Regular.ttf") as &[u8],
+            fontdue::FontSettings::default(),
+        )
+        .unwrap();
+        let widths = ACTION_LABELS.map(|key| {
+            let label_width: f32 = UiLanguage::Russian
+                .text(key)
+                .chars()
+                .map(|ch| font.metrics(ch, 48.0).advance_width / 3.0)
+                .sum();
+            (label_width + 24.0).ceil().max(80.0)
+        });
+        let [copy, export, close] = action_buttons(20.0, 340.0, 400.0, widths);
+        assert!(copy.y < export.y);
+        assert_eq!(export.y, close.y);
+        for (rect, width) in [copy, export, close].into_iter().zip(widths) {
+            assert_eq!(rect.w, width);
+            assert!(rect.x >= 20.0 && rect.x + rect.w <= 340.0);
+        }
+        let [copy, export, close] = action_buttons(20.0, 960.0, 400.0, widths);
+        assert_eq!(copy.y, close.y);
+        assert!(copy.x + copy.w < export.x && export.x + export.w < close.x);
     }
 }
 
@@ -168,7 +272,7 @@ pub(crate) fn update_map_changes_dialog(app: &mut AppState, mouse: Vec2) -> bool
         return true;
     }
 
-    let layout = layout();
+    let layout = layout(dialog);
     let click = is_mouse_button_pressed(MouseButton::Left);
     if is_key_pressed(KeyCode::Escape) || (click && layout.close.contains(mouse)) {
         app.map_changes_dialog = None;
@@ -362,25 +466,18 @@ pub(crate) fn draw_map_changes_dialog(app: &AppState) {
     };
     clear_pending_ui_tooltip();
     draw_modal_backdrop();
-    let layout = layout();
+    let layout = layout(dialog);
     draw_panel_rect(&app.ui_font, layout.window, Some(tr("Map Changes")));
-    let added = dialog.added;
-    let removed = dialog.rows.len() - added;
     let all = dialog.rows.len();
-    let labels = [
-        ui_format!("All ({all})", "Все ({all})"),
-        ui_format!("Added ({added})", "Добавлено ({added})"),
-        ui_format!("Removed ({removed})", "Удалено ({removed})"),
-    ];
-    for ((rect, filter), label) in layout.filters.into_iter().zip(FILTERS).zip(labels) {
+    for ((rect, filter), label) in layout
+        .filters
+        .into_iter()
+        .zip(FILTERS)
+        .zip(dialog.filter_labels())
+    {
         draw_dialog_button(&app.ui_font, rect, &label, filter == dialog.filter);
     }
-    for ((rect, mode), label) in layout
-        .formats
-        .into_iter()
-        .zip(FORMATS)
-        .zip(["CreateObject", "CreateDynamicObject"])
-    {
+    for ((rect, mode), label) in layout.formats.into_iter().zip(FORMATS).zip(FORMAT_LABELS) {
         draw_dialog_button(&app.ui_font, rect, label, mode == dialog.mode);
     }
     draw_rows(app, dialog, layout.list);
@@ -400,21 +497,22 @@ pub(crate) fn draw_map_changes_dialog(app: &AppState) {
         &app.ui_font,
         &footer_text,
         layout.list.x,
-        layout.close.y - 17.0,
+        layout.copy.y - 17.0,
         14,
         ui_dim(),
     );
+    let [copy_label, export_label, close_label] = ACTION_LABELS.map(tr);
     if dialog.exportable == 0 || dialog.export_rx.is_some() {
         let reason = if dialog.export_rx.is_some() {
             "The export file dialog is open."
         } else {
             "There are no exportable changes."
         };
-        text_button_disabled(&app.ui_font, layout.copy, tr("Copy Pawn"), tr(reason));
-        text_button_disabled(&app.ui_font, layout.export, tr("Export Pawn"), tr(reason));
+        text_button_disabled(&app.ui_font, layout.copy, copy_label, tr(reason));
+        text_button_disabled(&app.ui_font, layout.export, export_label, tr(reason));
     } else {
-        draw_dialog_button(&app.ui_font, layout.copy, tr("Copy Pawn"), false);
-        draw_dialog_button(&app.ui_font, layout.export, tr("Export Pawn"), true);
+        draw_dialog_button(&app.ui_font, layout.copy, copy_label, false);
+        draw_dialog_button(&app.ui_font, layout.export, export_label, true);
     }
-    draw_dialog_button(&app.ui_font, layout.close, tr("Close"), false);
+    draw_dialog_button(&app.ui_font, layout.close, close_label, false);
 }

@@ -1,6 +1,6 @@
 use super::super::*;
 use super::mta_maps::{MapDocument, world_removals};
-use super::sa_map::{SEARCHLIGHTS_ZONE, WORLD_REMOVAL_RADIUS, world_removal_id};
+use super::sa_map::{WORLD_REMOVAL_RADIUS, world_removal_id};
 use std::fmt::Write as _;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -169,29 +169,22 @@ fn removed_placement(
     position: Option<V3>,
     radius: Option<f32>,
     source: &str,
-    scripted: bool,
 ) -> MapChange {
     let model = model_id(id).or_else(|| (id == "-1").then_some(-1));
-    let note = if scripted {
-        Some("Client-scripted object. Removal with RemoveBuildingForPlayer is unverified.")
-    } else if model.is_none() || position.is_none() || radius.is_none() {
-        Some("Invalid world removal model, position or radius.")
-    } else {
-        None
+    let operation = match (model, position, radius) {
+        (Some(model), Some(_), Some(radius)) => Some(PawnOperation::Remove { model, radius }),
+        _ => None,
     };
+    let note = operation
+        .is_none()
+        .then_some("Invalid world removal model, position or radius.");
     MapChange {
         kind: MapChangeKind::Removed,
         model_name: id.into(),
         source: source.into(),
         position,
         placement: None,
-        operation: if note.is_none() {
-            model
-                .zip(radius)
-                .map(|(model, radius)| PawnOperation::Remove { model, radius })
-        } else {
-            None
-        },
+        operation,
         note,
     }
 }
@@ -248,10 +241,6 @@ fn collect_changes(
                     is_finite(placement.pos).then_some(placement.pos),
                     Some(WORLD_REMOVAL_RADIUS),
                     &placement.zone,
-                    placement
-                        .attrs
-                        .get("saIpl")
-                        .is_some_and(|ipl| ipl == SEARCHLIGHTS_ZONE),
                 );
                 row.model_name = model_label(&placement.id, &placement.dff);
                 row.placement = Some(index);
@@ -265,7 +254,7 @@ fn collect_changes(
         let removals = match world_removals(document) {
             Ok(removals) => removals,
             Err(_) => {
-                let mut row = removed_placement("", None, None, &document.path, false);
+                let mut row = removed_placement("", None, None, &document.path);
                 row.note = Some("Unable to read world removals from this XML map.");
                 rows.push(row);
                 continue;
@@ -289,22 +278,18 @@ fn collect_changes(
                         .ok()
                         .filter(|r| r.is_finite() && *r > 0.0)
                 });
-            let scripted = attrs
-                .get("id")
-                .is_some_and(|id| id.starts_with("removed_area69_searchlights_"));
             let row = removed_placement(
                 attrs.get("model").map(String::as_str).unwrap_or_default(),
                 position,
                 radius,
                 &document.path,
-                scripted,
             );
             push_removal(&mut rows, &mut exported, row);
             if let Some(lod) = attrs
                 .get("lodModel")
                 .filter(|value| !matches!(value.as_str(), "0" | "-1"))
             {
-                let row = removed_placement(lod, position, radius, &document.path, scripted);
+                let row = removed_placement(lod, position, radius, &document.path);
                 push_removal(&mut rows, &mut exported, row);
             }
         }
@@ -572,30 +557,37 @@ mod tests {
     }
 
     #[test]
-    fn client_scripted_and_custom_models_are_listed_without_unsafe_calls() {
-        let scripted = placement(
+    fn exports_client_map_removals_from_the_scene_and_saved_edits() {
+        let client_object = placement(
             "2887",
             1.0,
-            &[("saIpl", SEARCHLIGHTS_ZONE), ("saInstance", "1")],
+            &[
+                ("saIpl", super::super::sa_map::SEARCHLIGHTS_ZONE),
+                ("saInstance", "1"),
+            ],
         );
+        let docs = [removal_doc(
+            "<map><removeWorldObject id=\"removed_area69_searchlights_2\" model=\"2888\" posX=\"2\" posY=\"-2\" posZ=\"3\" radius=\"0.1\"/></map>",
+        )];
         let custom = placement("custom\nCall()", 2.0, &[]);
         let invalid = placement("3279", f32::INFINITY, &[]);
         let rows = collect_changes(
-            &[scripted, custom, invalid],
+            &[client_object, custom, invalid],
             &[ElementState {
                 deleted: true,
                 hidden: false,
             }],
-            &[],
+            &docs,
             &HashMap::new(),
             &HashMap::new(),
         );
         let code = generate_pawn_map(&rows, PawnObjectMode::Native);
-        assert_eq!(rows.len(), 3);
-        assert!(rows.iter().all(|row| !row.is_exportable()));
-        assert!(code.contains("Client-scripted object"));
+        assert_eq!(rows.len(), 4);
+        assert_eq!(rows.iter().filter(|row| row.is_exportable()).count(), 2);
+        assert!(rows[0].note(PawnObjectMode::Native).is_none());
         assert!(code.contains("custom?Call()"));
-        assert!(!code.contains("RemoveBuildingForPlayer("));
+        assert!(code.contains("RemoveBuildingForPlayer(playerid, 2887, 1.0, -2.0, 3.0, 0.1);"));
+        assert!(code.contains("RemoveBuildingForPlayer(playerid, 2888, 2.0, -2.0, 3.0, 0.1);"));
         assert!(!code.contains("CreateObject("));
     }
 

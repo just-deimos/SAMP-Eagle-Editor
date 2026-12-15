@@ -77,16 +77,28 @@ pub(crate) fn draw_dialog_button(font: &Font, rect: Rect, label: &str, primary: 
         bg,
         if primary { ui_accent() } else { ui_border() },
     );
-    let size = ui_text_size_to_fit(label, 16, rect.w - 14.0);
-    let tw = ui_text_width(label, size);
-    ui_text_size(
+    let visible = ellipsize_width(label, 16, rect.w - 14.0);
+    let tw = ui_text_width(&visible, 16);
+    ui_text(
         font,
-        label,
+        &visible,
         rect.x + (rect.w - tw) * 0.5,
-        rect.y + 22.0 - (16 - size) as f32 * 0.5,
-        size,
+        rect.y + rect.h * 0.5 + 5.0,
         WHITE,
     );
+    if hovered && visible != label {
+        draw_text_tooltip(font, rect, label);
+    }
+}
+
+pub(crate) fn dialog_action_pair(rect: Rect, action: &str) -> (Rect, Rect) {
+    let y = rect.y + rect.h - 50.0;
+    let right = rect.x + rect.w - 24.0;
+    let cancel_w = text_button_width(tr("Cancel")).max(88.0);
+    let action_w = text_button_width(tr(action)).max(88.0);
+    let cancel = Rect::new(right - cancel_w, y, cancel_w, 32.0);
+    let action = Rect::new(cancel.x - 12.0 - action_w, y, action_w, 32.0);
+    (action, cancel)
 }
 
 pub(crate) fn draw_save_as_dialog(app: &AppState) {
@@ -159,18 +171,9 @@ pub(crate) fn draw_save_as_dialog(app: &AppState) {
         rect.y + 128.0,
         ui_muted(),
     );
-    draw_dialog_button(
-        &app.ui_font,
-        Rect::new(rect.x + rect.w - 216.0, rect.y + rect.h - 50.0, 88.0, 32.0),
-        tr("Save As"),
-        true,
-    );
-    draw_dialog_button(
-        &app.ui_font,
-        Rect::new(rect.x + rect.w - 116.0, rect.y + rect.h - 50.0, 88.0, 32.0),
-        tr("Cancel"),
-        false,
-    );
+    let (save, cancel) = dialog_action_pair(rect, "Save As");
+    draw_dialog_button(&app.ui_font, save, tr("Save As"), true);
+    draw_dialog_button(&app.ui_font, cancel, tr("Cancel"), false);
 }
 
 pub(crate) fn draw_save_log_dialog(app: &AppState) {
@@ -1099,18 +1102,9 @@ pub(crate) fn draw_load_dialog(app: &AppState) {
         rect.y + 128.0,
         ui_muted(),
     );
-    draw_dialog_button(
-        &app.ui_font,
-        Rect::new(rect.x + rect.w - 216.0, rect.y + rect.h - 50.0, 88.0, 32.0),
-        tr("Load"),
-        true,
-    );
-    draw_dialog_button(
-        &app.ui_font,
-        Rect::new(rect.x + rect.w - 116.0, rect.y + rect.h - 50.0, 88.0, 32.0),
-        tr("Cancel"),
-        false,
-    );
+    let (load, cancel) = dialog_action_pair(rect, "Load");
+    draw_dialog_button(&app.ui_font, load, tr("Load"), true);
+    draw_dialog_button(&app.ui_font, cancel, tr("Cancel"), false);
 }
 
 pub(crate) struct ImportAssetDialogLayout {
@@ -1399,18 +1393,9 @@ pub(crate) fn draw_preferences_dialog(app: &AppState) {
             Color::new(1.0, 0.45, 0.35, 1.0),
         );
     }
-    draw_dialog_button(
-        &app.ui_font,
-        Rect::new(rect.x + rect.w - 216.0, rect.y + rect.h - 50.0, 88.0, 32.0),
-        tr("Save"),
-        true,
-    );
-    draw_dialog_button(
-        &app.ui_font,
-        Rect::new(rect.x + rect.w - 116.0, rect.y + rect.h - 50.0, 88.0, 32.0),
-        tr("Cancel"),
-        false,
-    );
+    let (save, cancel) = dialog_action_pair(rect, "Save");
+    draw_dialog_button(&app.ui_font, save, tr("Save"), true);
+    draw_dialog_button(&app.ui_font, cancel, tr("Cancel"), false);
     if !dialog.blender_install_candidates.is_empty() {
         let count = dialog.blender_install_candidates.len();
         let chooser = preferences_blender_candidate_dialog_rect(count);
@@ -2841,7 +2826,12 @@ pub(crate) struct ConfirmDialogLayout {
 }
 
 pub(crate) fn confirm_dialog_layout(dialog: &ConfirmDialog) -> ConfirmDialogLayout {
-    let w = 560.0_f32.min(screen_width() - 80.0);
+    let button_width = |label: &str| text_button_width(tr(label)).max(104.0);
+    let cancel_w = button_width("Cancel");
+    let primary_w = button_width(&dialog.primary_label);
+    let secondary_w = dialog.secondary_label.as_deref().map(button_width);
+    let button_row_w = primary_w + cancel_w + 50.0 + secondary_w.map_or(0.0, |w| w + 10.0);
+    let w = 560.0_f32.max(button_row_w).min(screen_width() - 80.0);
     let text_w = w - 48.0;
     let body_lines = wrap_text_width(tr(&dialog.body), 16, text_w);
     let detail_lines = wrap_text_width(tr(&dialog.detail), 16, text_w);
@@ -2858,18 +2848,14 @@ pub(crate) fn confirm_dialog_layout(dialog: &ConfirmDialog) -> ConfirmDialogLayo
     let body_top = rect.y + 74.0;
     let detail_top = body_top + body_h + 10.0;
     let btn_y = rect.y + h - btn_h - 20.0;
-    let btn_w = |label: &str| (ui_text_width(label, 16) + 40.0).max(104.0);
-    let cancel_w = btn_w("Cancel");
     let mut right = rect.x + rect.w - 20.0;
     let cancel = Rect::new(right - cancel_w, btn_y, cancel_w, btn_h);
     right -= cancel_w + 10.0;
-    let secondary = dialog.secondary_label.as_deref().map(|label| {
-        let w = btn_w(label);
+    let secondary = secondary_w.map(|w| {
         let r = Rect::new(right - w, btn_y, w, btn_h);
         right -= w + 10.0;
         r
     });
-    let primary_w = btn_w(&dialog.primary_label);
     let primary = Rect::new(right - primary_w, btn_y, primary_w, btn_h);
     ConfirmDialogLayout {
         rect,
@@ -3576,7 +3562,7 @@ pub(crate) fn draw_loading_resource(root: &Path, status: &str) {
     );
     ui_text(
         &Font::default(),
-        &ellipsize(root.to_string_lossy().as_ref(), 68),
+        &ellipsize_width(root.to_string_lossy().as_ref(), 16, w - 48.0),
         rect.x + 24.0,
         rect.y + 72.0,
         LIGHTGRAY,
@@ -3588,7 +3574,7 @@ pub(crate) fn draw_loading_resource(root: &Path, status: &str) {
     };
     ui_text(
         &Font::default(),
-        status_line,
+        &ellipsize_width(tr(status_line), 16, w - 48.0),
         rect.x + 24.0,
         rect.y + 104.0,
         ui_muted(),

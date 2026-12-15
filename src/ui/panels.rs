@@ -81,6 +81,9 @@ pub(crate) fn ellipsize_width(input: &str, size: u16, max_width: f32) -> String 
     }
     let suffix = "...";
     let suffix_w = ui_text_width_with_font(font, suffix, size);
+    if suffix_w > max_width {
+        return String::new();
+    }
     let mut out = String::new();
     let mut width = 0.0;
     for ch in input.chars() {
@@ -401,7 +404,7 @@ pub(crate) fn draw_panel(app: &mut AppState, viewport: Rect) {
     } else {
         app.root.to_string_lossy()
     };
-    let path_size = ui_text_size_to_fit(&path, 16, (snap_mode_rect().x - 34.0).max(1.0));
+    let path_size = ui_text_size_to_fit(&path, 16, (file_save_rect().x - 34.0).max(1.0));
     ui_text_size(&app.ui_font, &path, 24.0, 46.0, path_size, ui_dim());
     for tab in primary_app_tabs_for_mode(app.options.launch_mode) {
         let label = app_tab_label(tab);
@@ -1250,9 +1253,11 @@ pub(crate) fn draw_panel(app: &mut AppState, viewport: Rect) {
                     },
                 );
             }
+            let label = app_tab_label(tab);
+            let visible = ellipsize_width(label, 16, rect.w - 22.0);
             ui_text(
                 &app.ui_font,
-                app_tab_label(tab),
+                &visible,
                 rect.x + 11.0,
                 rect.y + 19.0,
                 if active {
@@ -1262,7 +1267,15 @@ pub(crate) fn draw_panel(app: &mut AppState, viewport: Rect) {
                 },
             );
             if hovered {
-                draw_text_tooltip(&app.ui_font, rect, app_tab_tooltip(tab));
+                draw_text_tooltip(
+                    &app.ui_font,
+                    rect,
+                    if visible == label {
+                        app_tab_tooltip(tab)
+                    } else {
+                        label
+                    },
+                );
             }
         }
     }
@@ -1292,13 +1305,18 @@ pub(crate) fn draw_panel(app: &mut AppState, viewport: Rect) {
             if hovered {
                 draw_rrect(rect.x, rect.y, rect.w, rect.h, 6.0, ui_surface_hover());
             }
+            let label = tr(label);
+            let visible = ellipsize_width(label, 16, rect.w - 22.0);
             ui_text(
                 &app.ui_font,
-                tr(label),
+                &visible,
                 rect.x + 11.0,
                 rect.y + 20.0,
                 Color::new(0.80, 0.86, 0.93, 1.0),
             );
+            if hovered && visible != label {
+                draw_text_tooltip(&app.ui_font, rect, label);
+            }
         }
     }
     draw_panel_resize_handles(app);

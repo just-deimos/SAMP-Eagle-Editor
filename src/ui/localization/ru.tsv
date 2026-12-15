@@ -697,7 +697,6 @@ Model is unavailable as a stock SA-MP 0.3.7 object.	Модель отсутст�
 Invalid position or rotation.	Некорректная позиция или поворот.
 Pawn exports this object at its original model scale.	Pawn создаст объект в исходном масштабе модели.
 CreateObject ignores the virtual world and interior. Use Streamer to preserve them.	CreateObject не задаёт виртуальный мир и интерьер. Их сохраняет Streamer.
-Client-scripted object. Removal with RemoveBuildingForPlayer is unverified.	Объект создаётся скриптом клиента. Удаление через RemoveBuildingForPlayer не подтверждено.
 Invalid world removal model, position or radius.	Некорректная модель, позиция или радиус удаления.
 Unable to read world removals from this XML map.	Не удалось прочитать список удалений из XML-карты.
 Choose where to save the Pawn script.	Выберите, куда сохранить код Pawn.
@@ -710,4 +709,9 @@ The export file dialog is open.	Открыто окно сохранения ф�
 There are no exportable changes.	Нет правок для экспорта в Pawn.
 Copy Pawn	Копировать Pawn
 Export Pawn	Экспорт Pawn
+Reading archives	Чтение архивов
+Building scene	Построение сцены
+Asset loading was interrupted. Building the scene with available assets.	Загрузка ресурсов прервалась. Сцена строится из доступных ресурсов.
+No load job is active.	Загрузка не запущена.
+Parsing DFF/IMG/TXD data and rebuilding the scene.	Чтение DFF, IMG и TXD и построение сцены.
 Pawn files	Файлы Pawn

@@ -2914,53 +2914,78 @@ const TOOLBAR_PREFERENCES: usize = 15;
 const TOOLBAR_IMPORT_ASSET: usize = 16;
 const TOOLBAR_MAP_CHANGES: usize = 17;
 
-const FILE_ACTION_CONTROLS: [(usize, f32); 8] = [
-    (TOOLBAR_LOAD, 70.0),
-    (TOOLBAR_SAVE_AS, 92.0),
-    (TOOLBAR_SAVE_WIP, 104.0),
-    (TOOLBAR_GENERATE_TXD, 120.0),
-    (TOOLBAR_IMPORT_BLENDER, 136.0),
-    (TOOLBAR_PREFERENCES, 118.0),
-    (TOOLBAR_IMPORT_ASSET, 150.0),
-    (TOOLBAR_MAP_CHANGES, 136.0),
+const FILE_ACTION_CONTROLS: [(usize, &str); 8] = [
+    (TOOLBAR_LOAD, "Load"),
+    (TOOLBAR_SAVE_AS, "Save As"),
+    (TOOLBAR_SAVE_WIP, "Save WIP"),
+    (TOOLBAR_GENERATE_TXD, "Build TXD"),
+    (TOOLBAR_IMPORT_BLENDER, "Import Blender"),
+    (TOOLBAR_PREFERENCES, "Preferences"),
+    (TOOLBAR_IMPORT_ASSET, "Import new asset"),
+    (TOOLBAR_MAP_CHANGES, "Map Changes"),
 ];
 const FILE_ACTION_GAP: f32 = 8.0;
 const FILE_ACTION_SCREEN_MARGIN: f32 = 18.0;
 
-fn compact_file_actions_for_width(screen_w: f32) -> bool {
-    let start_x = file_save_rect().x + file_save_rect().w + 10.0;
-    let desired_width: f32 = FILE_ACTION_CONTROLS.iter().map(|(_, width)| *width).sum();
-    let gaps = FILE_ACTION_GAP * FILE_ACTION_CONTROLS.len().saturating_sub(1) as f32;
-    screen_w - start_x - FILE_ACTION_SCREEN_MARGIN < desired_width + gaps
+fn file_action_start_x() -> f32 {
+    let save = file_save_rect();
+    save.x + save.w + 10.0
+}
+
+fn file_action_width(id: usize, label: &str) -> f32 {
+    let translated = tr(label);
+    let width = text_button_width(translated).max(70.0);
+    let busy_label = match id {
+        TOOLBAR_SAVE_WIP => tr("Saving"),
+        TOOLBAR_IMPORT_BLENDER => translated,
+        _ => return width,
+    };
+    width.max(text_button_width(busy_label) + ui_text_width("...", 16).ceil())
+}
+
+fn file_action_row_width(start_x: f32, widths: &[f32]) -> f32 {
+    start_x
+        + widths.iter().sum::<f32>()
+        + FILE_ACTION_GAP * widths.len().saturating_sub(1) as f32
+        + FILE_ACTION_SCREEN_MARGIN
+}
+
+fn file_action_widths() -> [f32; FILE_ACTION_CONTROLS.len()] {
+    FILE_ACTION_CONTROLS.map(|(id, label)| file_action_width(id, label))
 }
 
 pub(crate) fn compact_file_actions() -> bool {
-    compact_file_actions_for_width(screen_width())
+    screen_width() < file_action_row_width(file_action_start_x(), &file_action_widths())
 }
 
 #[cfg(test)]
 mod file_action_toolbar_tests {
-    use super::compact_file_actions_for_width;
+    use super::file_action_row_width;
 
     #[test]
-    fn compact_menu_replaces_controls_before_they_need_to_shrink() {
-        assert!(compact_file_actions_for_width(640.0));
-        assert!(compact_file_actions_for_width(1481.0));
-        assert!(!compact_file_actions_for_width(1482.0));
-        assert!(!compact_file_actions_for_width(1600.0));
+    fn file_action_row_reserves_gaps_and_margin_in_addition_to_label_widths() {
+        assert_eq!(file_action_row_width(492.0, &[82.0, 170.0, 135.0]), 913.0);
     }
 }
 
 pub(crate) fn file_actions_overflow_rect() -> Rect {
-    let x = file_save_rect().x + file_save_rect().w + 10.0;
+    let x = file_action_start_x();
     let available = (screen_width() - x - FILE_ACTION_SCREEN_MARGIN).max(1.0);
-    Rect::new(x, 18.0, available.min(140.0), 36.0)
+    Rect::new(x, 18.0, available.min(file_actions_overflow_width()), 36.0)
+}
+
+fn file_actions_overflow_width() -> f32 {
+    text_button_width(tr("File actions •")).max(140.0)
 }
 
 pub(crate) fn file_action_menu_row_rect(row: usize) -> Rect {
     let button = file_actions_overflow_rect();
-    let width = 196.0_f32.min((screen_width() - 12.0).max(1.0));
-    let x = (button.x + button.w - width).clamp(6.0, (screen_width() - width - 6.0).max(6.0));
+    let width = FILE_ACTION_MENU_LABELS
+        .iter()
+        .map(|label| text_button_width(tr(label)))
+        .fold(196.0_f32, f32::max)
+        .min((screen_width() - 22.0).max(1.0));
+    let x = (button.x + button.w - width).clamp(11.0, (screen_width() - width - 11.0).max(11.0));
     Rect::new(
         x,
         button.y + button.h + 8.0 + row as f32 * 34.0,
@@ -2983,16 +3008,11 @@ fn toolbar_control_rect(control: usize) -> Rect {
     // File/project actions live in the top row. Transform actions have their
     // own strip below workspace navigation, so this row never fights the
     // project identity for horizontal space.
-    let start_x = file_save_rect().x + file_save_rect().w + 10.0;
-    let available = (screen_width() - start_x - 18.0).max(1.0);
     if compact_file_actions() {
         return Rect::new(0.0, 0.0, 0.0, 0.0);
     }
-    let gap_total = FILE_ACTION_GAP * FILE_ACTION_CONTROLS.len().saturating_sub(1) as f32;
-    let desired_total: f32 = FILE_ACTION_CONTROLS.iter().map(|(_, width)| *width).sum();
-    debug_assert!(available >= desired_total + gap_total);
-    let mut x = start_x;
-    for (id, width) in FILE_ACTION_CONTROLS {
+    let mut x = file_action_start_x();
+    for ((id, _), width) in FILE_ACTION_CONTROLS.into_iter().zip(file_action_widths()) {
         if id == control {
             return Rect::new(x, 18.0, width, 36.0);
         }
@@ -3014,7 +3034,16 @@ pub(crate) fn transform_space_rect() -> Rect {
 }
 
 pub(crate) fn file_save_rect() -> Rect {
-    Rect::new(400.0, 18.0, 72.0, 36.0)
+    let width = text_button_width(tr("Save")).max(72.0);
+    let full_row_x =
+        (screen_width() - file_action_row_width(width + 10.0, &file_action_widths())).floor();
+    let x = if full_row_x >= 270.0 {
+        full_row_x.min(400.0)
+    } else {
+        (screen_width() - width - 10.0 - file_actions_overflow_width() - FILE_ACTION_SCREEN_MARGIN)
+            .clamp(16.0, 400.0)
+    };
+    Rect::new(x, 18.0, width, 36.0)
 }
 
 pub(crate) fn load_resource_rect() -> Rect {
@@ -3266,7 +3295,7 @@ pub(crate) fn app_tab_rect(app: &AppState, tab: AppTab) -> Rect {
     let tab_y = 96.0;
     let tabs = primary_app_tabs_for_mode(app.options.launch_mode);
     let gap = if screen_width() < 1000.0 { 3.0 } else { 6.0 };
-    let available = (screen_width() - 12.0 - gap * tabs.len().saturating_sub(1) as f32).max(1.0);
+    let available = (screen_width() - 12.0 - more_tab_width() - gap * tabs.len() as f32).max(1.0);
     let natural_widths: Vec<f32> = tabs
         .iter()
         .map(|candidate| ui_text_width(app_tab_label(*candidate), 16) + 16.0)
@@ -3284,6 +3313,10 @@ pub(crate) fn app_tab_rect(app: &AppState, tab: AppTab) -> Rect {
     Rect::new(0.0, 0.0, 0.0, 0.0)
 }
 
+fn more_tab_width() -> f32 {
+    (text_button_width(tr("More")) + ui_text_width("v", 16) + 4.0).max(72.0)
+}
+
 pub(crate) fn more_tabs_rect(app: &AppState) -> Rect {
     let tabs = primary_app_tabs_for_mode(app.options.launch_mode);
     let gap = if screen_width() < 1000.0 { 3.0 } else { 6.0 };
@@ -3294,7 +3327,7 @@ pub(crate) fn more_tabs_rect(app: &AppState) -> Rect {
             rect.x + rect.w
         })
         .unwrap_or(6.0);
-    Rect::new(last_right + gap, 78.0, 72.0, 26.0)
+    Rect::new(last_right + gap, 78.0, more_tab_width(), 26.0)
 }
 
 pub(crate) fn overflow_tab_rect(app: &AppState, tab: AppTab) -> Rect {
@@ -3304,12 +3337,13 @@ pub(crate) fn overflow_tab_rect(app: &AppState, tab: AppTab) -> Rect {
         .iter()
         .position(|candidate| *candidate == tab)
         .unwrap_or(0) as f32;
-    Rect::new(
-        menu.x - 112.0,
-        menu.y + menu.h + 8.0 + row * 32.0,
-        176.0,
-        28.0,
-    )
+    let width = tabs
+        .iter()
+        .map(|tab| text_button_width(app_tab_label(*tab)))
+        .fold(176.0_f32, f32::max)
+        .min((screen_width() - 22.0).max(1.0));
+    let x = (menu.x + menu.w - width).clamp(11.0, (screen_width() - width - 11.0).max(11.0));
+    Rect::new(x, menu.y + menu.h + 8.0 + row * 32.0, width, 28.0)
 }
 
 pub(crate) fn navigation_menu_bounds(app: &AppState) -> Rect {
@@ -6660,14 +6694,20 @@ pub(crate) fn context_menu_items(app: &AppState) -> Vec<(ContextAction, &'static
 
 pub(crate) fn context_menu_rect(app: &AppState) -> Option<Rect> {
     let menu = app.context_menu.as_ref()?;
-    let w = match menu.target {
+    let min_w = match menu.target {
         ContextMenuTarget::PreviewTexture { .. } => 370.0,
         ContextMenuTarget::EditingDffMaterial { .. } => 250.0,
         ContextMenuTarget::EditingDffFaceLighting { .. } => 178.0,
         ContextMenuTarget::EditingTexture { .. } => 190.0,
         _ => 178.0,
     };
-    let h = context_menu_items(app).len() as f32 * 26.0 + 12.0;
+    let items = context_menu_items(app);
+    let w = items
+        .iter()
+        .map(|(_, label, _)| text_button_width(tr(label)) + 6.0)
+        .fold(min_w, f32::max)
+        .min((screen_width() - 16.0).max(1.0));
+    let h = items.len() as f32 * 26.0 + 12.0;
     let x = menu.pos.x.min(screen_width() - w - 8.0).max(8.0);
     let y = menu
         .pos

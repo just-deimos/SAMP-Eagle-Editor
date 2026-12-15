@@ -656,7 +656,11 @@ fn run_load_asset_worker(
                 index_scene_collision(&mut col_map, &entry, path.starts_with(&root));
             }
         }
-        let _ = progress_tx.send(format!("Reading archives ({}/{archive_total})", index + 1));
+        let _ = progress_tx.send(ui_format!(
+            "Reading archives ({}/{archive_total})",
+            "Чтение архивов ({}/{archive_total})",
+            index + 1
+        ));
     }
 
     if load_textures {
@@ -669,7 +673,8 @@ fn run_load_asset_worker(
                 .join("generic")
                 .join("vehicle.txd"),
         ];
-        let standalone_total = standalone_txds.len() + gta_standalone_txds.len();
+        let project_txd_count = standalone_txds.len();
+        let standalone_total = project_txd_count + gta_standalone_txds.len();
         for (index, path) in standalone_txds.into_iter().enumerate() {
             if path.starts_with(&overlay_root)
                 && let Some(name) = path.file_name().and_then(|name| name.to_str())
@@ -677,8 +682,9 @@ fn run_load_asset_worker(
                 remove_txd_dictionary_from_index(&mut txd_textures, name);
             }
             index_standalone_txd_file(&path, &mut txd_textures);
-            let _ = progress_tx.send(format!(
+            let _ = progress_tx.send(ui_format!(
                 "Indexing texture dictionaries ({}/{standalone_total})",
+                "Индексирование словарей текстур ({}/{standalone_total})",
                 index + 1
             ));
         }
@@ -686,9 +692,10 @@ fn run_load_asset_worker(
             if path.is_file() {
                 index_standalone_txd_file(&path, &mut txd_textures);
             }
-            let _ = progress_tx.send(format!(
+            let _ = progress_tx.send(ui_format!(
                 "Indexing texture dictionaries ({}/{standalone_total})",
-                standalone_total.saturating_sub(1) + index
+                "Индексирование словарей текстур ({}/{standalone_total})",
+                project_txd_count + index + 1
             ));
         }
     }
@@ -731,8 +738,9 @@ fn run_load_asset_worker(
             return;
         }
         let prepared_count = ((batch_index + 1) * LOAD_MESH_BATCH).min(mesh_total);
-        let _ = progress_tx.send(format!(
-            "Preparing mesh batches ({prepared_count}/{mesh_total})"
+        let _ = progress_tx.send(ui_format!(
+            "Preparing mesh batches ({prepared_count}/{mesh_total})",
+            "Подготовка моделей ({prepared_count}/{mesh_total})"
         ));
     }
 
@@ -755,8 +763,9 @@ fn run_load_asset_worker(
             return;
         }
         let prepared_count = ((batch_index + 1) * LOAD_COLLISION_BATCH).min(collision_total);
-        let _ = progress_tx.send(format!(
-            "Preparing collision batches ({prepared_count}/{collision_total})"
+        let _ = progress_tx.send(ui_format!(
+            "Preparing collision batches ({prepared_count}/{collision_total})",
+            "Подготовка коллизий ({prepared_count}/{collision_total})"
         ));
     }
 
@@ -1006,9 +1015,15 @@ impl LoadJob {
                     LoadPhase::Collisions
                 };
                 self.status = if mesh_total > 0 {
-                    format!("Compiling mesh batches (0/{mesh_total})")
+                    ui_format!(
+                        "Compiling mesh batches (0/{mesh_total})",
+                        "Загрузка моделей (0/{mesh_total})"
+                    )
                 } else {
-                    format!("Installing collision batches (0/{collision_total})")
+                    ui_format!(
+                        "Installing collision batches (0/{collision_total})",
+                        "Загрузка коллизий (0/{collision_total})"
+                    )
                 };
                 false
             }
@@ -1034,9 +1049,11 @@ impl LoadJob {
                     }
                     self.meshes_installed += 1;
                 }
-                self.status = format!(
+                self.status = ui_format!(
                     "Compiling mesh batches ({}/{})",
-                    self.meshes_installed, self.mesh_total
+                    "Загрузка моделей ({}/{})",
+                    self.meshes_installed,
+                    self.mesh_total
                 );
                 false
             }
@@ -1048,9 +1065,11 @@ impl LoadJob {
                 }
                 self.collisions_installed =
                     (self.collisions_installed + LOAD_COLLISION_BATCH).min(self.collision_total);
-                self.status = format!(
+                self.status = ui_format!(
                     "Installing collision batches ({}/{})",
-                    self.collisions_installed, self.collision_total
+                    "Загрузка коллизий ({}/{})",
+                    self.collisions_installed,
+                    self.collision_total
                 );
                 false
             }
@@ -1066,7 +1085,8 @@ impl LoadJob {
                 self.status = if self.worker_finished {
                     "Building scene".to_string()
                 } else {
-                    "Asset worker stopped; building the assets that completed".to_string()
+                    "Asset loading was interrupted. Building the scene with available assets."
+                        .to_string()
                 };
                 true
             }

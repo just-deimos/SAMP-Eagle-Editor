@@ -5563,8 +5563,7 @@ pub(crate) fn update_load_dialog_input(app: &mut AppState, mouse: Vec2) -> bool 
         return false;
     }
     let rect = load_dialog_rect();
-    let load_rect = Rect::new(rect.x + rect.w - 216.0, rect.y + rect.h - 50.0, 88.0, 32.0);
-    let cancel_rect = Rect::new(rect.x + rect.w - 116.0, rect.y + rect.h - 50.0, 88.0, 32.0);
+    let (load_rect, cancel_rect) = dialog_action_pair(rect, "Load");
     if is_mouse_button_pressed(MouseButton::Left) {
         if load_input_rect().contains(mouse) {
             if let Some(dialog) = app.load_dialog.as_mut() {
@@ -5841,8 +5840,7 @@ pub(crate) fn update_preferences_dialog_input(app: &mut AppState, mouse: Vec2) -
         .preferences_dialog
         .as_ref()
         .map_or(0.0, |dialog| dialog.viewport_scroll);
-    let save_rect = Rect::new(rect.x + rect.w - 216.0, rect.y + rect.h - 50.0, 88.0, 32.0);
-    let cancel_rect = Rect::new(rect.x + rect.w - 116.0, rect.y + rect.h - 50.0, 88.0, 32.0);
+    let (save_rect, cancel_rect) = dialog_action_pair(rect, "Save");
     if is_mouse_button_pressed(MouseButton::Left) {
         for selected_tab in [
             PreferencesTab::General,
@@ -6103,8 +6101,7 @@ pub(crate) fn update_save_as_dialog_input(app: &mut AppState, mouse: Vec2) -> bo
         return false;
     }
     let rect = save_as_dialog_rect();
-    let save_rect = Rect::new(rect.x + rect.w - 216.0, rect.y + rect.h - 50.0, 88.0, 32.0);
-    let cancel_rect = Rect::new(rect.x + rect.w - 116.0, rect.y + rect.h - 50.0, 88.0, 32.0);
+    let (save_rect, cancel_rect) = dialog_action_pair(rect, "Save As");
     if is_mouse_button_pressed(MouseButton::Left) {
         if save_as_input_rect().contains(mouse) {
             if let Some(dialog) = app.save_as_dialog.as_mut() {

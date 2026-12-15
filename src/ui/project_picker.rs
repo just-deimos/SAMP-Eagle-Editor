@@ -43,11 +43,16 @@ fn select_launcher_language(status: &mut String) -> bool {
     else {
         return false;
     };
+    if language == ui_language() {
+        return true;
+    }
     if let Err(error) = save_ui_language(language) {
         *status = ui_format!(
             "Could not save the interface language: {error}",
             "Не удалось сохранить язык интерфейса: {error}"
         );
+    } else {
+        status.clear();
     }
     true
 }
@@ -371,7 +376,7 @@ pub(crate) fn new_project_picker(options: Options, ui_font: Font, icons: IconSet
         project_scroll_row: 0,
         project_scroll_drag: false,
         launcher_focus: 0,
-        status: "Create a project, choose a recent one, browse, or open the editor.".to_string(),
+        status: String::new(),
     };
     start_project_discovery(&mut picker);
     picker
@@ -469,16 +474,7 @@ fn poll_project_discovery(picker: &mut ProjectPicker) {
             .project_scroll_row
             .min(project_max_scroll_row(picker.projects.len()));
         picker.project_discovery_rx = None;
-        let count = picker.projects.len();
-        picker.status = match ui_language() {
-            UiLanguage::English => {
-                let plural = if count == 1 { "" } else { "s" };
-                format!("Found {count} project{plural}. Create one, browse, or open the editor.")
-            }
-            UiLanguage::Russian => format!(
-                "Найдено проектов: {count}. Создайте проект, откройте существующий или перейдите в редактор ресурсов."
-            ),
-        };
+        picker.status.clear();
     } else if disconnected {
         picker.project_discovery_rx = None;
         picker.status = "Project discovery stopped unexpectedly.".to_string();
@@ -890,7 +886,11 @@ pub(crate) fn create_eagle_project(parent: &Path, name: &str) -> Result<PathBuf,
         return Err("Project name cannot contain path separators".to_string());
     }
     if !parent.is_dir() {
-        return Err(format!("Project root does not exist: {}", parent.display()));
+        return Err(ui_format!(
+            "Project root does not exist: {}",
+            "Папка проектов не существует: {}",
+            parent.display()
+        ));
     }
     let project = parent.join(name);
     if project.exists()
@@ -947,8 +947,9 @@ pub(crate) fn project_picker_start_load(
     path: PathBuf,
 ) -> Option<LoadJob> {
     if !is_eagle_resource(&path) {
-        picker.status = format!(
+        picker.status = ui_format!(
             "Not an Eagle resource: {}",
+            "Папка не является ресурсом Eagle: {}",
             ellipsize(path.to_string_lossy().as_ref(), 64)
         );
         return None;
@@ -1088,7 +1089,11 @@ pub(crate) fn update_project_picker(picker: &mut ProjectPicker) -> Option<LoadJo
             }
             Ok(Err(err)) => {
                 picker.project_root_picker_rx = None;
-                picker.status = format!("Folder browser failed: {}", ellipsize(&err, 72));
+                picker.status = ui_format!(
+                    "Folder browser failed: {}",
+                    "Не удалось выбрать папку: {}",
+                    ellipsize(&err, 72)
+                );
             }
             Err(mpsc::TryRecvError::Disconnected) => {
                 picker.project_root_picker_rx = None;
@@ -1114,7 +1119,11 @@ pub(crate) fn update_project_picker(picker: &mut ProjectPicker) -> Option<LoadJo
             }
             Ok(Err(err)) => {
                 picker.new_root_picker_rx = None;
-                picker.status = format!("Folder browser failed: {}", ellipsize(&err, 72));
+                picker.status = ui_format!(
+                    "Folder browser failed: {}",
+                    "Не удалось выбрать папку: {}",
+                    ellipsize(&err, 72)
+                );
             }
             Err(mpsc::TryRecvError::Disconnected) => {
                 picker.new_root_picker_rx = None;
@@ -1135,7 +1144,11 @@ pub(crate) fn update_project_picker(picker: &mut ProjectPicker) -> Option<LoadJo
             }
             Ok(Err(err)) => {
                 picker.picker_rx = None;
-                picker.status = format!("Folder browser failed: {}", ellipsize(&err, 72));
+                picker.status = ui_format!(
+                    "Folder browser failed: {}",
+                    "Не удалось выбрать папку: {}",
+                    ellipsize(&err, 72)
+                );
             }
             Err(mpsc::TryRecvError::Disconnected) => {
                 picker.picker_rx = None;
@@ -1337,11 +1350,19 @@ fn create_new_project_from_dialog(picker: &mut ProjectPicker) -> Option<LoadJob>
     match create_eagle_project(Path::new(dialog.root.trim()), &dialog.name) {
         Ok(path) => {
             save_last_new_project_root(Path::new(dialog.root.trim()));
-            picker.status = format!("Created {}", path.display());
+            picker.status = ui_format!(
+                "Project created in {}",
+                "Проект создан в {}",
+                path.display()
+            );
             project_picker_start_load(picker, path)
         }
         Err(err) => {
-            picker.status = format!("Could not create project: {}", ellipsize(&err, 84));
+            picker.status = ui_format!(
+                "Could not create project: {}",
+                "Не удалось создать проект: {}",
+                ellipsize(&err, 84)
+            );
             picker.new_project_dialog = Some(dialog);
             None
         }
@@ -1575,7 +1596,13 @@ pub(crate) fn draw_project_picker(picker: &mut ProjectPicker) {
     }
 
     // Status line, centered under the buttons.
-    let status = ellipsize_width(tr(&picker.status), 14, screen_width() - 72.0);
+    let status = if picker.status.is_empty() {
+        let count = picker.projects.len();
+        ui_format!("Projects found: {count}", "Найдено проектов: {count}")
+    } else {
+        tr(&picker.status).into()
+    };
+    let status = ellipsize_width(&status, 14, screen_width() - 72.0);
     let status_w = ui_text_width(&status, 14);
     ui_text_size(
         &picker.ui_font,

@@ -33,7 +33,7 @@ pub(crate) fn build_font(font_bytes: &[u8], raster_px: f32) -> Option<UiFont> {
         .chain(160..=255)
         .chain(0x0400..=0x045f)
         .filter_map(char::from_u32)
-        .chain("–—“”•→↑─▾".chars())
+        .chain("–—“”•…→↑─▾−✓≤".chars())
         .collect();
     characters.sort_unstable();
     characters.dedup();
@@ -130,6 +130,10 @@ pub(crate) fn ui_text_width(text: &str, size: u16) -> f32 {
         return 0.0;
     };
     ui_text_width_with_font(font, text, size)
+}
+
+pub(crate) fn text_button_width(label: &str) -> f32 {
+    (ui_text_width(label, 16) + 24.0).ceil()
 }
 
 /// Returns a font size that keeps `text` within `max_width` without truncating it.
